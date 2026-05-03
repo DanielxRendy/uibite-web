@@ -476,11 +476,11 @@ const ModuleDetailPage: React.FC = () => {
   return (
     <>
       <SEO
-        title={`${modulName || "Module"} – UI Pattern & App Screens | UXBoard`}
+        title={`${modulName || "Module"} – UI Pattern & App Screens | UIBite`}
         description={
           modulDescription
             ? `${modulDescription.slice(0, 155)}…`
-            : `Explore ${modulName} UI pattern across ${totalApps} apps on UXBoard. See real-world screen examples and design inspiration.`
+            : `Explore ${modulName} UI pattern across ${totalApps} apps on UIBite. See real-world screen examples and design inspiration.`
         }
         image={heroImage ?? undefined}
         type="article"
@@ -827,7 +827,7 @@ const ModuleDetailPage: React.FC = () => {
                   </h3>
 
                   <p className="font-secondary text-[15px] text-white/50 max-w-[440px] leading-[1.7]">
-                    Join UXBoard to browse the full {modulName} pattern and 100+ curated apps — no credit card needed.
+                    Join UIBite to browse the full {modulName} pattern and 100+ curated apps — no credit card needed.
                   </p>
 
                   <motion.button

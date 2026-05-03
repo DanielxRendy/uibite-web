@@ -189,7 +189,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     Login
                   </p>
                   <p className="font-secondary font-[300] text-[12px] !text-[#E1E1E1] leading-[100%] tracking-[0%]">
-                    Welcome back to uxboard
+                    Welcome back to UIBite
                   </p>
                 </div>
               </>

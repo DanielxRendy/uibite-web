@@ -50,7 +50,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
  * DEV NOTE — Current persistence strategy & migration path to DB
  * ---------------------------------------------------------------
  * RIGHT NOW: Diagrams are stored in localStorage under the key
- *   `uxboard:flow_diagram_<appId>`
+ *   `uibite:flow_diagram_<appId>`
  *
  * Each saved value is a JSON object with the shape:
  *   {
@@ -99,7 +99,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
  *      without fetching every diagram individually.
  * ---------------------------------------------------------------
  */
-const STORAGE_KEY = (appId: string) => `uxboard:flow_diagram_${appId}`;
+const STORAGE_KEY = (appId: string) => `uibite:flow_diagram_${appId}`;
 
 interface SavedDiagram {
   nodes: Node[];

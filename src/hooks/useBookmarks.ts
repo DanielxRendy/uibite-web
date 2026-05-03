@@ -19,7 +19,7 @@ import { useMemo, useState } from "react";
 // useEffect that calls GET /api/v1/bookmarks on mount (with loading state).
 // ─────────────────────────────────────────────────────────────────────────────
 
-const BOOKMARKS_KEY = "uxboard:bookmarks_v3";
+const BOOKMARKS_KEY = "uibite:bookmarks_v3";
 
 // ── Dummy seed data — remove once backend is integrated ──────────────────────
 // DEMO SCENARIO:

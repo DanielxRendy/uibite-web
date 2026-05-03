@@ -9,9 +9,9 @@ const ContactUsPage: React.FC = () => {
   return (
     <>
       <SEO
-        title="Contact Us – UXBoard"
-        description="Get in touch with the UXBoard team. We'd love to hear from you."
-        keywords="UXBoard contact, support, feedback, get in touch"
+        title="Contact Us – UIBite"
+        description="Get in touch with the UIBite team. We'd love to hear from you."
+        keywords="UIBite contact, support, feedback, get in touch"
       />
 
       <Header
@@ -58,13 +58,13 @@ const ContactUsPage: React.FC = () => {
                   </p>
                 </div>
                 <p className="font-secondary text-[13px] text-[#777] leading-[1.7]">
-                  Questions about UXBoard, feature requests, or general feedback.
+                  Questions about UIBite, feature requests, or general feedback.
                 </p>
                 <a
-                  href="mailto:hello@uxboard.art"
+                  href="mailto:hello@uibite.xyz"
                   className="font-secondary text-[14px] font-medium text-purple-600 hover:underline"
                 >
-                  hello@uxboard.art
+                  hello@uibite.xyz
                 </a>
               </div>
 
@@ -86,10 +86,10 @@ const ContactUsPage: React.FC = () => {
                   Issues with your subscription, payments, or account access.
                 </p>
                 <a
-                  href="mailto:support@uxboard.art"
+                  href="mailto:support@uibite.xyz"
                   className="font-secondary text-[14px] font-medium text-purple-600 hover:underline"
                 >
-                  support@uxboard.art
+                  support@uibite.xyz
                 </a>
               </div>
 
@@ -110,10 +110,10 @@ const ContactUsPage: React.FC = () => {
                   DMCA takedown requests, copyright concerns, or legal matters.
                 </p>
                 <a
-                  href="mailto:legal@uxboard.art"
+                  href="mailto:legal@uibite.xyz"
                   className="font-secondary text-[14px] font-medium text-purple-600 hover:underline"
                 >
-                  legal@uxboard.art
+                  legal@uibite.xyz
                 </a>
               </div>
 
@@ -136,10 +136,10 @@ const ContactUsPage: React.FC = () => {
                   Collaboration opportunities, media inquiries, or sponsorships.
                 </p>
                 <a
-                  href="mailto:hello@uxboard.art"
+                  href="mailto:hello@uibite.xyz"
                   className="font-secondary text-[14px] font-medium text-purple-600 hover:underline"
                 >
-                  hello@uxboard.art
+                  hello@uibite.xyz
                 </a>
               </div>
             </div>

@@ -101,7 +101,7 @@ const COMPARISONS = [
   },
   {
     icon: Timer,
-    label: "UXBoard Yearly",
+    label: "UIBite Yearly",
     cost: "$15/mo (May only)",
     highlight: true,
   },
@@ -126,7 +126,7 @@ const FAQS = [
   },
   {
     q: "Do I need to enter a credit card to try?",
-    a: "Browsing UXBoard is always free. You only need to pay when you choose to upgrade to a plan.",
+    a: "Browsing UIBite is always free. You only need to pay when you choose to upgrade to a plan.",
   },
 ];
 
@@ -199,9 +199,9 @@ const PricingPage: React.FC = () => {
   return (
     <>
       <SEO
-        title="Pricing – UXBoard"
-        description="Unlock full access to UXBoard. One low price for the world's best mobile UI reference library, Figma plugin access, and weekly design inspiration."
-        keywords="UXBoard pricing, UI design subscription, Figma plugins, app screen reference"
+        title="Pricing – UIBite"
+        description="Unlock full access to UIBite. One low price for the world's best mobile UI reference library, Figma plugin access, and weekly design inspiration."
+        keywords="UIBite pricing, UI design subscription, Figma plugins, app screen reference"
       />
 
       <Header scrolled={false} transparentBg={true} onOpenAuthModal={() => setIsOpenAuth(true)} />
@@ -448,7 +448,7 @@ const PricingPage: React.FC = () => {
             </div>
 
             <p className="font-secondary text-[13px] text-[#AEAEB2] text-center">
-              All plans include full access to UXBoard's app library. No hidden fees.
+              All plans include full access to UIBite's app library. No hidden fees.
             </p>
           </div>
         </div>
@@ -513,7 +513,7 @@ const PricingPage: React.FC = () => {
               <p className="font-secondary text-[15px] text-white/40 mt-4 max-w-[520px] mx-auto leading-[1.65]">
                 Most designers spend hours each week hunting for the right reference,
                 buying plugins one by one, and subscribing to newsletters that barely deliver.
-                UXBoard cuts through all of that.
+                UIBite cuts through all of that.
               </p>
             </div>
 
@@ -597,7 +597,7 @@ const PricingPage: React.FC = () => {
               {[
                 {
                   quote:
-                    "I used to spend Sundays scrolling through apps just to find a reference. Now I open UXBoard and it's all there.",
+                    "I used to spend Sundays scrolling through apps just to find a reference. Now I open UIBite and it's all there.",
                   name: "Nadia R.",
                   role: "Product Designer",
                 },

@@ -102,7 +102,7 @@ const useView: React.FC = () => {
     return (
       <>
         <SEO
-          title="Loading... | UXBoard"
+          title="Loading... | UIBite"
           description="Discover and explore amazing mobile app designs. Get inspired by the world's best mobile apps."
         />
         <section className="relative overflow-hidden ">
@@ -117,7 +117,7 @@ const useView: React.FC = () => {
                       className="w-[38px] h-[40px] object-cover object-center"
                     />
                     <p className="font-belanosima text-[#9333EA] font-normal text-[24px] leading-[20px] tracking-[0%] text-center align-middle">
-                      UXBoard
+                      UIBite
                     </p>
                   </Link>
                 </div>
@@ -212,11 +212,11 @@ const useView: React.FC = () => {
   return (
     <>
       <SEO
-        title={`${app?.name} – UI Screens & Design Patterns | UXBoard`}
+        title={`${app?.name} – UI Screens & Design Patterns | UIBite`}
         description={
           app?.description
             ? `${app.description.slice(0, 155)}…`
-            : `Explore ${app?.name} app screens, UI patterns and design inspiration on UXBoard.`
+            : `Explore ${app?.name} app screens, UI patterns and design inspiration on UIBite.`
         }
         image={app?.screens?.[0]?.image || app?.image}
         type="article"

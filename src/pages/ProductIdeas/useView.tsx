@@ -156,8 +156,8 @@ const ProductIdeasPage = () => {
   return (
     <>
       <SEO
-        title="Product Enhancement Ideas | UXBoard"
-        description="Ideas and planned enhancements for the UXBoard product detail experience."
+        title="Product Enhancement Ideas | UIBite"
+        description="Ideas and planned enhancements for the UIBite product detail experience."
       />
 
       {/* Hero */}
@@ -210,7 +210,7 @@ const ProductIdeasPage = () => {
               className="text-[17px] font-secondary text-white/50 leading-[1.7] max-w-[600px]"
             >
               A living backlog of design improvements, feature ideas, and UX
-              experiments for UXBoard's product detail experience.
+              experiments for UIBite's product detail experience.
             </motion.p>
 
             {/* Status legend */}

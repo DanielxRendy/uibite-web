@@ -20,9 +20,9 @@ const PrivacyPolicyPage: React.FC = () => {
   return (
     <>
       <SEO
-        title="Privacy Policy – UXBoard"
-        description="Learn how UXBoard collects, uses, and protects your personal information."
-        keywords="UXBoard privacy policy, data policy, personal data"
+        title="Privacy Policy – UIBite"
+        description="Learn how UIBite collects, uses, and protects your personal information."
+        keywords="UIBite privacy policy, data policy, personal data"
       />
 
       <Header
@@ -54,10 +54,10 @@ const PrivacyPolicyPage: React.FC = () => {
           <div className="w-full max-w-[860px] flex flex-col gap-10">
             <Section title="1. Introduction">
               <p>
-                Welcome to UXBoard ("we", "our", "us"). UXBoard is a design research platform that helps designers, product managers, and developers discover mobile app UI patterns and screenshots. We are committed to protecting your personal information and being transparent about how we use it.
+                Welcome to UIBite ("we", "our", "us"). UIBite is a design research platform that helps designers, product managers, and developers discover mobile app UI patterns and screenshots. We are committed to protecting your personal information and being transparent about how we use it.
               </p>
               <p>
-                This Privacy Policy explains what information we collect, how we use it, and your rights in relation to it. By using UXBoard, you agree to the practices described in this policy.
+                This Privacy Policy explains what information we collect, how we use it, and your rights in relation to it. By using UIBite, you agree to the practices described in this policy.
               </p>
             </Section>
 
@@ -65,7 +65,7 @@ const PrivacyPolicyPage: React.FC = () => {
 
             <Section title="2. Information We Collect">
               <p><strong className="text-[#0F0F0F]">Account information:</strong> When you register, we collect your name, email address, and any profile details you provide.</p>
-              <p><strong className="text-[#0F0F0F]">Usage data:</strong> We automatically collect information about how you use UXBoard — pages visited, features used, search queries, and session timestamps.</p>
+              <p><strong className="text-[#0F0F0F]">Usage data:</strong> We automatically collect information about how you use UIBite — pages visited, features used, search queries, and session timestamps.</p>
               <p><strong className="text-[#0F0F0F]">Device & browser information:</strong> We collect technical information such as your IP address, browser type, operating system, and referring URLs to improve our service.</p>
               <p><strong className="text-[#0F0F0F]">Payment information:</strong> If you subscribe to a paid plan, payment details are processed by Stripe. We do not store your full card details on our servers.</p>
               <p><strong className="text-[#0F0F0F]">Cookies:</strong> We use cookies and similar technologies to maintain sessions, remember preferences, and gather analytics. You can manage cookies through your browser settings.</p>
@@ -115,7 +115,7 @@ const PrivacyPolicyPage: React.FC = () => {
                 <li><strong className="text-[#0F0F0F]">Portability:</strong> Request your data in a machine-readable format.</li>
                 <li><strong className="text-[#0F0F0F]">Opt-out:</strong> Unsubscribe from marketing communications at any time.</li>
               </ul>
-              <p>To exercise any of these rights, contact us at <a href="mailto:privacy@uxboard.art" className="text-purple-600 hover:underline">privacy@uxboard.art</a>.</p>
+              <p>To exercise any of these rights, contact us at <a href="mailto:privacy@uibite.xyz" className="text-purple-600 hover:underline">privacy@uibite.xyz</a>.</p>
             </Section>
 
             <div className="w-full h-px bg-[#F0F0F0]" />
@@ -127,13 +127,13 @@ const PrivacyPolicyPage: React.FC = () => {
             <div className="w-full h-px bg-[#F0F0F0]" />
 
             <Section title="8. Children's Privacy">
-              <p>UXBoard is not directed to children under the age of 13. We do not knowingly collect personal information from children. If you believe a child has provided us with personal information, please contact us and we will delete it promptly.</p>
+              <p>UIBite is not directed to children under the age of 13. We do not knowingly collect personal information from children. If you believe a child has provided us with personal information, please contact us and we will delete it promptly.</p>
             </Section>
 
             <div className="w-full h-px bg-[#F0F0F0]" />
 
             <Section title="9. Changes to This Policy">
-              <p>We may update this Privacy Policy from time to time. When we make significant changes, we will notify you via email or a prominent notice on the platform. The "last updated" date at the top of this page reflects the most recent revision. Continued use of UXBoard after changes are posted constitutes your acceptance of the revised policy.</p>
+              <p>We may update this Privacy Policy from time to time. When we make significant changes, we will notify you via email or a prominent notice on the platform. The "last updated" date at the top of this page reflects the most recent revision. Continued use of UIBite after changes are posted constitutes your acceptance of the revised policy.</p>
             </Section>
 
             <div className="w-full h-px bg-[#F0F0F0]" />
@@ -142,14 +142,14 @@ const PrivacyPolicyPage: React.FC = () => {
               <p>If you have any questions, concerns, or requests regarding this Privacy Policy or your data, please contact us:</p>
               <p>
                 <strong className="text-[#0F0F0F]">Email:</strong>{" "}
-                <a href="mailto:privacy@uxboard.art" className="text-purple-600 hover:underline">
-                  privacy@uxboard.art
+                <a href="mailto:privacy@uibite.xyz" className="text-purple-600 hover:underline">
+                  privacy@uibite.xyz
                 </a>
               </p>
               <p>
                 <strong className="text-[#0F0F0F]">Website:</strong>{" "}
-                <a href="https://uxboard.art" className="text-purple-600 hover:underline">
-                  https://uxboard.art
+                <a href="https://uibite.xyz" className="text-purple-600 hover:underline">
+                  https://uibite.xyz
                 </a>
               </p>
             </Section>

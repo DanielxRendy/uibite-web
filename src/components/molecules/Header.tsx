@@ -157,7 +157,7 @@ export const Header = ({
                     className="w-[38px] h-[40px] object-cover object-center"
                   />
                   <p className="font-belanosima text-[#9333EA] font-normal text-[24px] leading-[20px] tracking-[0%] text-center align-middle">
-                    UXBoard
+                    UIBite
                   </p>
                 </Link>
 
