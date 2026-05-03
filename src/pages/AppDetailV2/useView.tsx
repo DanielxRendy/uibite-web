@@ -1,5 +1,7 @@
 import { AuthModal } from "@/components/AuthModal";
-import BookmarkFolderPickerModal, { ScreenToBookmark } from "@/components/BookmarkFolderPickerModal";
+import BookmarkFolderPickerModal, {
+  ScreenToBookmark,
+} from "@/components/BookmarkFolderPickerModal";
 import SEO from "@/components/SEO";
 import ImageWithFallback from "@/components/ui/ImageWithFallback";
 import { Footer, Header } from "@/components/molecules";
@@ -31,7 +33,13 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useToast } from "@/hooks/use-toast";
 import { Link } from "react-router-dom";
 import useController from "@/pages/AppDetailV2/useController";
@@ -68,7 +76,11 @@ function ScreenLightbox({
   appName: string;
 }) {
   const [idx, setIdx] = useState(initialIndex);
-  const [pickerScreen, setPickerScreen] = useState<ScreenToBookmark | null>(null);
+  const [saveOpen, setSaveOpen] = useState(false);
+  const [pickerScreen, setPickerScreen] = useState<ScreenToBookmark | null>(
+    null
+  );
+  const { isSaved } = useScreenSaves(appId);
   const slideDir = useRef(0);
   const thumbRef = useRef<HTMLDivElement>(null);
 
@@ -90,7 +102,11 @@ function ScreenLightbox({
 
   useEffect(() => {
     const el = thumbRef.current?.children[idx] as HTMLElement | undefined;
-    el?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+    el?.scrollIntoView({
+      behavior: "smooth",
+      block: "nearest",
+      inline: "center",
+    });
   }, [idx]);
 
   const screen = screens[idx];
@@ -103,7 +119,9 @@ function ScreenLightbox({
       exit={{ opacity: 0 }}
       transition={{ duration: 0.18 }}
       className="fixed inset-0 z-[9999] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4"
-      onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
     >
       {/* ── Nav arrows — outside the card ── */}
       <button
@@ -128,7 +146,11 @@ function ScreenLightbox({
         exit={{ opacity: 0, scale: 0.96, y: 16 }}
         transition={{ ease: [0.32, 0.72, 0, 1], duration: 0.3 }}
         className="relative flex flex-col bg-[#0f0f0f] border border-white/[0.09] rounded-[28px] shadow-[0_30px_80px_rgba(0,0,0,0.8)] overflow-hidden"
-        style={{ maxHeight: "92vh", width: saveOpen ? "820px" : "440px", maxWidth: "calc(100vw - 120px)" }}
+        style={{
+          maxHeight: "92vh",
+          width: saveOpen ? "820px" : "440px",
+          maxWidth: "calc(100vw - 120px)",
+        }}
         onClick={(e) => e.stopPropagation()}
       >
         {/* ── Top bar ── */}
@@ -151,7 +173,12 @@ function ScreenLightbox({
                   : "border-white/15 text-white/50 hover:border-purple-400/50 hover:text-white/80"
               )}
             >
-              <Bookmark className={clsx("w-3.5 h-3.5", isSaved(screen.image) && "fill-white")} />
+              <Bookmark
+                className={clsx(
+                  "w-3.5 h-3.5",
+                  isSaved(screen.image) && "fill-white"
+                )}
+              />
               Save
             </button>
             <button
@@ -172,9 +199,17 @@ function ScreenLightbox({
                 key={idx}
                 custom={slideDir.current}
                 variants={{
-                  enter: (d: number) => ({ x: d * 60, opacity: 0, scale: 0.97 }),
+                  enter: (d: number) => ({
+                    x: d * 60,
+                    opacity: 0,
+                    scale: 0.97,
+                  }),
                   center: { x: 0, opacity: 1, scale: 1 },
-                  exit: (d: number) => ({ x: d * -60, opacity: 0, scale: 0.97 }),
+                  exit: (d: number) => ({
+                    x: d * -60,
+                    opacity: 0,
+                    scale: 0.97,
+                  }),
                 }}
                 initial="enter"
                 animate="center"
@@ -186,7 +221,8 @@ function ScreenLightbox({
                 style={{
                   maxHeight: "calc(92vh - 140px)",
                   maxWidth: "100%",
-                  boxShadow: "0 24px 60px -8px rgba(0,0,0,0.9), 0 0 0 1px rgba(255,255,255,0.07)",
+                  boxShadow:
+                    "0 24px 60px -8px rgba(0,0,0,0.9), 0 0 0 1px rgba(255,255,255,0.07)",
                 }}
                 draggable={false}
               />
@@ -227,7 +263,12 @@ function ScreenLightbox({
                       : "border-transparent opacity-30 hover:opacity-60"
                   )}
                 >
-                  <img src={s.image} alt="" className="w-full aspect-[9/19] object-cover" draggable={false} />
+                  <img
+                    src={s.image}
+                    alt=""
+                    className="w-full aspect-[9/19] object-cover"
+                    draggable={false}
+                  />
                 </button>
               ))}
             </div>
@@ -256,7 +297,11 @@ const SAVES_KEY = "uibite:saved_screens";
 
 function useScreenSaves(appId: string) {
   const load = (): SavedScreen[] => {
-    try { return JSON.parse(localStorage.getItem(SAVES_KEY) ?? "[]"); } catch { return []; }
+    try {
+      return JSON.parse(localStorage.getItem(SAVES_KEY) ?? "[]");
+    } catch {
+      return [];
+    }
   };
   const [saves, setSaves] = useState<SavedScreen[]>(load);
 
@@ -266,18 +311,28 @@ function useScreenSaves(appId: string) {
   };
 
   const isSaved = useCallback(
-    (image: string) => saves.some((s) => s.image === image && s.appId === appId),
+    (image: string) =>
+      saves.some((s) => s.image === image && s.appId === appId),
     [saves, appId]
   );
 
   const getSave = useCallback(
-    (image: string) => saves.find((s) => s.image === image && s.appId === appId) ?? null,
+    (image: string) =>
+      saves.find((s) => s.image === image && s.appId === appId) ?? null,
     [saves, appId]
   );
 
   const save = useCallback(
-    (screen: LightboxScreen, appName: string, folder: string, note: string, tags: string[]) => {
-      const existing = saves.findIndex((s) => s.image === screen.image && s.appId === appId);
+    (
+      screen: LightboxScreen,
+      appName: string,
+      folder: string,
+      note: string,
+      tags: string[]
+    ) => {
+      const existing = saves.findIndex(
+        (s) => s.image === screen.image && s.appId === appId
+      );
       const entry: SavedScreen = {
         image: screen.image,
         name: screen.name,
@@ -300,7 +355,8 @@ function useScreenSaves(appId: string) {
   );
 
   const remove = useCallback(
-    (image: string) => persist(saves.filter((s) => !(s.image === image && s.appId === appId))),
+    (image: string) =>
+      persist(saves.filter((s) => !(s.image === image && s.appId === appId))),
     [saves, appId]
   );
 
@@ -364,7 +420,10 @@ function SavePanel({
         </div>
         {saved && (
           <button
-            onClick={() => { remove(screen.image); onClose(); }}
+            onClick={() => {
+              remove(screen.image);
+              onClose();
+            }}
             className="flex items-center gap-1 text-[11px] font-secondary text-red-400/60 hover:text-red-400 transition-colors"
           >
             <Trash2 className="w-3 h-3" />
@@ -419,7 +478,11 @@ function SavePanel({
               />
               <button
                 onClick={() => {
-                  if (newFolder.trim()) { setFolder(newFolder.trim()); setShowFolderNew(false); setNewFolder(""); }
+                  if (newFolder.trim()) {
+                    setFolder(newFolder.trim());
+                    setShowFolderNew(false);
+                    setNewFolder("");
+                  }
                 }}
                 className="h-8 w-8 rounded-full bg-purple-600 flex items-center justify-center hover:bg-purple-500 transition-colors"
               >
@@ -458,7 +521,10 @@ function SavePanel({
                   className="inline-flex items-center gap-1 h-6 px-2.5 rounded-full bg-purple-500/15 border border-purple-400/20 text-purple-300 text-[11px] font-secondary font-medium"
                 >
                   #{t}
-                  <button onClick={() => setTags((p) => p.filter((x) => x !== t))} className="opacity-50 hover:opacity-100 transition-opacity">
+                  <button
+                    onClick={() => setTags((p) => p.filter((x) => x !== t))}
+                    className="opacity-50 hover:opacity-100 transition-opacity"
+                  >
                     <X className="w-2.5 h-2.5" />
                   </button>
                 </span>
@@ -469,7 +535,12 @@ function SavePanel({
             <input
               value={tagInput}
               onChange={(e) => setTagInput(e.target.value)}
-              onKeyDown={(e) => { if (e.key === "Enter" || e.key === ",") { e.preventDefault(); addTag(); } }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === ",") {
+                  e.preventDefault();
+                  addTag();
+                }
+              }}
               placeholder="Add tag, press Enter..."
               className="flex-1 h-8 px-3 rounded-full bg-white/5 border border-white/15 text-white text-[12px] font-secondary outline-none focus:border-purple-400 transition-colors placeholder:text-white/20"
             />
@@ -525,52 +596,82 @@ function AppInsightsSidebar({ app }: { app: any }) {
           <div className="flex flex-col gap-2 pt-1 border-t border-[#F0F0F0]">
             {app.aiInsights.industry && (
               <div className="flex items-start justify-between gap-2">
-                <span className="font-secondary text-[11px] text-[#ACACAC] shrink-0">Industry</span>
-                <span className="font-secondary text-[11px] font-semibold text-[#333] text-right">{app.aiInsights.industry}</span>
+                <span className="font-secondary text-[11px] text-[#ACACAC] shrink-0">
+                  Industry
+                </span>
+                <span className="font-secondary text-[11px] font-semibold text-[#333] text-right">
+                  {app.aiInsights.industry}
+                </span>
               </div>
             )}
             {app.aiInsights.businessModel && (
               <div className="flex items-start justify-between gap-2">
-                <span className="font-secondary text-[11px] text-[#ACACAC] shrink-0">Model</span>
-                <span className="font-secondary text-[11px] font-semibold text-[#333] text-right">{app.aiInsights.businessModel}</span>
+                <span className="font-secondary text-[11px] text-[#ACACAC] shrink-0">
+                  Model
+                </span>
+                <span className="font-secondary text-[11px] font-semibold text-[#333] text-right">
+                  {app.aiInsights.businessModel}
+                </span>
               </div>
             )}
             {app.aiInsights.founded && app.aiInsights.founded !== "Unknown" && (
               <div className="flex items-start justify-between gap-2">
-                <span className="font-secondary text-[11px] text-[#ACACAC] shrink-0">Founded</span>
-                <span className="font-secondary text-[11px] font-semibold text-[#333] text-right">{app.aiInsights.founded}</span>
+                <span className="font-secondary text-[11px] text-[#ACACAC] shrink-0">
+                  Founded
+                </span>
+                <span className="font-secondary text-[11px] font-semibold text-[#333] text-right">
+                  {app.aiInsights.founded}
+                </span>
               </div>
             )}
-            {app.aiInsights.headquarters && app.aiInsights.headquarters !== "Unknown" && (
-              <div className="flex items-start justify-between gap-2">
-                <span className="font-secondary text-[11px] text-[#ACACAC] shrink-0">HQ</span>
-                <span className="font-secondary text-[11px] font-semibold text-[#333] text-right">{app.aiInsights.headquarters}</span>
-              </div>
-            )}
+            {app.aiInsights.headquarters &&
+              app.aiInsights.headquarters !== "Unknown" && (
+                <div className="flex items-start justify-between gap-2">
+                  <span className="font-secondary text-[11px] text-[#ACACAC] shrink-0">
+                    HQ
+                  </span>
+                  <span className="font-secondary text-[11px] font-semibold text-[#333] text-right">
+                    {app.aiInsights.headquarters}
+                  </span>
+                </div>
+              )}
             {app.aiInsights.targetAudience && (
               <div className="flex items-start justify-between gap-2">
-                <span className="font-secondary text-[11px] text-[#ACACAC] shrink-0">Audience</span>
-                <span className="font-secondary text-[11px] font-semibold text-[#333] text-right">{app.aiInsights.targetAudience}</span>
+                <span className="font-secondary text-[11px] text-[#ACACAC] shrink-0">
+                  Audience
+                </span>
+                <span className="font-secondary text-[11px] font-semibold text-[#333] text-right">
+                  {app.aiInsights.targetAudience}
+                </span>
               </div>
             )}
           </div>
 
-          {app.aiInsights.keyFeatures && app.aiInsights.keyFeatures.length > 0 && (
-            <div className="flex flex-col gap-1.5 pt-1 border-t border-[#F0F0F0]">
-              <span className="font-secondary text-[11px] text-[#ACACAC]">Key Features</span>
-              <div className="flex flex-col gap-1">
-                {app.aiInsights.keyFeatures.map((f: string, i: number) => (
-                  <div key={i} className="flex items-start gap-1.5">
-                    <span className="text-purple-400 text-[10px] mt-0.5 shrink-0">•</span>
-                    <span className="font-secondary text-[12px] text-[#444] leading-[1.5]">{f}</span>
-                  </div>
-                ))}
+          {app.aiInsights.keyFeatures &&
+            app.aiInsights.keyFeatures.length > 0 && (
+              <div className="flex flex-col gap-1.5 pt-1 border-t border-[#F0F0F0]">
+                <span className="font-secondary text-[11px] text-[#ACACAC]">
+                  Key Features
+                </span>
+                <div className="flex flex-col gap-1">
+                  {app.aiInsights.keyFeatures.map((f: string, i: number) => (
+                    <div key={i} className="flex items-start gap-1.5">
+                      <span className="text-purple-400 text-[10px] mt-0.5 shrink-0">
+                        •
+                      </span>
+                      <span className="font-secondary text-[12px] text-[#444] leading-[1.5]">
+                        {f}
+                      </span>
+                    </div>
+                  ))}
+                </div>
               </div>
-            </div>
-          )}
+            )}
 
           <div className="flex items-center gap-1 pt-1 border-t border-[#F0F0F0]">
-            <span className="text-[10px] text-[#CFCFCF] font-secondary">Generated by AI</span>
+            <span className="text-[10px] text-[#CFCFCF] font-secondary">
+              Generated by AI
+            </span>
           </div>
         </div>
       )}
@@ -636,7 +737,11 @@ function FlowView({
           key={screen.name + i}
           initial={{ opacity: 0, x: -16 }}
           animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: i * 0.04, duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+          transition={{
+            delay: i * 0.04,
+            duration: 0.4,
+            ease: [0.22, 1, 0.36, 1],
+          }}
           className={clsx(
             "flex items-start gap-6 py-5",
             i < screens.length - 1 && "border-b border-[#F4F4F4]"
@@ -648,9 +753,13 @@ function FlowView({
               {i + 1}
             </div>
             {i < screens.length - 1 && (
-              <div className="w-px flex-1 min-h-[60px] mt-1" style={{
-                background: "repeating-linear-gradient(to bottom, #d8b4fe 0px, #d8b4fe 4px, transparent 4px, transparent 10px)"
-              }} />
+              <div
+                className="w-px flex-1 min-h-[60px] mt-1"
+                style={{
+                  background:
+                    "repeating-linear-gradient(to bottom, #d8b4fe 0px, #d8b4fe 4px, transparent 4px, transparent 10px)",
+                }}
+              />
             )}
           </div>
 
@@ -778,13 +887,13 @@ const AppDetailV2: React.FC = () => {
   useEffect(() => {
     if (showCompareView && tabs.length > 0) {
       setCompareLeftTab((prev) => prev ?? tabs[0]);
-      setCompareRightTab((prev) => prev ?? (tabs[1] ?? tabs[0]));
+      setCompareRightTab((prev) => prev ?? tabs[1] ?? tabs[0]);
     }
   }, [showCompareView, tabs]);
 
   const activeTabScreens = useMemo(() => {
     const key = activeTab ?? tabs[0];
-    return key ? (groupedScreensFilter?.[key] ?? []) : [];
+    return key ? groupedScreensFilter?.[key] ?? [] : [];
   }, [activeTab, tabs, groupedScreensFilter]);
 
   /* when searching, flatten ALL screens across all tabs so "Splash" is findable regardless of active tab */
@@ -821,7 +930,9 @@ const AppDetailV2: React.FC = () => {
         (a.category?._id === app.category?._id ||
           a.category?.name === app.category?.name)
     );
-    return (byCat.length >= 4 ? byCat : listApp.filter((a) => a.id !== app.id)).slice(0, 8);
+    return (
+      byCat.length >= 4 ? byCat : listApp.filter((a) => a.id !== app.id)
+    ).slice(0, 8);
   }, [app, listApp]);
 
   const heroImage =
@@ -858,7 +969,10 @@ const AppDetailV2: React.FC = () => {
           <p className="font-secondary font-bold text-2xl text-slate-700">
             App not found
           </p>
-          <Link to="/" className="text-purple-600 font-secondary text-sm mt-2 block">
+          <Link
+            to="/"
+            className="text-purple-600 font-secondary text-sm mt-2 block"
+          >
             ← Back to home
           </Link>
         </div>
@@ -919,7 +1033,7 @@ const AppDetailV2: React.FC = () => {
                 if (window.history.length > 2) {
                   navigate(-1);
                 } else {
-                  navigate('/');
+                  navigate("/");
                 }
               }}
               className="flex items-center gap-1.5 text-[13px] font-secondary text-white/60 hover:text-white transition-colors"
@@ -1109,7 +1223,9 @@ const AppDetailV2: React.FC = () => {
                 <p
                   className={clsx(
                     "font-secondary text-[14px] text-white/50 leading-[1.75] transition-all",
-                    app.description.length > 200 && !showFullDesc && "line-clamp-2"
+                    app.description.length > 200 &&
+                      !showFullDesc &&
+                      "line-clamp-2"
                   )}
                 >
                   {app.description}
@@ -1129,69 +1245,102 @@ const AppDetailV2: React.FC = () => {
       )}
 
       {/* ─── App Profile (AI Insights) ─── */}
-      {import.meta.env.VITE_ENABLE_AI_INSIGHTS === "true" && app.aiInsights?.companyDescription && (
-        <div className="w-full bg-[#111] border-b border-white/[0.06]">
-          <div className="w-full flex justify-center px-4 md:px-0">
-            <div className="w-full max-w-[1200px] py-6 flex flex-col gap-4">
-              <span className="font-secondary text-[11px] font-semibold tracking-[0.14em] uppercase text-white/25">
-                App Profile
-              </span>
+      {import.meta.env.VITE_ENABLE_AI_INSIGHTS === "true" &&
+        app.aiInsights?.companyDescription && (
+          <div className="w-full bg-[#111] border-b border-white/[0.06]">
+            <div className="w-full flex justify-center px-4 md:px-0">
+              <div className="w-full max-w-[1200px] py-6 flex flex-col gap-4">
+                <span className="font-secondary text-[11px] font-semibold tracking-[0.14em] uppercase text-white/25">
+                  App Profile
+                </span>
 
-              {/* Stats grid */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-6 gap-y-3">
-                {app.aiInsights.industry && (
-                  <div className="flex flex-col gap-0.5">
-                    <span className="font-secondary text-[10px] text-white/30 uppercase tracking-[0.1em]">Industry</span>
-                    <span className="font-secondary text-[13px] font-semibold text-white/75">{app.aiInsights.industry}</span>
-                  </div>
-                )}
-                {app.aiInsights.businessModel && (
-                  <div className="flex flex-col gap-0.5">
-                    <span className="font-secondary text-[10px] text-white/30 uppercase tracking-[0.1em]">Model</span>
-                    <span className="font-secondary text-[13px] font-semibold text-white/75">{app.aiInsights.businessModel}</span>
-                  </div>
-                )}
-                {app.aiInsights.founded && app.aiInsights.founded !== "Unknown" && (
-                  <div className="flex flex-col gap-0.5">
-                    <span className="font-secondary text-[10px] text-white/30 uppercase tracking-[0.1em]">Founded</span>
-                    <span className="font-secondary text-[13px] font-semibold text-white/75">{app.aiInsights.founded}</span>
-                  </div>
-                )}
-                {app.aiInsights.headquarters && app.aiInsights.headquarters !== "Unknown" && (
-                  <div className="flex flex-col gap-0.5">
-                    <span className="font-secondary text-[10px] text-white/30 uppercase tracking-[0.1em]">HQ</span>
-                    <span className="font-secondary text-[13px] font-semibold text-white/75">{app.aiInsights.headquarters}</span>
-                  </div>
-                )}
-              </div>
-
-              {/* Audience */}
-              {app.aiInsights.targetAudience && (
-                <div className="flex flex-col gap-0.5">
-                  <span className="font-secondary text-[10px] text-white/30 uppercase tracking-[0.1em]">Target Audience</span>
-                  <span className="font-secondary text-[13px] text-white/55 leading-[1.6]">{app.aiInsights.targetAudience}</span>
-                </div>
-              )}
-
-              {/* Key Features */}
-              {app.aiInsights.keyFeatures && app.aiInsights.keyFeatures.length > 0 && (
-                <div className="flex flex-col gap-1.5">
-                  <span className="font-secondary text-[10px] text-white/30 uppercase tracking-[0.1em]">Key Features</span>
-                  <div className="flex flex-wrap gap-2">
-                    {app.aiInsights.keyFeatures.map((f: string, i: number) => (
-                      <span key={i} className="font-secondary text-[12px] text-white/60 bg-white/[0.06] border border-white/10 px-3 py-1 rounded-full">
-                        {f}
+                {/* Stats grid */}
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-6 gap-y-3">
+                  {app.aiInsights.industry && (
+                    <div className="flex flex-col gap-0.5">
+                      <span className="font-secondary text-[10px] text-white/30 uppercase tracking-[0.1em]">
+                        Industry
                       </span>
-                    ))}
-                  </div>
+                      <span className="font-secondary text-[13px] font-semibold text-white/75">
+                        {app.aiInsights.industry}
+                      </span>
+                    </div>
+                  )}
+                  {app.aiInsights.businessModel && (
+                    <div className="flex flex-col gap-0.5">
+                      <span className="font-secondary text-[10px] text-white/30 uppercase tracking-[0.1em]">
+                        Model
+                      </span>
+                      <span className="font-secondary text-[13px] font-semibold text-white/75">
+                        {app.aiInsights.businessModel}
+                      </span>
+                    </div>
+                  )}
+                  {app.aiInsights.founded &&
+                    app.aiInsights.founded !== "Unknown" && (
+                      <div className="flex flex-col gap-0.5">
+                        <span className="font-secondary text-[10px] text-white/30 uppercase tracking-[0.1em]">
+                          Founded
+                        </span>
+                        <span className="font-secondary text-[13px] font-semibold text-white/75">
+                          {app.aiInsights.founded}
+                        </span>
+                      </div>
+                    )}
+                  {app.aiInsights.headquarters &&
+                    app.aiInsights.headquarters !== "Unknown" && (
+                      <div className="flex flex-col gap-0.5">
+                        <span className="font-secondary text-[10px] text-white/30 uppercase tracking-[0.1em]">
+                          HQ
+                        </span>
+                        <span className="font-secondary text-[13px] font-semibold text-white/75">
+                          {app.aiInsights.headquarters}
+                        </span>
+                      </div>
+                    )}
                 </div>
-              )}
 
-              <span className="font-secondary text-[10px] text-white/20">Generated by AI</span>
+                {/* Audience */}
+                {app.aiInsights.targetAudience && (
+                  <div className="flex flex-col gap-0.5">
+                    <span className="font-secondary text-[10px] text-white/30 uppercase tracking-[0.1em]">
+                      Target Audience
+                    </span>
+                    <span className="font-secondary text-[13px] text-white/55 leading-[1.6]">
+                      {app.aiInsights.targetAudience}
+                    </span>
+                  </div>
+                )}
+
+                {/* Key Features */}
+                {app.aiInsights.keyFeatures &&
+                  app.aiInsights.keyFeatures.length > 0 && (
+                    <div className="flex flex-col gap-1.5">
+                      <span className="font-secondary text-[10px] text-white/30 uppercase tracking-[0.1em]">
+                        Key Features
+                      </span>
+                      <div className="flex flex-wrap gap-2">
+                        {app.aiInsights.keyFeatures.map(
+                          (f: string, i: number) => (
+                            <span
+                              key={i}
+                              className="font-secondary text-[12px] text-white/60 bg-white/[0.06] border border-white/10 px-3 py-1 rounded-full"
+                            >
+                              {f}
+                            </span>
+                          )
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                <span className="font-secondary text-[10px] text-white/20">
+                  Generated by AI
+                </span>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        )}
 
       {/* ─────────────────────────────────────────
           FILMSTRIP — scrollable preview of ALL screens
@@ -1207,9 +1356,7 @@ const AppDetailV2: React.FC = () => {
                 {filmPages > 1 && (
                   <div className="flex items-center gap-2">
                     <button
-                      onClick={() =>
-                        setFilmPage((p) => Math.max(0, p - 1))
-                      }
+                      onClick={() => setFilmPage((p) => Math.max(0, p - 1))}
                       disabled={filmPage === 0}
                       className="w-7 h-7 rounded-full bg-white/10 border border-white/15 text-white/60 flex items-center justify-center disabled:opacity-30 hover:bg-white/15 transition-all"
                     >
@@ -1239,13 +1386,21 @@ const AppDetailV2: React.FC = () => {
                   transition={{ duration: 0.3 }}
                   className="grid gap-3"
                   style={{
-                    gridTemplateColumns: `repeat(${Math.min(visibleFilm.length, 6)}, 1fr)`,
+                    gridTemplateColumns: `repeat(${Math.min(
+                      visibleFilm.length,
+                      6
+                    )}, 1fr)`,
                   }}
                 >
                   {visibleFilm.map((screen, i) => (
                     <button
                       key={screen.name + i}
-                      onClick={() => openLightbox(allScreens as LightboxScreen[], filmPage * FILM_PER_PAGE + i)}
+                      onClick={() =>
+                        openLightbox(
+                          allScreens as LightboxScreen[],
+                          filmPage * FILM_PER_PAGE + i
+                        )
+                      }
                       className="relative group rounded-[12px] overflow-hidden border border-white/10 hover:border-purple-400/50 transition-all"
                     >
                       <ImageWithFallback
@@ -1274,36 +1429,38 @@ const AppDetailV2: React.FC = () => {
       ──────────────────────────────────────────── */}
       <div className="bg-white min-h-[60vh]">
         {/* ─── Competitors ─── */}
-        {import.meta.env.VITE_ENABLE_AI_INSIGHTS === "true" && app.competitors && app.competitors.length > 0 && (
-          <div className="w-full border-b border-[#F0F0F0]">
-            <div className="w-full flex justify-center px-4 md:px-0">
-              <div className="w-full max-w-[1200px] py-3 flex items-center gap-3 overflow-x-auto [&::-webkit-scrollbar]:hidden [scrollbar-width:none]">
-                <span className="font-secondary text-[11px] font-semibold text-[#BDBDBD] uppercase tracking-[0.12em] shrink-0">
-                  Competitors
-                </span>
-                <div className="w-px h-4 bg-[#EBEBEB] shrink-0" />
-                {app.competitors.map((c: any) => (
-                  <Link
-                    key={c.id}
-                    to={`/app-v2/${c.id}`}
-                    className="flex items-center gap-2 shrink-0 h-8 px-3 rounded-full border border-[#EBEBEB] bg-[#F8F8F8] hover:border-purple-300 hover:bg-white transition-all group"
-                  >
-                    <ImageWithFallback
-                      src={c.image}
-                      fallbackSrc="https://placehold.co/400"
-                      alt={c.name}
-                      containerClassName="w-5 h-5 shrink-0"
-                      className="w-5 h-5 rounded-[4px] object-contain"
-                    />
-                    <span className="font-secondary text-[12px] font-semibold text-[#444] group-hover:text-purple-600 transition-colors whitespace-nowrap">
-                      {c.name}
-                    </span>
-                  </Link>
-                ))}
+        {import.meta.env.VITE_ENABLE_AI_INSIGHTS === "true" &&
+          app.competitors &&
+          app.competitors.length > 0 && (
+            <div className="w-full border-b border-[#F0F0F0]">
+              <div className="w-full flex justify-center px-4 md:px-0">
+                <div className="w-full max-w-[1200px] py-3 flex items-center gap-3 overflow-x-auto [&::-webkit-scrollbar]:hidden [scrollbar-width:none]">
+                  <span className="font-secondary text-[11px] font-semibold text-[#BDBDBD] uppercase tracking-[0.12em] shrink-0">
+                    Competitors
+                  </span>
+                  <div className="w-px h-4 bg-[#EBEBEB] shrink-0" />
+                  {app.competitors.map((c: any) => (
+                    <Link
+                      key={c.id}
+                      to={`/app-v2/${c.id}`}
+                      className="flex items-center gap-2 shrink-0 h-8 px-3 rounded-full border border-[#EBEBEB] bg-[#F8F8F8] hover:border-purple-300 hover:bg-white transition-all group"
+                    >
+                      <ImageWithFallback
+                        src={c.image}
+                        fallbackSrc="https://placehold.co/400"
+                        alt={c.name}
+                        containerClassName="w-5 h-5 shrink-0"
+                        className="w-5 h-5 rounded-[4px] object-contain"
+                      />
+                      <span className="font-secondary text-[12px] font-semibold text-[#444] group-hover:text-purple-600 transition-colors whitespace-nowrap">
+                        {c.name}
+                      </span>
+                    </Link>
+                  ))}
+                </div>
               </div>
             </div>
-          </div>
-        )}
+          )}
 
         {/* Sticky tab bar */}
         {tabs.length > 0 && (
@@ -1317,7 +1474,10 @@ const AppDetailV2: React.FC = () => {
                     return (
                       <button
                         key={tab}
-                        onClick={() => { setActiveTab(tab); setScreenSearch(""); }}
+                        onClick={() => {
+                          setActiveTab(tab);
+                          setScreenSearch("");
+                        }}
                         className={clsx(
                           "relative flex items-center gap-2 px-5 py-4 font-secondary text-[13px] font-semibold whitespace-nowrap transition-colors shrink-0",
                           isActive
@@ -1416,98 +1576,111 @@ const AppDetailV2: React.FC = () => {
         <div className="w-full flex justify-center px-4 md:px-0 py-10">
           <div className="w-full max-w-[1200px]">
             <AnimatePresence mode="wait">
-
               {/* ── FLOW MODE ── */}
-              {browseMode === "flow" && !screenSearch && groupedScreensFilter && (
+              {browseMode === "flow" &&
+                !screenSearch &&
+                groupedScreensFilter && (
+                  <motion.div
+                    key={"flow-" + (activeTab ?? tabs[0])}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.3 }}
+                  >
+                    {/* Flow header */}
+                    <div className="flex items-center gap-3 mb-6 pb-4 border-b border-[#F0F0F0]">
+                      <div className="w-7 h-7 rounded-full bg-gradient-to-br from-purple-500 to-blue-500 flex items-center justify-center shrink-0">
+                        <GitMerge className="w-3.5 h-3.5 text-white" />
+                      </div>
+                      <div>
+                        <p className="font-secondary font-bold text-[15px] text-[#0F0F0F]">
+                          {activeTab ?? tabs[0]} Journey
+                        </p>
+                        <p className="font-secondary text-[12px] text-[#939393]">
+                          {
+                            (groupedScreensFilter[activeTab ?? tabs[0]] ?? [])
+                              .length
+                          }{" "}
+                          steps in this flow
+                        </p>
+                      </div>
+                      <div className="ml-auto flex items-center gap-1.5">
+                        <span className="inline-flex items-center gap-1 h-5 px-2 rounded-full bg-green-100 border border-green-200 text-green-700 text-[10px] font-secondary font-semibold">
+                          Entry
+                        </span>
+                        <span className="font-secondary text-[10px] text-[#C0C0C0]">
+                          →
+                        </span>
+                        <span className="inline-flex items-center gap-1 h-5 px-2 rounded-full bg-blue-100 border border-blue-200 text-blue-700 text-[10px] font-secondary font-semibold">
+                          End
+                        </span>
+                      </div>
+                    </div>
+
+                    <FlowView
+                      groupedScreens={
+                        groupedScreensFilter as Record<string, LightboxScreen[]>
+                      }
+                      activeTab={activeTab ?? tabs[0]}
+                      onScreenClick={(list, idx2) => openLightbox(list, idx2)}
+                    />
+                  </motion.div>
+                )}
+
+              {/* ── GRID MODE  ── */}
+              {(browseMode === "grid" || screenSearch) && (
                 <motion.div
-                  key={"flow-" + (activeTab ?? tabs[0])}
+                  key={(activeTab ?? tabs[0]) + "-grid"}
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.3 }}
+                  className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-5"
                 >
-                  {/* Flow header */}
-                  <div className="flex items-center gap-3 mb-6 pb-4 border-b border-[#F0F0F0]">
-                    <div className="w-7 h-7 rounded-full bg-gradient-to-br from-purple-500 to-blue-500 flex items-center justify-center shrink-0">
-                      <GitMerge className="w-3.5 h-3.5 text-white" />
+                  {filteredScreens.length === 0 && screenSearch && (
+                    <div className="col-span-full text-center py-16 text-[#C0C0C0] font-secondary text-[14px]">
+                      No screens match &ldquo;{screenSearch}&rdquo;
                     </div>
-                    <div>
-                      <p className="font-secondary font-bold text-[15px] text-[#0F0F0F]">
-                        {activeTab ?? tabs[0]} Journey
-                      </p>
-                      <p className="font-secondary text-[12px] text-[#939393]">
-                        {(groupedScreensFilter[activeTab ?? tabs[0]] ?? []).length} steps in this flow
-                      </p>
-                    </div>
-                    <div className="ml-auto flex items-center gap-1.5">
-                      <span className="inline-flex items-center gap-1 h-5 px-2 rounded-full bg-green-100 border border-green-200 text-green-700 text-[10px] font-secondary font-semibold">Entry</span>
-                      <span className="font-secondary text-[10px] text-[#C0C0C0]">→</span>
-                      <span className="inline-flex items-center gap-1 h-5 px-2 rounded-full bg-blue-100 border border-blue-200 text-blue-700 text-[10px] font-secondary font-semibold">End</span>
-                    </div>
-                  </div>
-
-                  <FlowView
-                    groupedScreens={groupedScreensFilter as Record<string, LightboxScreen[]>}
-                    activeTab={activeTab ?? tabs[0]}
-                    onScreenClick={(list, idx2) => openLightbox(list, idx2)}
-                  />
-                </motion.div>
-              )}
-
-              {/* ── GRID MODE  ── */}
-              {(browseMode === "grid" || screenSearch) && (
-              <motion.div
-                key={(activeTab ?? tabs[0]) + "-grid"}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.3 }}
-                className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-5"
-              >
-                {filteredScreens.length === 0 && screenSearch && (
-                  <div className="col-span-full text-center py-16 text-[#C0C0C0] font-secondary text-[14px]">
-                    No screens match &ldquo;{screenSearch}&rdquo;
-                  </div>
-                )}
-                {filteredScreens.map((screen, i) => {
-                  const screenIsSaved = isSaved(screen.image);
-                  return (
-                  <motion.button
-                    key={screen.name + i}
-                    initial={{ opacity: 0, y: 16 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{
-                      delay: i * 0.04,
-                      duration: 0.4,
-                      ease: [0.22, 1, 0.36, 1],
-                    }}
-                    whileHover={{ y: -4 }}
-                    onClick={() => openLightbox(filteredScreens as LightboxScreen[], i)}
-                    className="flex flex-col gap-2 items-start group"
-                  >
-                    <div className="w-full rounded-[16px] overflow-hidden border border-[#F0F0F0] group-hover:border-purple-300 group-hover:shadow-md transition-all duration-300 relative">
-                      <ImageWithFallback
-                        src={screen.image}
-                        fallbackSrc="https://placehold.co/300x600"
-                        alt={screen.name}
-                        containerClassName="w-full"
-                        className="w-full aspect-[9/19.5] object-contain bg-[#F6F6F6] group-hover:scale-[1.02] transition-transform duration-300"
-                      />
-                      {screenIsSaved && (
-                        <div className="absolute top-2 right-2 w-5 h-5 rounded-full bg-purple-600 flex items-center justify-center shadow-sm">
-                          <Bookmark className="w-2.5 h-2.5 text-white fill-white" />
+                  )}
+                  {filteredScreens.map((screen, i) => {
+                    const screenIsSaved = isSaved(screen.image);
+                    return (
+                      <motion.button
+                        key={screen.name + i}
+                        initial={{ opacity: 0, y: 16 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{
+                          delay: i * 0.04,
+                          duration: 0.4,
+                          ease: [0.22, 1, 0.36, 1],
+                        }}
+                        whileHover={{ y: -4 }}
+                        onClick={() =>
+                          openLightbox(filteredScreens as LightboxScreen[], i)
+                        }
+                        className="flex flex-col gap-2 items-start group"
+                      >
+                        <div className="w-full rounded-[16px] overflow-hidden border border-[#F0F0F0] group-hover:border-purple-300 group-hover:shadow-md transition-all duration-300 relative">
+                          <ImageWithFallback
+                            src={screen.image}
+                            fallbackSrc="https://placehold.co/300x600"
+                            alt={screen.name}
+                            containerClassName="w-full"
+                            className="w-full aspect-[9/19.5] object-contain bg-[#F6F6F6] group-hover:scale-[1.02] transition-transform duration-300"
+                          />
+                          {screenIsSaved && (
+                            <div className="absolute top-2 right-2 w-5 h-5 rounded-full bg-purple-600 flex items-center justify-center shadow-sm">
+                              <Bookmark className="w-2.5 h-2.5 text-white fill-white" />
+                            </div>
+                          )}
                         </div>
-                      )}
-                    </div>
-                    <span
-                      className="text-[11px] font-secondary text-[#939393] group-hover:text-[#555] transition-colors w-full text-left truncate px-0.5"
-                    >
-                      {screen.name}
-                    </span>
-                  </motion.button>
-                  );
-                })}
-              </motion.div>
+                        <span className="text-[11px] font-secondary text-[#939393] group-hover:text-[#555] transition-colors w-full text-left truncate px-0.5">
+                          {screen.name}
+                        </span>
+                      </motion.button>
+                    );
+                  })}
+                </motion.div>
               )}
             </AnimatePresence>
           </div>
@@ -1560,7 +1733,10 @@ const AppDetailV2: React.FC = () => {
                           duration: 0.45,
                           ease: [0.22, 1, 0.36, 1],
                         }}
-                        whileHover={{ y: -4, boxShadow: "0px 12px 28px -6px rgba(0,0,0,0.12)" }}
+                        whileHover={{
+                          y: -4,
+                          boxShadow: "0px 12px 28px -6px rgba(0,0,0,0.12)",
+                        }}
                       >
                         <Link
                           to={`/app-v2/${sa.id}`}
@@ -1615,8 +1791,12 @@ const AppDetailV2: React.FC = () => {
                               className="w-10 h-10 rounded-[10px] object-contain"
                             />
                             <div className="min-w-0">
-                              <p className="font-secondary font-bold text-[14px] text-[#0F0F0F] truncate">{sa.name}</p>
-                              <p className="font-secondary text-[12px] text-[#939393] truncate">{sa.category?.name ?? ""}</p>
+                              <p className="font-secondary font-bold text-[14px] text-[#0F0F0F] truncate">
+                                {sa.name}
+                              </p>
+                              <p className="font-secondary text-[12px] text-[#939393] truncate">
+                                {sa.category?.name ?? ""}
+                              </p>
                             </div>
                           </div>
                           {sa.screens?.[0]?.image && (
@@ -1634,9 +1814,29 @@ const AppDetailV2: React.FC = () => {
                     {/* Overlay CTA */}
                     <div className="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-b from-[#F6F6F6]/60 to-[#F6F6F6]/95 backdrop-blur-[2px] px-4 gap-5">
                       <div className="w-12 h-12 rounded-full bg-white shadow-md flex items-center justify-center">
-                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-                          <path d="M14 9V6a4 4 0 0 0-8 0v3" stroke="#7C3AED" strokeWidth="1.6" strokeLinecap="round" />
-                          <rect x="3" y="9" width="14" height="10" rx="2.5" fill="#7C3AED" fillOpacity="0.12" stroke="#7C3AED" strokeWidth="1.4" />
+                        <svg
+                          width="20"
+                          height="20"
+                          viewBox="0 0 20 20"
+                          fill="none"
+                        >
+                          <path
+                            d="M14 9V6a4 4 0 0 0-8 0v3"
+                            stroke="#7C3AED"
+                            strokeWidth="1.6"
+                            strokeLinecap="round"
+                          />
+                          <rect
+                            x="3"
+                            y="9"
+                            width="14"
+                            height="10"
+                            rx="2.5"
+                            fill="#7C3AED"
+                            fillOpacity="0.12"
+                            stroke="#7C3AED"
+                            strokeWidth="1.4"
+                          />
                           <circle cx="10" cy="14" r="1.25" fill="#7C3AED" />
                         </svg>
                       </div>
@@ -1645,7 +1845,8 @@ const AppDetailV2: React.FC = () => {
                           Discover {similarApps.length}+ similar apps
                         </p>
                         <p className="font-secondary text-[13px] text-[#888] mt-1.5 leading-relaxed">
-                          Sign in for free to explore apps in the same category, compare flows, and get inspired.
+                          Sign in for free to explore apps in the same category,
+                          compare flows, and get inspired.
                         </p>
                       </div>
                       <button
@@ -1680,7 +1881,9 @@ const AppDetailV2: React.FC = () => {
                 </span>
               </h2>
               <p className="font-secondary text-[15px] text-white/50 leading-[1.75] max-w-[500px]">
-                Get unlimited access to every screen, every app, and every category — plus download in bulk, compare flows, and stay ahead of design trends.
+                Get unlimited access to every screen, every app, and every
+                category — plus download in bulk, compare flows, and stay ahead
+                of design trends.
               </p>
               <div className="flex flex-col sm:flex-row items-center gap-3 mt-2">
                 <button
@@ -1705,8 +1908,6 @@ const AppDetailV2: React.FC = () => {
         </div>
       </div>
 
-
-
       {/* ── Compare overlay: 2-column scrollable large images ── */}
       <AnimatePresence>
         {showCompareView && (
@@ -1723,8 +1924,12 @@ const AppDetailV2: React.FC = () => {
                 <div className="w-7 h-7 rounded-full bg-purple-500/20 border border-purple-400/20 flex items-center justify-center shrink-0">
                   <GitCompare className="w-3.5 h-3.5 text-purple-400" />
                 </div>
-                <span className="font-secondary font-bold text-[15px] text-white">Compare</span>
-                <span className="font-secondary text-[13px] text-white/30">— {app?.name}</span>
+                <span className="font-secondary font-bold text-[15px] text-white">
+                  Compare
+                </span>
+                <span className="font-secondary text-[13px] text-white/30">
+                  — {app?.name}
+                </span>
               </div>
               <button
                 onClick={() => setShowCompareView(false)}
@@ -1737,13 +1942,22 @@ const AppDetailV2: React.FC = () => {
             {/* Two columns */}
             <div className="flex flex-1 overflow-hidden divide-x divide-white/[0.07]">
               {[
-                { tab: compareLeftTab, setTab: setCompareLeftTab, label: "Left" },
-                { tab: compareRightTab, setTab: setCompareRightTab, label: "Right" },
+                {
+                  tab: compareLeftTab,
+                  setTab: setCompareLeftTab,
+                  label: "Left",
+                },
+                {
+                  tab: compareRightTab,
+                  setTab: setCompareRightTab,
+                  label: "Right",
+                },
               ].map(({ tab, setTab }, colIdx) => {
                 const activeCol = tab ?? tabs[colIdx] ?? tabs[0];
                 const colScreens: LightboxScreen[] =
-                  (groupedScreensFilter as Record<string, LightboxScreen[]>)?.[activeCol] ??
-                  (filteredScreens as LightboxScreen[]);
+                  (groupedScreensFilter as Record<string, LightboxScreen[]>)?.[
+                    activeCol
+                  ] ?? (filteredScreens as LightboxScreen[]);
                 return (
                   <div key={colIdx} className="flex-1 flex flex-col min-w-0">
                     {/* Module picker */}
@@ -1773,10 +1987,14 @@ const AppDetailV2: React.FC = () => {
                       style={{ scrollbarWidth: "none" }}
                     >
                       <p className="font-secondary text-[11px] text-white/25 mb-2">
-                        {colScreens.length} screen{colScreens.length !== 1 ? "s" : ""}
+                        {colScreens.length} screen
+                        {colScreens.length !== 1 ? "s" : ""}
                       </p>
                       {colScreens.map((screen, si) => (
-                        <div key={screen.image + si} className="w-full flex flex-col gap-1.5">
+                        <div
+                          key={screen.image + si}
+                          className="w-full flex flex-col gap-1.5"
+                        >
                           <ImageWithFallback
                             src={screen.image}
                             fallbackSrc="https://placehold.co/300x600"

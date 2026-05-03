@@ -40,7 +40,7 @@ const AdminAppDetails: React.FC = () => {
     } catch (error: any) {
       toast({
         title: "Error",
-        description: error.message || error.response.data.message,
+        description: error.message || error.response?.data?.message,
         variant: "destructive",
       });
     } finally {

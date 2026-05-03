@@ -167,7 +167,7 @@ const FavoritesPage = () => {
     } catch (error: any) {
       toast({
         title: "Error",
-        description: error.response.data.message || error.message,
+        description: error.response?.data?.message || error.message,
         variant: "destructive",
       });
     }
@@ -252,7 +252,7 @@ const FavoritesPage = () => {
     } catch (error: any) {
       toast({
         title: "Error",
-        description: error.message || error.response.data.message,
+        description: error.message || error.response?.data?.message,
         variant: "destructive",
       });
     } finally {

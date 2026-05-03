@@ -102,7 +102,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       } catch (error: any) {
         toast({
           title: "Error",
-          description: error.response.data.message || error.message,
+          description: error.response?.data?.message || error.message,
           variant: "destructive",
         });
       } finally {
