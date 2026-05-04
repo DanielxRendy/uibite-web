@@ -19,18 +19,30 @@ const fadeUp = {
   visible: (i: number) => ({
     opacity: 1,
     y: 0,
-    transition: { delay: i * 0.1, duration: 0.55, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] },
+    transition: {
+      delay: i * 0.1,
+      duration: 0.55,
+      ease: [0.22, 1, 0.36, 1] as [number, number, number, number],
+    },
   }),
 };
 
-function CountUpStatItem({ target, suffix = "", label, delay = 0 }: {
+function CountUpStatItem({
+  target,
+  suffix = "",
+  label,
+  delay = 0,
+}: {
   target: number;
   suffix?: string;
   label: string;
   delay?: number;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const isInView = useInView(ref as React.RefObject<Element>, { once: true, amount: 0.5 });
+  const isInView = useInView(ref as React.RefObject<Element>, {
+    once: true,
+    amount: 0.5,
+  });
   const [count, setCount] = useState(0);
 
   useEffect(() => {
@@ -56,7 +68,8 @@ function CountUpStatItem({ target, suffix = "", label, delay = 0 }: {
   return (
     <div ref={ref} className="flex flex-col items-center gap-0.5">
       <span className="text-[22px] font-secondary font-extrabold text-white leading-none">
-        {count}{suffix}
+        {count}
+        {suffix}
       </span>
       <span className="text-[12px] font-secondary text-white/40 uppercase tracking-widest">
         {label}
@@ -146,29 +159,32 @@ const HomeV2 = () => {
           {
             "@context": "https://schema.org",
             "@type": "WebSite",
-            "name": "UIBite",
-            "url": "https://uibite.xyz",
-            "description": "Discover inspiring mobile app UI screenshots and design patterns.",
-            "potentialAction": {
+            name: "UIBite",
+            url: "https://uibite.xyz",
+            description:
+              "Discover inspiring mobile app UI screenshots and design patterns.",
+            potentialAction: {
               "@type": "SearchAction",
-              "target": {
+              target: {
                 "@type": "EntryPoint",
-                "urlTemplate": "https://uibite.xyz/home-v2?q={search_term_string}"
+                urlTemplate:
+                  "https://uibite.xyz/home-v2?q={search_term_string}",
               },
-              "query-input": "required name=search_term_string"
-            }
+              "query-input": "required name=search_term_string",
+            },
           },
           {
             "@context": "https://schema.org",
             "@type": "Organization",
-            "name": "UIBite",
-            "url": "https://uibite.xyz",
-            "logo": {
+            name: "UIBite",
+            url: "https://uibite.xyz",
+            logo: {
               "@type": "ImageObject",
-              "url": "https://uibite.xyz/assets/images/logo.png"
+              url: "https://uibite.xyz/assets/images/logo.png",
             },
-            "description": "UIBite is a design research platform for discovering mobile app UI patterns and screenshots."
-          }
+            description:
+              "UIBite is a design research platform for discovering mobile app UI patterns and screenshots.",
+          },
         ]}
       />
       <div className="min-h-screen bg-[#0C0C0C]">
@@ -277,9 +293,24 @@ const HomeV2 = () => {
                 animate="visible"
                 className="flex items-center gap-8 mt-4"
               >
-                <CountUpStatItem target={100} suffix="+" label="Apps" delay={0} />
-                <CountUpStatItem target={1000} suffix="+" label="Screens" delay={120} />
-                <CountUpStatItem target={20} suffix="+" label="Categories" delay={240} />
+                <CountUpStatItem
+                  target={100}
+                  suffix="+"
+                  label="Apps"
+                  delay={0}
+                />
+                <CountUpStatItem
+                  target={1000}
+                  suffix="+"
+                  label="Screens"
+                  delay={120}
+                />
+                <CountUpStatItem
+                  target={20}
+                  suffix="+"
+                  label="Categories"
+                  delay={240}
+                />
               </motion.div>
             </div>
           </div>
@@ -297,7 +328,6 @@ const HomeV2 = () => {
             className="w-full flex justify-center px-4 md:px-0 pt-10"
           >
             <div className="w-full max-w-[1200px]">
-
               {/* Section header */}
               <motion.div
                 className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8"
@@ -373,17 +403,27 @@ const HomeV2 = () => {
                     className="hidden md:block w-[220px] shrink-0"
                   >
                     <Filters
-                      getOptionsCategoryItemFiltered={getOptionsCategoryItemFiltered}
+                      getOptionsCategoryItemFiltered={
+                        getOptionsCategoryItemFiltered
+                      }
                       filterCategories={filterCategories}
                       filterSubCategories={filterSubCategories}
                       filterSortBy={filterSortBy}
                       filterMarket={filterMarket}
                       handleChangeFilterSortBy={handleChangeFilterSortBy}
-                      handleChangeFilterCategories={handleChangeFilterCategories}
-                      handleChangeFilterSubCategories={handleChangeFilterSubCategories}
+                      handleChangeFilterCategories={
+                        handleChangeFilterCategories
+                      }
+                      handleChangeFilterSubCategories={
+                        handleChangeFilterSubCategories
+                      }
                       handleChangeFilterMarket={handleChangeFilterMarket}
-                      getOptionsSubCategoryItemFiltered={getOptionsSubCategoryItemFiltered}
-                      getOptionsMarketItemFiltered={getOptionsMarketItemFiltered}
+                      getOptionsSubCategoryItemFiltered={
+                        getOptionsSubCategoryItemFiltered
+                      }
+                      getOptionsMarketItemFiltered={
+                        getOptionsMarketItemFiltered
+                      }
                     />
                   </motion.aside>
                 )}
@@ -434,9 +474,17 @@ const HomeV2 = () => {
                             </p>
                             <motion.button
                               onClick={handleOpenAuthModal}
-                              whileHover={{ scale: 1.04, boxShadow: "0px 12px 32px -4px rgba(99,102,241,0.55)" }}
+                              whileHover={{
+                                scale: 1.04,
+                                boxShadow:
+                                  "0px 12px 32px -4px rgba(99,102,241,0.55)",
+                              }}
                               whileTap={{ scale: 0.97 }}
-                              transition={{ type: "spring", stiffness: 340, damping: 22 }}
+                              transition={{
+                                type: "spring",
+                                stiffness: 340,
+                                damping: 22,
+                              }}
                               className="bg-gradient-to-r from-blue-500 to-purple-600 text-white font-secondary font-bold text-[16px] px-10 py-4 rounded-[20px] flex items-center gap-2"
                             >
                               <Sparkles className="w-4 h-4" />
