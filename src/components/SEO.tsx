@@ -2,7 +2,7 @@ import React from "react";
 import { Helmet } from "react-helmet-async";
 import { useLocation } from "react-router-dom";
 
-const SITE_NAME = "UXBoard";
+const SITE_NAME = "UIBite";
 const DEFAULT_DESCRIPTION =
   "Discover and explore amazing mobile app designs. Get inspired by the world's best mobile apps.";
 const DEFAULT_OG_IMAGE = "/og-image.png"; // place a 1200x630 image here in /public

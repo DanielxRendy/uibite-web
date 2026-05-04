@@ -1,19 +1,10 @@
 import { AdminLayout } from "@/components/AdminLayout";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { AdminUserManager } from "@/components/AdminUserManager";
 
 export default function AdminUsers() {
   return (
     <AdminLayout>
-      <Card>
-        <CardHeader>
-          <CardTitle>User Management</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <p className="text-gray-600">
-            User management features coming soon...
-          </p>
-        </CardContent>
-      </Card>
+      <AdminUserManager />
     </AdminLayout>
   );
 }

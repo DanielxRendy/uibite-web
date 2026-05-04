@@ -62,7 +62,7 @@ const Index = () => {
   return (
     <>
       <SEO
-        title="UI Components & Design Library | UXBoard"
+        title="UI Components & Design Library | UIBite"
         description="Browse a curated library of mobile UI components with real-world design examples. Find buttons, cards, forms, navigation patterns and more."
       />
       <div className="min-h-screen bg-white">

@@ -49,6 +49,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       password: "",
       name: "",
       role: "",
+      agreedToTerms: false,
     },
     validationSchema: Yup.object({
       email: Yup.string()
@@ -63,6 +64,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       role: Yup.string().when([], {
         is: () => mode === "register",
         then: (schema) => schema.required("Role is required"),
+        otherwise: (schema) => schema.notRequired(),
+      }),
+      agreedToTerms: Yup.boolean().when([], {
+        is: () => mode === "register",
+        then: (schema) => schema.oneOf([true], "You must agree to the Terms & Conditions"),
         otherwise: (schema) => schema.notRequired(),
       }),
     }),
@@ -189,7 +195,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     Login
                   </p>
                   <p className="font-secondary font-[300] text-[12px] !text-[#E1E1E1] leading-[100%] tracking-[0%]">
-                    Welcome back to uxboard
+                    Welcome back to UIBite
                   </p>
                 </div>
               </>
@@ -421,6 +427,45 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 )}
               </div>
             </div>
+            {mode === "register" && (
+              <div className="space-y-1">
+                <label className="flex items-start gap-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    name="agreedToTerms"
+                    checked={formik.values.agreedToTerms}
+                    onChange={formik.handleChange}
+                    className="mt-[2px] accent-purple-600 w-4 h-4 shrink-0"
+                  />
+                  <span className="text-[12px] text-[#6B7280] font-secondary leading-relaxed">
+                    I agree to the{" "}
+                    <a
+                      href="/terms"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-purple-600 font-semibold hover:underline"
+                    >
+                      Terms &amp; Conditions
+                    </a>{" "}
+                    and{" "}
+                    <a
+                      href="/privacy-policy"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-purple-600 font-semibold hover:underline"
+                    >
+                      Privacy Policy
+                    </a>
+                  </span>
+                </label>
+                {isFormSubmitted && formik.errors.agreedToTerms && (
+                  <p className="text-[11px] text-red-500 font-secondary pl-6">
+                    {formik.errors.agreedToTerms}
+                  </p>
+                )}
+              </div>
+            )}
+
             <div className={clsx("flex flex-col items-center gap-3 !mt-6")}>
               <Button
                 type="submit"

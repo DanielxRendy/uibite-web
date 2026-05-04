@@ -124,7 +124,7 @@ const Index = () => {
   return (
     <>
       <SEO
-        title="UXBoard – Explore Mobile App Design Patterns"
+        title="UIBite – Explore Mobile App Design Patterns"
         description="Discover and explore amazing mobile app designs. Browse hundreds of real app screenshots and UI patterns. Get inspired by the world's best mobile apps."
       />
       <div className="min-h-screen bg-white">

@@ -195,9 +195,9 @@ const BookmarksPage: React.FC = () => {
   return (
     <>
       <SEO
-        title="My Bookmarks – UXBoard"
+        title="My Bookmarks – UIBite"
         description="View your saved screens and UI inspirations, organized by folder."
-        keywords="UXBoard bookmarks, saved screens, UI inspiration"
+        keywords="UIBite bookmarks, saved screens, UI inspiration"
       />
 
       <Header

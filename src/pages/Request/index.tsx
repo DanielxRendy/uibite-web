@@ -21,7 +21,7 @@ const RequestPage: React.FC = () => {
       icon: Send,
       step: "01",
       title: "Fill in the form",
-      desc: "Tell us the app name, a public link, your role, and why you'd love to see it on UXBoard.",
+      desc: "Tell us the app name, a public link, your role, and why you'd love to see it on UIBite.",
     },
     {
       icon: Clock,
@@ -40,9 +40,9 @@ const RequestPage: React.FC = () => {
   return (
     <>
       <SEO
-        title="Request App Screenshots – UXBoard"
-        description="Can't find the app you're looking for? Submit a request and our team will curate its best screens and add them to UXBoard."
-        keywords="request app screenshots, suggest app, UXBoard request, mobile app UI request, add app to UXBoard"
+        title="Request App Screenshots – UIBite"
+        description="Can't find the app you're looking for? Submit a request and our team will curate its best screens and add them to UIBite."
+        keywords="request app screenshots, suggest app, UIBite request, mobile app UI request, add app to UIBite"
       />
 
       <Header
@@ -182,7 +182,7 @@ const RequestPage: React.FC = () => {
               },
               {
                 q: "Will I be notified when it's added?",
-                a: "We're working on notification features. For now, you can search for the app on UXBoard after a few days.",
+                a: "We're working on notification features. For now, you can search for the app on UIBite after a few days.",
               },
             ].map(({ q, a }) => (
               <div key={q} className="flex flex-col gap-1.5 p-5 rounded-[16px] border border-white/[0.07]">

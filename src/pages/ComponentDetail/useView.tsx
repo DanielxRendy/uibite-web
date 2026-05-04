@@ -27,7 +27,7 @@ const useView: React.FC = () => {
     return (
       <>
         <SEO
-          title="Loading... | UXBoard"
+          title="Loading... | UIBite"
           description="Discover and explore amazing component designs."
         />
         <section className="relative overflow-hidden bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50">
@@ -99,11 +99,11 @@ const useView: React.FC = () => {
   return (
     <>
       <SEO
-        title={`${component.name} – UI Component Design | UXBoard`}
+        title={`${component.name} – UI Component Design | UIBite`}
         description={
           component.description
             ? `${component.description.slice(0, 155)}…`
-            : `Explore the ${component.name} UI component with design examples and screenshots on UXBoard.`
+            : `Explore the ${component.name} UI component with design examples and screenshots on UIBite.`
         }
         image={
           component.screenshots?.[0]?.filePath

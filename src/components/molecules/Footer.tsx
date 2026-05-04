@@ -20,11 +20,11 @@ export const Footer = () => {
               <div className="flex items-center gap-2">
                 <img
                   src="/assets/images/logo.png"
-                  alt="UXBoard logo"
+                  alt="UIBite logo"
                   className="w-8 h-8 object-contain"
                 />
                 <span className="font-belanosima text-[22px] text-purple-400 leading-none">
-                  UXBoard
+                  UIBite
                 </span>
               </div>
               <p className="font-secondary text-[13px] text-white/50 leading-[1.65]">
@@ -112,7 +112,7 @@ export const Footer = () => {
           {/* Bottom row */}
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
             <p className="font-secondary text-[12px] text-white/30">
-              © {new Date().getFullYear()} UXBoard. All rights reserved.
+              © {new Date().getFullYear()} UIBite. All rights reserved.
             </p>
             <p className="font-secondary text-[12px] text-white/20">
               Design research, reimagined.

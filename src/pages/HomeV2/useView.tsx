@@ -139,14 +139,14 @@ const HomeV2 = () => {
   return (
     <>
       <SEO
-        title="UXBoard – Explore & Discover Mobile App UI Screenshots"
+        title="UIBite – Explore & Discover Mobile App UI Screenshots"
         description="Browse 1,000+ real mobile app screenshots from 100+ curated apps across 20+ categories. Find UI inspiration, compare flows, and level up your mobile product design."
         keywords="mobile app design, UI screenshots, app UI inspiration, mobile UX patterns, iOS app design, Android app design, UX research, mobile interface design, app screens"
         structuredData={[
           {
             "@context": "https://schema.org",
             "@type": "WebSite",
-            "name": "UXBoard",
+            "name": "UIBite",
             "url": "https://uxboard.art",
             "description": "Discover inspiring mobile app UI screenshots and design patterns.",
             "potentialAction": {
@@ -161,13 +161,13 @@ const HomeV2 = () => {
           {
             "@context": "https://schema.org",
             "@type": "Organization",
-            "name": "UXBoard",
+            "name": "UIBite",
             "url": "https://uxboard.art",
             "logo": {
               "@type": "ImageObject",
               "url": "https://uxboard.art/assets/images/logo.png"
             },
-            "description": "UXBoard is a design research platform for discovering mobile app UI patterns and screenshots."
+            "description": "UIBite is a design research platform for discovering mobile app UI patterns and screenshots."
           }
         ]}
       />
@@ -207,7 +207,7 @@ const HomeV2 = () => {
               >
                 <Sparkles className="w-3.5 h-3.5 text-purple-400" />
                 <span className="text-[12px] font-secondary font-medium text-white/70 tracking-wide">
-                  UXBoard 2.0 — New Experience
+                  UIBite 2.0 — New Experience
                 </span>
               </motion.div>
 

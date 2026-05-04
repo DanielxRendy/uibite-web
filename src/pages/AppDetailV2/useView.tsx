@@ -758,11 +758,11 @@ const AppDetailV2: React.FC = () => {
   return (
     <>
       <SEO
-        title={`${app.name} – UI Screens | UXBoard`}
+        title={`${app.name} – UI Screens | UIBite`}
         description={
           app.description
             ? `${app.description.slice(0, 155)}…`
-            : `Explore ${app.name} app screens and design patterns on UXBoard.`
+            : `Explore ${app.name} app screens and design patterns on UIBite.`
         }
         image={heroImage}
         type="article"

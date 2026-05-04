@@ -20,9 +20,9 @@ const TermsPage: React.FC = () => {
   return (
     <>
       <SEO
-        title="Terms & Conditions – UXBoard"
-        description="Read UXBoard's terms of service, subscription terms, acceptable use policy, and user guidelines."
-        keywords="UXBoard terms of service, terms and conditions, subscription terms, acceptable use"
+        title="Terms & Conditions – UIBite"
+        description="Read UIBite's terms of service, subscription terms, acceptable use policy, and user guidelines."
+        keywords="UIBite terms of service, terms and conditions, subscription terms, acceptable use"
       />
 
       <Header
@@ -54,20 +54,20 @@ const TermsPage: React.FC = () => {
           <div className="w-full max-w-[860px] flex flex-col gap-10">
             <div className="p-5 rounded-[16px] bg-[#F8F8F8] border border-[#EBEBEB]">
               <p className="font-secondary text-[14px] text-[#555] leading-[1.75]">
-                By accessing or using UXBoard, you agree to be bound by these Terms &amp; Conditions. If you do not agree with any part of these terms, you may not use our service. Please read them carefully.
+                By accessing or using UIBite, you agree to be bound by these Terms &amp; Conditions. If you do not agree with any part of these terms, you may not use our service. Please read them carefully.
               </p>
             </div>
 
             <Section title="1. Description of Service">
               <p>
-                UXBoard is an online design research platform that provides curated mobile app screenshots, UI patterns, and design references for designers, product managers, developers, and design researchers. We offer both free and paid subscription tiers with varying levels of access to our content library.
+                UIBite is an online design research platform that provides curated mobile app screenshots, UI patterns, and design references for designers, product managers, developers, and design researchers. We offer both free and paid subscription tiers with varying levels of access to our content library.
               </p>
             </Section>
 
             <div className="w-full h-px bg-[#F0F0F0]" />
 
             <Section title="2. User Accounts">
-              <p>To access certain features of UXBoard, you must create an account. You agree to:</p>
+              <p>To access certain features of UIBite, you must create an account. You agree to:</p>
               <ul className="list-disc pl-5 flex flex-col gap-1.5">
                 <li>Provide accurate and complete registration information</li>
                 <li>Maintain the security of your account password</li>
@@ -93,15 +93,15 @@ const TermsPage: React.FC = () => {
             <div className="w-full h-px bg-[#F0F0F0]" />
 
             <Section title="4. Acceptable Use">
-              <p>You agree not to use UXBoard to:</p>
+              <p>You agree not to use UIBite to:</p>
               <ul className="list-disc pl-5 flex flex-col gap-1.5">
-                <li>Redistribute, resell, or sublicense UXBoard content without written permission</li>
+                <li>Redistribute, resell, or sublicense UIBite content without written permission</li>
                 <li>Use screenshots or designs for commercial reproduction or passing off as original work</li>
                 <li>Attempt to scrape, crawl, or systematically copy content from the platform</li>
                 <li>Reverse-engineer or attempt to derive source code from the platform</li>
                 <li>Upload or transmit malicious code, viruses, or harmful software</li>
                 <li>Violate any applicable local, national, or international law or regulation</li>
-                <li>Harass, impersonate, or harm other users or UXBoard staff</li>
+                <li>Harass, impersonate, or harm other users or UIBite staff</li>
               </ul>
               <p>We reserve the right to suspend or terminate access for any user who violates these terms without prior notice.</p>
             </Section>
@@ -110,27 +110,27 @@ const TermsPage: React.FC = () => {
 
             <Section title="5. Intellectual Property">
               <p>
-                All app screenshots displayed on UXBoard are owned by their respective application developers and companies. UXBoard curates these screenshots solely for design research, inspiration, and educational purposes under the principle of fair use. We do not claim ownership of any third-party app screenshots.
+                All app screenshots displayed on UIBite are owned by their respective application developers and companies. UIBite curates these screenshots solely for design research, inspiration, and educational purposes under the principle of fair use. We do not claim ownership of any third-party app screenshots.
               </p>
               <p>
-                All UXBoard branding, UI design, code, copy, and original content are the exclusive intellectual property of UXBoard. Unauthorised reproduction of UXBoard's original content is prohibited.
+                All UIBite branding, UI design, code, copy, and original content are the exclusive intellectual property of UIBite. Unauthorised reproduction of UIBite's original content is prohibited.
               </p>
               <p>
-                If you are the owner of a screenshot displayed on UXBoard and wish to have it removed, please contact us at <a href="mailto:legal@uxboard.art" className="text-purple-600 hover:underline">legal@uxboard.art</a> and we will act promptly.
+                If you are the owner of a screenshot displayed on UIBite and wish to have it removed, please contact us at <a href="mailto:legal@uxboard.art" className="text-purple-600 hover:underline">legal@uxboard.art</a> and we will act promptly.
               </p>
             </Section>
 
             <div className="w-full h-px bg-[#F0F0F0]" />
 
             <Section title="6. User-Generated Content">
-              <p>If you submit requests, feedback, or other content through UXBoard, you grant us a non-exclusive, royalty-free licence to use, display, and process that content to improve our service. You retain ownership of your submissions.</p>
+              <p>If you submit requests, feedback, or other content through UIBite, you grant us a non-exclusive, royalty-free licence to use, display, and process that content to improve our service. You retain ownership of your submissions.</p>
             </Section>
 
             <div className="w-full h-px bg-[#F0F0F0]" />
 
             <Section title="7. Disclaimer of Warranties">
               <p>
-                UXBoard is provided on an "as is" and "as available" basis without warranties of any kind, either express or implied. We do not guarantee that:
+                UIBite is provided on an "as is" and "as available" basis without warranties of any kind, either express or implied. We do not guarantee that:
               </p>
               <ul className="list-disc pl-5 flex flex-col gap-1.5">
                 <li>The service will be uninterrupted, timely, or error-free</li>
@@ -144,9 +144,9 @@ const TermsPage: React.FC = () => {
 
             <Section title="8. Limitation of Liability">
               <p>
-                To the fullest extent permitted by law, UXBoard and its affiliates, directors, employees, and agents shall not be liable for any indirect, incidental, special, consequential, or punitive damages — including loss of profits, data, or goodwill — arising out of or related to your use of the service, even if we have been advised of the possibility of such damages.
+                To the fullest extent permitted by law, UIBite and its affiliates, directors, employees, and agents shall not be liable for any indirect, incidental, special, consequential, or punitive damages — including loss of profits, data, or goodwill — arising out of or related to your use of the service, even if we have been advised of the possibility of such damages.
               </p>
-              <p>Our total liability to you for any claims arising out of these Terms shall not exceed the amount you paid to UXBoard in the 12 months preceding the claim.</p>
+              <p>Our total liability to you for any claims arising out of these Terms shall not exceed the amount you paid to UIBite in the 12 months preceding the claim.</p>
             </Section>
 
             <div className="w-full h-px bg-[#F0F0F0]" />
@@ -161,7 +161,7 @@ const TermsPage: React.FC = () => {
 
             <Section title="10. Changes to These Terms">
               <p>
-                We reserve the right to update or modify these Terms at any time. When we make significant changes, we will notify you via email or by posting a notice on the platform. The "last updated" date at the top reflects the most recent revision. Your continued use of UXBoard after changes are posted constitutes your acceptance of the revised Terms.
+                We reserve the right to update or modify these Terms at any time. When we make significant changes, we will notify you via email or by posting a notice on the platform. The "last updated" date at the top reflects the most recent revision. Your continued use of UIBite after changes are posted constitutes your acceptance of the revised Terms.
               </p>
             </Section>
 

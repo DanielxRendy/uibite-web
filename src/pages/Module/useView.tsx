@@ -97,7 +97,7 @@ const ModulePage = () => {
   return (
     <>
       <SEO
-        title="UI Modules & Design Patterns | UXBoard"
+        title="UI Modules & Design Patterns | UIBite"
         description="Browse curated UI modules and design patterns from the world's best mobile apps. Find inspiration for onboarding, checkout, login, and more."
       />
       <div className="min-h-screen bg-[#0C0C0C]">
