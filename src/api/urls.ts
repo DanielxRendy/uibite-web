@@ -92,6 +92,12 @@ const URL_API = {
         DELETE: "/api/v1/admin/category-global-component/delete",
       },
     },
+    USERS: {
+      V1: {
+        GET_LIST: "/api/v1/admin/users/get-list",
+        CHANGE_PASSWORD: "/api/v1/admin/users/change-password",
+      },
+    },
   },
   USER: {
     APP: {
