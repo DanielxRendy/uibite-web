@@ -28,7 +28,9 @@ export const useScreenshotForm = (
     description: "",
     appId: appId ?? "",
     module: "",
+    tags: [],
   });
+  const [tagsInput, setTagsInput] = useState<string>("");
 
   const [editFormData, setEditFormData] = useState<EditFormData>({
     id: "",
@@ -36,6 +38,8 @@ export const useScreenshotForm = (
     category: "",
     appId: "",
     module: "",
+    tags: "",
+    description: "",
   });
 
   const [image, setImage] = useState<UploadImageType>({
@@ -48,6 +52,8 @@ export const useScreenshotForm = (
   const [selectedCategory, setSelectedCategory] = useState<string>("");
   const [selectedModul, setSelectedModul] = useState<string>("");
   const [bulkFiles, setBulkFiles] = useState<BulkFileItem[]>([]);
+  const [bulkDescription, setBulkDescription] = useState<string>("");
+  const [bulkTags, setBulkTags] = useState<string>("");
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -100,6 +106,11 @@ export const useScreenshotForm = (
         modul: selectedModul,
         screens: files,
         filesName,
+        description: bulkDescription,
+        tags: bulkTags
+          .split(",")
+          .map((t) => t.trim())
+          .filter(Boolean),
       });
 
       onDataChange();
@@ -122,6 +133,8 @@ export const useScreenshotForm = (
     selectedCategory,
     selectedModul,
     bulkFiles,
+    bulkDescription,
+    bulkTags,
     appId,
     toast,
     onDataChange,
@@ -139,6 +152,10 @@ export const useScreenshotForm = (
           description: formData.description,
           modul: formData.module,
           image: image.currentImage,
+          tags: tagsInput
+            .split(",")
+            .map((t) => t.trim())
+            .filter(Boolean),
         });
         setFormData({
           name: "",
@@ -147,7 +164,9 @@ export const useScreenshotForm = (
           description: "",
           appId: appId ?? "",
           module: "",
+          tags: [],
         });
+        setTagsInput("");
         setImage({
           oldImage: "",
           currentImage: undefined,
@@ -183,8 +202,12 @@ export const useScreenshotForm = (
           category: editFormData.category,
           app: editFormData.appId,
           modul: editFormData.module,
-          description: "",
+          description: editFormData.description,
           image: undefined,
+          tags: editFormData.tags
+            .split(",")
+            .map((t) => t.trim())
+            .filter(Boolean),
         });
 
         toast({
@@ -249,6 +272,8 @@ export const useScreenshotForm = (
       category: screenshot.category || "",
       appId: screenshot.appId || "",
       module: screenshot.modul || "",
+      tags: screenshot?.tags.join(", ") ?? "",
+      description: screenshot.description || "",
     });
     setIsEditModalOpen(true);
   }, []);
@@ -316,6 +341,8 @@ export const useScreenshotForm = (
     setSelectedApp(appId ?? "");
     setSelectedCategory("");
     setSelectedModul("");
+    setBulkDescription("");
+    setBulkTags("");
   }, [appId]);
 
   const handleOpenBulkUpload = useCallback(() => {
@@ -356,6 +383,8 @@ export const useScreenshotForm = (
     isLoadingPost,
     editingScreen,
     formData,
+    tagsInput,
+    setTagsInput,
     editFormData,
     image,
     selectedApp,
@@ -366,6 +395,10 @@ export const useScreenshotForm = (
     setSelectedModul,
     bulkFiles,
     setBulkFiles,
+    bulkDescription,
+    setBulkDescription,
+    bulkTags,
+    setBulkTags,
     fileInputRef,
     handleFileSelect,
     handleBulkUpload,

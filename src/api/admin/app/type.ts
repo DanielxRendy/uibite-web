@@ -73,6 +73,7 @@ export type TScreenResPublic = {
   category: string;
   image: string;
   description: string;
+  tags: string[];
   createdAt: string;
   updatedAt: string | null;
   createdBy: string;
@@ -123,13 +124,32 @@ export type TAppResPublic = {
     iconUrl?: string;
   }>;
   aiInsights?: {
-    companyDescription?: string;
-    industry?: string;
-    businessModel?: string;
-    founded?: string;
-    headquarters?: string;
-    targetAudience?: string;
-    keyFeatures?: string[];
+    coreStrength?: string;
+    coreWeakness?: string;
+    positioning?: string;
+    strategicInsight?: string;
+    finalSummary?: string;
+    keyMarkets?: string[];
+    uxPrinciples?: string[];
+    monetizationModel?: string[];
+    strategicTakeaways?: string[];
+    marketReality?: {
+      metrics?: string;
+      behavioralInsight?: string;
+      insight?: string;
+    };
+    marketingSystem?: {
+      branding?: string;
+      growth?: string;
+      monetizationApproach?: string;
+      distribution?: string;
+    };
+    uxProblems?: Array<{
+      name: string;
+      description: string;
+      impact: string;
+    }>;
+    marketSpecificInsight?: string;
     generatedAt?: string;
   };
 };

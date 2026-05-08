@@ -64,6 +64,8 @@ export const AdminScreenshotManager: React.FC<AdminScreenshotManagerProps> = ({
     isLoadingPost,
     editingScreen,
     formData,
+    tagsInput,
+    setTagsInput,
     editFormData,
     image,
     selectedApp,
@@ -74,6 +76,10 @@ export const AdminScreenshotManager: React.FC<AdminScreenshotManagerProps> = ({
     setSelectedModul,
     bulkFiles,
     setBulkFiles,
+    bulkDescription,
+    setBulkDescription,
+    bulkTags,
+    setBulkTags,
     fileInputRef,
     handleFileSelect,
     handleBulkUpload,
@@ -366,6 +372,8 @@ export const AdminScreenshotManager: React.FC<AdminScreenshotManagerProps> = ({
         listModule={listModule}
         categories={categories}
         appId={appId}
+        tagsInput={tagsInput}
+        onTagsChange={setTagsInput}
       />
 
       <EditScreenshotModal
@@ -399,6 +407,10 @@ export const AdminScreenshotManager: React.FC<AdminScreenshotManagerProps> = ({
         appId={appId}
         isLoading={isLoadingPost}
         onFileSelect={handleFileSelect}
+        bulkDescription={bulkDescription}
+        onDescriptionChange={setBulkDescription}
+        bulkTags={bulkTags}
+        onTagsChange={setBulkTags}
       />
 
       <ViewScreenshotModal

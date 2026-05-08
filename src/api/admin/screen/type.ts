@@ -7,6 +7,7 @@ export type TScreenPost = {
   description: string;
   modul: string;
   image: File;
+  tags: string[];
 };
 
 export type TScreenPut = {
@@ -20,6 +21,7 @@ export type TScreenRes = {
   category: string;
   image: string;
   description: string;
+  tags: string[];
   modul: string | null;
   createdAt: Date;
   originalName?: string;
@@ -37,6 +39,8 @@ export type TScreenPostBulk = {
   modul: string;
   screens: File[];
   filesName: string[];
+  description: string;
+  tags: string[];
 };
 
 export type TScreenUpdateOrder = {

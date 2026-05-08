@@ -13,6 +13,7 @@ export interface Screenshot {
   modul: string;
   dominantColor?: string;
   order?: number;
+  tags: string[];
 }
 
 export interface BulkFileItem {
@@ -35,6 +36,7 @@ export interface FormData {
   description: string;
   appId: string;
   module: string;
+  tags: string[];
 }
 
 export interface EditFormData {
@@ -43,4 +45,6 @@ export interface EditFormData {
   category: string;
   appId: string;
   module: string;
+  tags: string;
+  description: string;
 }

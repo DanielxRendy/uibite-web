@@ -572,9 +572,7 @@ function SavePanel({
 ──────────────────────────────────────────── */
 function AppInsightsSidebar({ app }: { app: any }) {
   const hasInsights =
-    app.aiInsights?.companyDescription ||
-    app.aiInsights?.industry ||
-    app.aiInsights?.businessModel;
+    app.aiInsights?.finalSummary || app.aiInsights?.positioning;
   const hasCompetitors = app.competitors && app.competitors.length > 0;
 
   if (!hasInsights && !hasCompetitors) return null;
@@ -587,80 +585,71 @@ function AppInsightsSidebar({ app }: { app: any }) {
             App Profile
           </p>
 
-          {app.aiInsights.companyDescription && (
+          {app.aiInsights.finalSummary && (
             <p className="font-secondary text-[13px] text-[#555] leading-[1.65]">
-              {app.aiInsights.companyDescription}
+              {app.aiInsights.finalSummary}
             </p>
           )}
 
           <div className="flex flex-col gap-2 pt-1 border-t border-[#F0F0F0]">
-            {app.aiInsights.industry && (
+            {app.aiInsights.positioning && (
               <div className="flex items-start justify-between gap-2">
                 <span className="font-secondary text-[11px] text-[#ACACAC] shrink-0">
-                  Industry
+                  Positioning
                 </span>
                 <span className="font-secondary text-[11px] font-semibold text-[#333] text-right">
-                  {app.aiInsights.industry}
+                  {app.aiInsights.positioning}
                 </span>
               </div>
             )}
-            {app.aiInsights.businessModel && (
+            {app.aiInsights.keyMarkets && app.aiInsights.keyMarkets.length > 0 && (
               <div className="flex items-start justify-between gap-2">
                 <span className="font-secondary text-[11px] text-[#ACACAC] shrink-0">
-                  Model
+                  Markets
                 </span>
                 <span className="font-secondary text-[11px] font-semibold text-[#333] text-right">
-                  {app.aiInsights.businessModel}
+                  {app.aiInsights.keyMarkets.join(", ")}
                 </span>
               </div>
             )}
-            {app.aiInsights.founded && app.aiInsights.founded !== "Unknown" && (
-              <div className="flex items-start justify-between gap-2">
-                <span className="font-secondary text-[11px] text-[#ACACAC] shrink-0">
-                  Founded
-                </span>
-                <span className="font-secondary text-[11px] font-semibold text-[#333] text-right">
-                  {app.aiInsights.founded}
-                </span>
-              </div>
-            )}
-            {app.aiInsights.headquarters &&
-              app.aiInsights.headquarters !== "Unknown" && (
+            {app.aiInsights.monetizationModel &&
+              app.aiInsights.monetizationModel.length > 0 && (
                 <div className="flex items-start justify-between gap-2">
                   <span className="font-secondary text-[11px] text-[#ACACAC] shrink-0">
-                    HQ
+                    Monetization
                   </span>
                   <span className="font-secondary text-[11px] font-semibold text-[#333] text-right">
-                    {app.aiInsights.headquarters}
+                    {app.aiInsights.monetizationModel.join(", ")}
                   </span>
                 </div>
               )}
-            {app.aiInsights.targetAudience && (
-              <div className="flex items-start justify-between gap-2">
-                <span className="font-secondary text-[11px] text-[#ACACAC] shrink-0">
-                  Audience
-                </span>
-                <span className="font-secondary text-[11px] font-semibold text-[#333] text-right">
-                  {app.aiInsights.targetAudience}
-                </span>
-              </div>
-            )}
           </div>
 
-          {app.aiInsights.keyFeatures &&
-            app.aiInsights.keyFeatures.length > 0 && (
+          {app.aiInsights.strategicInsight && (
+            <div className="flex flex-col gap-1 pt-1 border-t border-[#F0F0F0]">
+              <span className="font-secondary text-[11px] text-[#ACACAC]">
+                Strategic Insight
+              </span>
+              <p className="font-secondary text-[12px] text-[#555] leading-[1.55] italic">
+                {app.aiInsights.strategicInsight}
+              </p>
+            </div>
+          )}
+
+          {app.aiInsights.uxPrinciples &&
+            app.aiInsights.uxPrinciples.length > 0 && (
               <div className="flex flex-col gap-1.5 pt-1 border-t border-[#F0F0F0]">
                 <span className="font-secondary text-[11px] text-[#ACACAC]">
-                  Key Features
+                  UX Principles
                 </span>
                 <div className="flex flex-col gap-1">
-                  {app.aiInsights.keyFeatures.map((f: string, i: number) => (
+                  {app.aiInsights.uxPrinciples.map((p: string, i: number) => (
                     <div key={i} className="flex items-start gap-1.5">
                       <span className="text-purple-400 text-[10px] mt-0.5 shrink-0">
                         •
                       </span>
                       <span className="font-secondary text-[12px] text-[#444] leading-[1.5]">
-                        {f}
+                        {p}
                       </span>
                     </div>
                   ))}
@@ -675,6 +664,29 @@ function AppInsightsSidebar({ app }: { app: any }) {
           </div>
         </div>
       )}
+
+      {app.aiInsights?.strategicTakeaways &&
+        app.aiInsights.strategicTakeaways.length > 0 && (
+          <div className="rounded-[16px] border border-[#EBEBEB] bg-[#FAFAFA] p-4 flex flex-col gap-3">
+            <p className="font-secondary font-bold text-[12px] tracking-[0.1em] uppercase text-[#939393]">
+              Strategic Takeaways
+            </p>
+            <div className="flex flex-col gap-1.5">
+              {app.aiInsights.strategicTakeaways.map(
+                (t: string, i: number) => (
+                  <div key={i} className="flex items-start gap-2">
+                    <span className="font-secondary text-[11px] text-purple-400 shrink-0 mt-0.5">
+                      {i + 1}.
+                    </span>
+                    <span className="font-secondary text-[12px] text-[#555] leading-[1.55]">
+                      {t}
+                    </span>
+                  </div>
+                )
+              )}
+            </div>
+          </div>
+        )}
 
       {hasCompetitors && (
         <div className="rounded-[16px] border border-[#EBEBEB] bg-[#FAFAFA] p-4 flex flex-col gap-3">
@@ -1245,8 +1257,7 @@ const AppDetailV2: React.FC = () => {
       )}
 
       {/* ─── App Profile (AI Insights) ─── */}
-      {import.meta.env.VITE_ENABLE_AI_INSIGHTS === "true" &&
-        app.aiInsights?.companyDescription && (
+      {app.aiInsights?.finalSummary && (
           <div className="w-full bg-[#111] border-b border-white/[0.06]">
             <div className="w-full flex justify-center px-4 md:px-0">
               <div className="w-full max-w-[1200px] py-6 flex flex-col gap-4">
@@ -1254,79 +1265,74 @@ const AppDetailV2: React.FC = () => {
                   App Profile
                 </span>
 
+                {/* Summary */}
+                <p className="font-secondary text-[14px] text-white/55 leading-[1.7] max-w-[680px]">
+                  {app.aiInsights.finalSummary}
+                </p>
+
                 {/* Stats grid */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-6 gap-y-3">
-                  {app.aiInsights.industry && (
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-3">
+                  {app.aiInsights.positioning && (
                     <div className="flex flex-col gap-0.5">
                       <span className="font-secondary text-[10px] text-white/30 uppercase tracking-[0.1em]">
-                        Industry
+                        Positioning
                       </span>
                       <span className="font-secondary text-[13px] font-semibold text-white/75">
-                        {app.aiInsights.industry}
+                        {app.aiInsights.positioning}
                       </span>
                     </div>
                   )}
-                  {app.aiInsights.businessModel && (
-                    <div className="flex flex-col gap-0.5">
-                      <span className="font-secondary text-[10px] text-white/30 uppercase tracking-[0.1em]">
-                        Model
-                      </span>
-                      <span className="font-secondary text-[13px] font-semibold text-white/75">
-                        {app.aiInsights.businessModel}
-                      </span>
-                    </div>
-                  )}
-                  {app.aiInsights.founded &&
-                    app.aiInsights.founded !== "Unknown" && (
+                  {app.aiInsights.keyMarkets &&
+                    app.aiInsights.keyMarkets.length > 0 && (
                       <div className="flex flex-col gap-0.5">
                         <span className="font-secondary text-[10px] text-white/30 uppercase tracking-[0.1em]">
-                          Founded
+                          Primary Market
                         </span>
                         <span className="font-secondary text-[13px] font-semibold text-white/75">
-                          {app.aiInsights.founded}
+                          {app.aiInsights.keyMarkets[0]}
                         </span>
                       </div>
                     )}
-                  {app.aiInsights.headquarters &&
-                    app.aiInsights.headquarters !== "Unknown" && (
+                  {app.aiInsights.monetizationModel &&
+                    app.aiInsights.monetizationModel.length > 0 && (
                       <div className="flex flex-col gap-0.5">
                         <span className="font-secondary text-[10px] text-white/30 uppercase tracking-[0.1em]">
-                          HQ
+                          Revenue Model
                         </span>
                         <span className="font-secondary text-[13px] font-semibold text-white/75">
-                          {app.aiInsights.headquarters}
+                          {app.aiInsights.monetizationModel[0]}
                         </span>
                       </div>
                     )}
                 </div>
 
-                {/* Audience */}
-                {app.aiInsights.targetAudience && (
+                {/* Strategic Insight */}
+                {app.aiInsights.strategicInsight && (
                   <div className="flex flex-col gap-0.5">
                     <span className="font-secondary text-[10px] text-white/30 uppercase tracking-[0.1em]">
-                      Target Audience
+                      Strategic Insight
                     </span>
-                    <span className="font-secondary text-[13px] text-white/55 leading-[1.6]">
-                      {app.aiInsights.targetAudience}
+                    <span className="font-secondary text-[13px] text-white/55 leading-[1.6] italic">
+                      {app.aiInsights.strategicInsight}
                     </span>
                   </div>
                 )}
 
-                {/* Key Features */}
-                {app.aiInsights.keyFeatures &&
-                  app.aiInsights.keyFeatures.length > 0 && (
+                {/* UX Principles */}
+                {app.aiInsights.uxPrinciples &&
+                  app.aiInsights.uxPrinciples.length > 0 && (
                     <div className="flex flex-col gap-1.5">
                       <span className="font-secondary text-[10px] text-white/30 uppercase tracking-[0.1em]">
-                        Key Features
+                        UX Principles
                       </span>
                       <div className="flex flex-wrap gap-2">
-                        {app.aiInsights.keyFeatures.map(
-                          (f: string, i: number) => (
+                        {app.aiInsights.uxPrinciples.map(
+                          (p: string, i: number) => (
                             <span
                               key={i}
                               className="font-secondary text-[12px] text-white/60 bg-white/[0.06] border border-white/10 px-3 py-1 rounded-full"
                             >
-                              {f}
+                              {p}
                             </span>
                           )
                         )}
@@ -1429,8 +1435,7 @@ const AppDetailV2: React.FC = () => {
       ──────────────────────────────────────────── */}
       <div className="bg-white min-h-[60vh]">
         {/* ─── Competitors ─── */}
-        {import.meta.env.VITE_ENABLE_AI_INSIGHTS === "true" &&
-          app.competitors &&
+        {app.competitors &&
           app.competitors.length > 0 && (
             <div className="w-full border-b border-[#F0F0F0]">
               <div className="w-full flex justify-center px-4 md:px-0">

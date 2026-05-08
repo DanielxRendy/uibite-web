@@ -24,7 +24,9 @@ export const adapterListAppBEToFE = (data: TAppRes[]): App[] => {
       screenshots: d.screenshots,
       screens: d.screens,
       iconFile: d.iconFile,
-      lastUpdated: d.updatedAt ? new Date(d.updatedAt).toLocaleDateString() : "",
+      lastUpdated: d.updatedAt
+        ? new Date(d.updatedAt).toLocaleDateString()
+        : "",
       countries: d?.countries ?? [],
       linkPlayStore: d.linkPlayStore,
       linkAppStore: d.linkAppStore,
@@ -74,6 +76,7 @@ export const adapterListScreenBEToFE = (data: TScreenRes[]): Screenshot[] => {
       appId: d.app,
       modul: d.modul,
       order: d.order,
+      tags: d.tags,
     });
   });
 
@@ -93,6 +96,7 @@ export const adapterListAppBEToFEPublic = (
           category: t.category,
           image: getImageUrl(t.image),
           description: t.description,
+          tags: t.tags,
           appName: t?.app?.name ?? "",
           modul: t?.modul?.name ?? "",
           order: t.order,
@@ -141,6 +145,7 @@ export const adapterSingleAppBEToFEPublic = (
         category: t.category,
         image: getImageUrl(t.image),
         description: t.description,
+        tags: t.tags,
         appName: t?.app?.name ?? "",
         modul: t?.modul?.name ?? "",
         order: t.order,
@@ -174,11 +179,12 @@ export const adapterSingleAppBEToFEPublic = (
     linkAppStore: data.linkAppStore,
     linkWebsite: data.linkWebsite,
     createdAt: data.createdAt,
-    competitors: data.competitors?.map((c) => ({
-      id: c._id,
-      name: c.name,
-      image: c.iconFile ? getImageUrl(c.iconFile) : c.iconUrl ?? "",
-    })) ?? [],
+    competitors:
+      data.competitors?.map((c) => ({
+        id: c._id,
+        name: c.name,
+        image: c.iconFile ? getImageUrl(c.iconFile) : c.iconUrl ?? "",
+      })) ?? [],
     aiInsights: data.aiInsights,
   };
   return result;

@@ -21,6 +21,7 @@ const create = async (payload: TScreenPost) => {
   formData.append("category", payload.category);
   formData.append("description", payload.description);
   formData.append("modul", payload.modul);
+  formData.append("tags", JSON.stringify(payload.tags));
 
   const response = await axiosInstanceWithAuth.post(
     URL_API.ADMIN.SCREEN.V1.CREATE,
@@ -57,6 +58,7 @@ const update = async (payload: TScreenPut) => {
   formData.append("category", payload.category);
   formData.append("description", payload.description);
   formData.append("modul", payload.modul);
+  formData.append("tags", JSON.stringify(payload.tags));
 
   const response = await axiosInstanceWithAuth.put(
     URL_API.ADMIN.SCREEN.V1.UPDATE,
@@ -88,6 +90,8 @@ const bulkUpload = async (payload: TScreenPostBulk) => {
   formData.append("category", payload.category);
   formData.append("modul", payload.modul);
   formData.append("filesName", JSON.stringify(payload.filesName));
+  formData.append("tags", JSON.stringify(payload.tags));
+  formData.append("description", payload.description);
 
   const response = await axiosInstanceWithAuth.post(
     URL_API.ADMIN.SCREEN.V1.BULK_UPLOAD,

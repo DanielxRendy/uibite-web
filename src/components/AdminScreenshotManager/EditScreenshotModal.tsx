@@ -11,6 +11,7 @@ import ReactSelect from "react-select";
 import { TSelect } from "@/types";
 import { TScreenCategoryRes } from "@/api/admin/screenCategory/type";
 import { EditFormData } from "./types";
+import { Textarea } from "../ui/textarea";
 
 const reactSelectStyles = {
   control: (base: any) => ({
@@ -47,9 +48,18 @@ export const EditScreenshotModal: React.FC<EditScreenshotModalProps> = ({
   appId,
   isLoading = false,
 }) => {
-  const appOptions = listApp.map((a) => ({ value: a.value.toString(), label: a.label }));
-  const modulOptions = listModule.map((m) => ({ value: m.value.toString(), label: m.label }));
-  const categoryOptions = categories.map((c) => ({ value: c._id, label: c.name }));
+  const appOptions = listApp.map((a) => ({
+    value: a.value.toString(),
+    label: a.label,
+  }));
+  const modulOptions = listModule.map((m) => ({
+    value: m.value.toString(),
+    label: m.label,
+  }));
+  const categoryOptions = categories.map((c) => ({
+    value: c._id,
+    label: c.name,
+  }));
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
@@ -65,7 +75,9 @@ export const EditScreenshotModal: React.FC<EditScreenshotModalProps> = ({
                 isSearchable
                 placeholder="Select app"
                 options={appOptions}
-                value={appOptions.find((o) => o.value === formData.appId) ?? null}
+                value={
+                  appOptions.find((o) => o.value === formData.appId) ?? null
+                }
                 onChange={(opt) => onFormChange("appId", opt?.value ?? "")}
                 styles={reactSelectStyles}
               />
@@ -77,7 +89,9 @@ export const EditScreenshotModal: React.FC<EditScreenshotModalProps> = ({
               isSearchable
               placeholder="Select modul"
               options={modulOptions}
-              value={modulOptions.find((o) => o.value === formData.module) ?? null}
+              value={
+                modulOptions.find((o) => o.value === formData.module) ?? null
+              }
               onChange={(opt) => onFormChange("module", opt?.value ?? "")}
               styles={reactSelectStyles}
             />
@@ -88,7 +102,10 @@ export const EditScreenshotModal: React.FC<EditScreenshotModalProps> = ({
               isSearchable
               placeholder="Select category"
               options={categoryOptions}
-              value={categoryOptions.find((o) => o.value === formData.category) ?? null}
+              value={
+                categoryOptions.find((o) => o.value === formData.category) ??
+                null
+              }
               onChange={(opt) => onFormChange("category", opt?.value ?? "")}
               styles={reactSelectStyles}
             />
@@ -104,6 +121,27 @@ export const EditScreenshotModal: React.FC<EditScreenshotModalProps> = ({
                 "Enter screenshot name (default name: using original name)"
               }
               onClear={() => onFormChange("name", "")}
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium mb-2">
+              Description
+            </label>
+            <Textarea
+              rows={6}
+              value={formData.description}
+              onChange={(e) => onFormChange("description", e.target.value)}
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium mb-2">
+              Tags (comma-separated)
+            </label>
+            <Input
+              value={formData.tags}
+              onChange={(e) => onFormChange("tags", e.target.value)}
+              onClear={() => onFormChange("tags", "")}
+              placeholder="Design, Mobile, UI/UX"
             />
           </div>
 

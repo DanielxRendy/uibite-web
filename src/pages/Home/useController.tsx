@@ -36,6 +36,7 @@ export interface ScreenPublic {
   };
   image: string;
   description: string;
+  tags: string[];
   appName: string;
   modul: string;
   modulDetail?: {
@@ -81,13 +82,32 @@ export interface AppPublic {
     image: string;
   }>;
   aiInsights?: {
-    companyDescription?: string;
-    industry?: string;
-    businessModel?: string;
-    founded?: string;
-    headquarters?: string;
-    targetAudience?: string;
-    keyFeatures?: string[];
+    coreStrength?: string;
+    coreWeakness?: string;
+    positioning?: string;
+    strategicInsight?: string;
+    finalSummary?: string;
+    keyMarkets?: string[];
+    uxPrinciples?: string[];
+    monetizationModel?: string[];
+    strategicTakeaways?: string[];
+    marketReality?: {
+      metrics?: string;
+      behavioralInsight?: string;
+      insight?: string;
+    };
+    marketingSystem?: {
+      branding?: string;
+      growth?: string;
+      monetizationApproach?: string;
+      distribution?: string;
+    };
+    uxProblems?: Array<{
+      name: string;
+      description: string;
+      impact: string;
+    }>;
+    marketSpecificInsight?: string;
   };
 }
 
@@ -138,7 +158,9 @@ const useController = () => {
   const [searchParams] = useSearchParams();
   const [listApp, setListApp] = useState<AppPublic[]>([]);
   const [searchTerm, setSearchTerm] = useState(searchParams.get("q") ?? "");
-  const [searchTermHeader, setSearchTermHeader] = useState(searchParams.get("q") ?? "");
+  const [searchTermHeader, setSearchTermHeader] = useState(
+    searchParams.get("q") ?? ""
+  );
   const [selectedCategory, setSelectedCategory] = useState<TCategoryRes>();
   const [selectedCountries, setSelectedCountries] = useState<string[]>([]);
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");

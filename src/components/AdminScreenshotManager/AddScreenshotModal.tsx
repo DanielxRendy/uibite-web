@@ -42,6 +42,8 @@ interface AddScreenshotModalProps {
   listModule: TSelect[];
   categories: TScreenCategoryRes[];
   appId?: string;
+  tagsInput: string;
+  onTagsChange: (value: string) => void;
 }
 
 export const AddScreenshotModal: React.FC<AddScreenshotModalProps> = ({
@@ -58,6 +60,8 @@ export const AddScreenshotModal: React.FC<AddScreenshotModalProps> = ({
   listModule,
   categories,
   appId,
+  tagsInput,
+  onTagsChange,
 }) => {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -138,6 +142,17 @@ export const AddScreenshotModal: React.FC<AddScreenshotModalProps> = ({
                 "Enter screenshot name (default name: using original name)"
               }
               onClear={() => onFormChange("name", "")}
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium mb-2">
+              Tags (comma-separated)
+            </label>
+            <Input
+              value={tagsInput}
+              onChange={(e) => onTagsChange(e.target.value)}
+              onClear={() => onTagsChange("")}
+              placeholder="Design, Mobile, UI/UX"
             />
           </div>
           <AdminPanelWrapperInputImage>

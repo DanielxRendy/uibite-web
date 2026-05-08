@@ -45,6 +45,10 @@ interface BulkUploadModalProps {
   appId?: string;
   isLoading?: boolean;
   onFileSelect: (files: any) => void;
+  bulkDescription: string;
+  onDescriptionChange: (value: string) => void;
+  bulkTags: string;
+  onTagsChange: (value: string) => void;
 }
 
 export const BulkUploadModal: React.FC<BulkUploadModalProps> = ({
@@ -65,6 +69,10 @@ export const BulkUploadModal: React.FC<BulkUploadModalProps> = ({
   appId,
   isLoading = false,
   onFileSelect,
+  bulkDescription,
+  onDescriptionChange,
+  bulkTags,
+  onTagsChange,
 }) => {
   const appOptions = listApp.map((a) => ({ value: a.value.toString(), label: a.label }));
   const modulOptions = listModule.map((m) => ({ value: m.value.toString(), label: m.label }));
@@ -120,6 +128,30 @@ export const BulkUploadModal: React.FC<BulkUploadModalProps> = ({
                 styles={reactSelectStyles}
               />
             </div>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium mb-2">
+              Description
+            </label>
+            <Input
+              value={bulkDescription}
+              onChange={(e) => onDescriptionChange(e.target.value)}
+              onClear={() => onDescriptionChange("")}
+              placeholder="Enter description for all screenshots"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium mb-2">
+              Tags (comma-separated)
+            </label>
+            <Input
+              value={bulkTags}
+              onChange={(e) => onTagsChange(e.target.value)}
+              onClear={() => onTagsChange("")}
+              placeholder="Design, Mobile, UI/UX"
+            />
           </div>
 
           <div>
