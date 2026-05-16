@@ -19,6 +19,9 @@ import {
   Download,
   Sparkles,
   ExternalLink,
+  Key,
+  Copy,
+  Check,
 } from "lucide-react";
 import { useTypedSelector, useAppDispatch } from "@/hooks/use-typed-selector";
 import { RootState } from "@/provider/store";
@@ -52,6 +55,7 @@ export default function Profile() {
   const [loadingSubscription, setLoadingSubscription] = useState(true);
   const [showCancelDialog, setShowCancelDialog] = useState(false);
   const [actionLoading, setActionLoading] = useState(false);
+  const [keyCopied, setKeyCopied] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [isOpenAuth, setIsOpenAuth] = useState(false);
   const [activeTab, setActiveTab] = useState<Tab>("overview");
@@ -90,6 +94,13 @@ export default function Profile() {
     } catch (err: any) {
       toast({ title: "Error", description: err.response?.data?.message || "Failed to reactivate", variant: "destructive" });
     } finally { setActionLoading(false); }
+  };
+
+  const handleCopyKey = () => {
+    if (!user?.serialKey) return;
+    navigator.clipboard.writeText(user.serialKey);
+    setKeyCopied(true);
+    setTimeout(() => setKeyCopied(false), 2000);
   };
 
   const handleLogout = async () => {
@@ -395,6 +406,55 @@ export default function Profile() {
                         </div>
                       </div>
                     )}
+
+                    {/* Serial Key */}
+                    <div className="bg-white rounded-2xl border border-[#EBEBEB] overflow-hidden">
+                      <div className="px-6 py-4 border-b border-[#F0F0F0] flex items-center gap-2">
+                        <Key className="w-4 h-4 text-[#AAAAAA]" />
+                        <h3 className="font-secondary font-bold text-[14px] text-[#0F0F0F]">Figma Plugin Serial Key</h3>
+                      </div>
+                      <div className="p-6">
+                        {user.serialKey ? (
+                          <div className="flex flex-col gap-3">
+                            <p className="font-secondary text-[13px] text-[#939393]">
+                              Use this key to activate the UIBite Figma plugin. Keep it private.
+                            </p>
+                            <div className="flex items-center gap-3 bg-[#F8F8FB] rounded-xl border border-[#EBEBEB] px-4 py-3">
+                              <code className="flex-1 font-mono text-[14px] font-semibold text-[#0F0F0F] tracking-widest select-all">
+                                {user.serialKey}
+                              </code>
+                              <button
+                                onClick={handleCopyKey}
+                                className={clsx(
+                                  "shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[12px] font-secondary font-semibold transition-all",
+                                  keyCopied
+                                    ? "bg-emerald-50 text-emerald-600 border border-emerald-200"
+                                    : "bg-white text-[#555] border border-[#EBEBEB] hover:border-[#CCCCCC]"
+                                )}
+                              >
+                                {keyCopied ? (
+                                  <><Check className="w-3.5 h-3.5" /> Copied</>
+                                ) : (
+                                  <><Copy className="w-3.5 h-3.5" /> Copy</>
+                                )}
+                              </button>
+                            </div>
+                          </div>
+                        ) : (
+                          <div className="flex items-start gap-3">
+                            <div className="w-9 h-9 rounded-xl bg-[#F5F5F5] flex items-center justify-center shrink-0">
+                              <Key className="w-4 h-4 text-[#C0C0C0]" />
+                            </div>
+                            <div>
+                              <p className="font-secondary font-semibold text-[13px] text-[#0F0F0F]">No serial key yet</p>
+                              <p className="font-secondary text-[12px] text-[#939393] mt-0.5">
+                                A serial key is generated automatically when your subscription is active.
+                              </p>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    </div>
 
                     {/* Actions */}
                     <div className="flex flex-col sm:flex-row gap-3">

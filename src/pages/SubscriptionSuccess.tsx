@@ -8,10 +8,14 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { trackSubscriptionSuccess } from '@/lib/analytics-examples';
+import { useAppDispatch } from '@/hooks/use-typed-selector';
+import { setCredentials } from '@/provider/slices/authSlice';
+import UserAuthAPI from '@/api/user/auth/api';
 
 export default function SubscriptionSuccess() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
+  const dispatch = useAppDispatch();
   const sessionId = searchParams.get('session_id');
 
   const [loading, setLoading] = useState(true);
@@ -46,6 +50,15 @@ export default function SubscriptionSuccess() {
             session.amountTotal,
             subscription.planId?.interval as 'monthly' | 'yearly'
           );
+
+          // Refresh user state in Redux so Pro badge & serialKey update immediately
+          try {
+            const token = localStorage.getItem('token') ?? '';
+            const userData = await UserAuthAPI.checkIsLogin(token);
+            if (userData?.data) {
+              dispatch(setCredentials({ token: userData.data.token, user: userData.data }));
+            }
+          } catch { /* non-critical */ }
         }
       } else {
         setError('Failed to verify session');

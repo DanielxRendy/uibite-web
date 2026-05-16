@@ -15,6 +15,7 @@ export interface User {
   createdAt: string;
   isPremium: boolean;
   appLikes: string[];
+  serialKey?: string | null;
 }
 
 const initialState: AuthState = {
