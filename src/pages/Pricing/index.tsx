@@ -29,13 +29,13 @@ const PLANS = [
     id: "yearly",
     name: "Yearly",
     tagline: "Best for active designers",
-    badge: "🔥 May Deal",
+    badge: "🔥 June Deal",
     badgeColor: "bg-orange-100 text-orange-600",
-    price: 15,
-    originalPrice: 50,
+    price: 8,
+    originalPrice: 17,
     unit: "/ month",
-    billed: "Billed annually — $180 / year",
-    savings: "Save 70%",
+    billed: "Billed annually — $96 / year",
+    savings: "Save 53%",
     cta: "Start Yearly Plan",
     ctaStyle: "border-2 border-purple-600 text-purple-600 hover:bg-purple-600 hover:text-white",
     highlight: false,
@@ -47,7 +47,7 @@ const PLANS = [
     tagline: "Pay once, own it forever",
     badge: "⚡ Best Value",
     badgeColor: "bg-purple-100 text-purple-700",
-    price: 80,
+    price: 55,
     originalPrice: null,
     unit: "one-time",
     billed: "Never pay again. All future updates included.",
@@ -102,7 +102,7 @@ const COMPARISONS = [
   {
     icon: Timer,
     label: "UIBite Yearly",
-    cost: "$15/mo (May only)",
+    cost: "$8/mo (until end of June)",
     highlight: true,
   },
 ];
@@ -121,8 +121,8 @@ const FAQS = [
     a: "We add plugins to the library regularly. Current selections focus on UI inspiration, asset management, and component analysis. You'll be notified whenever new plugins are added.",
   },
   {
-    q: "Is the $15/month pricing permanent?",
-    a: "No — this is a May launch special. After May 31, the yearly plan returns to its standard price. Lock it in now to keep the discounted rate for the entire year.",
+    q: "Is the $8/month pricing permanent?",
+    a: "No — this is a limited June special valid until the end of June. After that, the yearly plan returns to the standard $17/month price. Lock it in now to keep the discounted rate for the entire year.",
   },
   {
     q: "Do I need to enter a credit card to try?",
@@ -229,7 +229,7 @@ const PricingPage: React.FC = () => {
               className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-white/10 bg-white/5 text-white/50 font-secondary text-[12px] font-medium tracking-wide"
             >
               <Clock className="w-3.5 h-3.5 text-orange-400" />
-              May Launch Special — Ends May 31
+              June Launch Special — Ends June 30
             </motion.div>
 
             <motion.h1
@@ -397,7 +397,7 @@ const PricingPage: React.FC = () => {
                       </p>
                       {plan.limitedTime && (
                         <p className="font-secondary text-[11px] font-semibold text-orange-500 mt-0.5">
-                          ⏰ This price is only available in May
+                          ⏰ This price is only available until the end of June
                         </p>
                       )}
                     </div>
@@ -573,7 +573,7 @@ const PricingPage: React.FC = () => {
 
             <div className="flex flex-col items-center gap-2 text-center pt-2">
               <p className="font-secondary text-[13px] text-white/30">
-                At $15/month you're getting all three — for less than a single Figma plugin subscription.
+                At $8/month you're getting all three — for less than a single Figma plugin subscription.
               </p>
             </div>
           </div>
@@ -688,7 +688,7 @@ const PricingPage: React.FC = () => {
               transition={{ duration: 0.5, delay: 0.08 }}
               className="font-secondary text-[15px] text-white/40 leading-[1.7]"
             >
-              Lock in the May price before it's gone. Upgrade, downgrade, or cancel anytime.
+              Lock in the June price before it's gone. Upgrade, downgrade, or cancel anytime.
             </motion.p>
             <motion.div
               initial={{ opacity: 0, y: 12 }}
@@ -701,18 +701,18 @@ const PricingPage: React.FC = () => {
                 onClick={handleCTA}
                 className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-purple-600 hover:bg-purple-500 text-white font-secondary font-bold text-[15px] transition-colors"
               >
-                Get Started — $15 / month
+                Get Started — $8 / month
                 <ArrowRight className="w-4 h-4" />
               </button>
               <button
                 onClick={handleCTA}
                 className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full border border-white/15 hover:border-white/30 text-white/60 hover:text-white font-secondary font-semibold text-[15px] transition-colors"
               >
-                Lifetime — $80
+                Lifetime — $55
               </button>
             </motion.div>
             <p className="font-secondary text-[12px] text-white/25">
-              Yearly price valid for new subscribers in May 2026 only.
+              Promo $8/month valid for new subscribers until end of June 2026.
             </p>
           </div>
         </div>

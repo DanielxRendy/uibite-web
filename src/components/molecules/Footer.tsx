@@ -1,9 +1,8 @@
 import { Link } from "react-router-dom";
 
 const NAV_LINKS = [
-  { label: "Applications", to: "/" },
-  { label: "Home v2.0", to: "/home-v2" },
-  { label: "Product Ideas", to: "/product-ideas" },
+  { label: "Plugin", to: "/plugin" },
+  { label: "What's New", to: "/changelog" },
   { label: "Request a Screenshot", to: "/request" },
   { label: "Pricing", to: "/pricing" },
 ];
@@ -53,25 +52,6 @@ export const Footer = () => {
               </ul>
             </div>
 
-            {/* Built with */}
-            <div className="flex flex-col gap-3">
-              <p className="font-secondary text-[11px] font-semibold tracking-[0.14em] uppercase text-white/30">
-                Built with
-              </p>
-              <ul className="flex flex-col gap-2.5">
-                {["React", "Tailwind CSS", "Framer Motion", "Vite"].map(
-                  (tech) => (
-                    <li
-                      key={tech}
-                      className="font-secondary text-[14px] text-white/60"
-                    >
-                      {tech}
-                    </li>
-                  )
-                )}
-              </ul>
-            </div>
-
             {/* Legal */}
             <div className="flex flex-col gap-3">
               <p className="font-secondary text-[11px] font-semibold tracking-[0.14em] uppercase text-white/30">
@@ -114,9 +94,7 @@ export const Footer = () => {
             <p className="font-secondary text-[12px] text-white/30">
               © {new Date().getFullYear()} UIBite. All rights reserved.
             </p>
-            <p className="font-secondary text-[12px] text-white/20">
-              Design research, reimagined.
-            </p>
+
           </div>
         </div>
       </div>

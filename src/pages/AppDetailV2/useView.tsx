@@ -68,12 +68,16 @@ function ScreenLightbox({
   onClose,
   appId,
   appName,
+  user,
+  onOpenAuthModal,
 }: {
   screens: LightboxScreen[];
   initialIndex: number;
   onClose: () => void;
   appId: string;
   appName: string;
+  user: any;
+  onOpenAuthModal: () => void;
 }) {
   const [idx, setIdx] = useState(initialIndex);
   const [saveOpen, setSaveOpen] = useState(false);
@@ -163,7 +167,10 @@ function ScreenLightbox({
           </p>
           <div className="flex items-center gap-2">
             <button
-              onClick={() => setSaveOpen((v) => !v)}
+              onClick={() => {
+                if (!user) { onOpenAuthModal(); return; }
+                setSaveOpen((v) => !v);
+              }}
               className={clsx(
                 "flex items-center gap-1.5 h-7 px-2.5 rounded-full border font-secondary text-[12px] font-semibold transition-all",
                 isSaved(screen.image)
@@ -1945,7 +1952,7 @@ const AppDetailV2: React.FC = () => {
             </div>
 
             {/* Two columns */}
-            <div className="flex flex-1 overflow-hidden divide-x divide-white/[0.07]">
+            <div className="flex flex-1 overflow-hidden gap-4 p-4">
               {[
                 {
                   tab: compareLeftTab,
@@ -1964,7 +1971,10 @@ const AppDetailV2: React.FC = () => {
                     activeCol
                   ] ?? (filteredScreens as LightboxScreen[]);
                 return (
-                  <div key={colIdx} className="flex-1 flex flex-col min-w-0">
+                  <div
+                    key={colIdx}
+                    className="flex-1 flex flex-col min-w-0 rounded-[18px] border border-white/[0.08] bg-white/[0.02] overflow-hidden"
+                  >
                     {/* Module picker */}
                     <div
                       className="flex items-center gap-1.5 px-4 py-2.5 border-b border-white/[0.06] overflow-x-auto shrink-0"
@@ -1988,7 +1998,7 @@ const AppDetailV2: React.FC = () => {
 
                     {/* Scrollable screens */}
                     <div
-                      className="flex-1 overflow-y-auto px-4 py-5 space-y-3"
+                      className="flex-1 overflow-y-auto px-5 py-5 space-y-4"
                       style={{ scrollbarWidth: "none" }}
                     >
                       <p className="font-secondary text-[11px] text-white/25 mb-2">
@@ -1998,14 +2008,14 @@ const AppDetailV2: React.FC = () => {
                       {colScreens.map((screen, si) => (
                         <div
                           key={screen.image + si}
-                          className="w-full flex flex-col gap-1.5"
+                          className="w-full flex flex-col gap-2 rounded-[14px] border border-white/[0.08] bg-white/[0.03] p-2.5"
                         >
                           <ImageWithFallback
                             src={screen.image}
                             fallbackSrc="https://placehold.co/300x600"
                             alt={screen.name}
-                            containerClassName="w-full"
-                            className="w-full rounded-[14px] object-contain bg-[#1a1a1a]"
+                            containerClassName="w-full max-w-[430px] mx-auto"
+                            className="w-full rounded-[12px] object-contain bg-[#1a1a1a]"
                           />
                           <p className="font-secondary text-[11px] text-white/35 truncate px-0.5">
                             {screen.name}
@@ -2030,6 +2040,8 @@ const AppDetailV2: React.FC = () => {
             onClose={closeLightbox}
             appId={app?.id ?? ""}
             appName={app?.name ?? ""}
+            user={user}
+            onOpenAuthModal={handleOpenAuthModal}
           />
         )}
       </AnimatePresence>

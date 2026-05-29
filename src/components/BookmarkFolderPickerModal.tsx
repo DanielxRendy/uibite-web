@@ -25,7 +25,14 @@ const BookmarkFolderPickerModal: React.FC<BookmarkFolderPickerModalProps> = ({
   screen,
   onClose,
 }) => {
-  const { allFolders, saveBookmark, moveToFolder, isBookmarked, getBookmark } = useBookmarks();
+  const {
+    allFolders,
+    saveBookmark,
+    moveToFolder,
+    isBookmarked,
+    getBookmark,
+    createFolder,
+  } = useBookmarks();
 
   const [selectedFolder, setSelectedFolder] = useState("Saved");
   const [showNewFolder, setShowNewFolder] = useState(false);
@@ -48,6 +55,7 @@ const BookmarkFolderPickerModal: React.FC<BookmarkFolderPickerModalProps> = ({
   const handleCreateFolder = () => {
     const name = newFolderName.trim();
     if (!name) return;
+    createFolder(name);
     setSelectedFolder(name);
     setShowNewFolder(false);
     setNewFolderName("");

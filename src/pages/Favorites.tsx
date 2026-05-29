@@ -35,7 +35,7 @@ import { GitCompare, Heart, Search } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import clsx from "clsx";
-import { Header } from "@/components/molecules";
+import { Footer, Header } from "@/components/molecules";
 import ImageWithFallback from "@/components/ui/ImageWithFallback";
 
 export interface ScreenPublic {
@@ -310,9 +310,12 @@ const FavoritesPage = () => {
         title="UIBite"
         description="Discover and explore amazing mobile app designs. Get inspired by the world's best mobile apps."
       />
-      <div className="min-h-screen bg-white">
-        {/* Fixed Header */}
-        <section className="relative overflow-hidden bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50">
+      <div className="min-h-screen bg-[#F7F7FB]">
+        {/* Hero */}
+        <section className="relative overflow-hidden bg-[#0C0C0C] pt-20">
+          <div className="absolute top-0 left-1/4 w-[420px] h-[420px] rounded-full bg-purple-600/20 blur-[120px] pointer-events-none" />
+          <div className="absolute top-6 right-1/4 w-[320px] h-[320px] rounded-full bg-blue-600/15 blur-[100px] pointer-events-none" />
+
           <Header
             scrolled={scrolled}
             onOpenAuthModal={handleOpenAuthModal}
@@ -321,15 +324,77 @@ const FavoritesPage = () => {
             categories={getListCategoryFiltered}
           />
 
-          {/* Hero Section */}
-          <div className="pt-16 lg:pt-20">
-            <HeroSectionFavorites />
+          <div className="w-full flex justify-center px-4 md:px-0 pb-12 pt-12 md:pt-16">
+            <div className="w-full md:max-w-[700px] lg:max-w-[1200px]">
+              <div className="max-w-[760px] flex flex-col gap-4">
+                <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 border border-white/10 w-fit">
+                  <Heart className="w-3.5 h-3.5 text-rose-400" />
+                  <span className="font-secondary text-[11px] tracking-[0.14em] uppercase text-white/45 font-semibold">
+                    Favorites Collection
+                  </span>
+                </div>
+                <h1 className="font-secondary font-extrabold text-[38px] md:text-[58px] leading-[1.02] text-white tracking-tight">
+                  Your Favorites
+                </h1>
+                <p className="font-secondary text-[14px] md:text-[16px] text-white/40 leading-[1.7] max-w-[560px]">
+                  Keep track of the app UIs you love and jump back to your best references faster.
+                </p>
+              </div>
+            </div>
           </div>
         </section>
+
         {/* Main Content */}
         <div className="w-full flex justify-center items-center">
           <div className="w-full md:max-w-[700px] lg:max-w-[1200px]">
             <main className="px-4 py-6 md:px-0 md:py-8 lg:py-12">
+              {/* Toolbar */}
+              <div className="mb-6 bg-white rounded-2xl border border-[#EBEBEB] p-4 flex flex-col md:flex-row md:items-center gap-3 md:gap-4">
+                <div className="relative flex-1">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#B3B3B3] pointer-events-none" />
+                  <input
+                    placeholder="Search favorites..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="w-full h-10 pl-10 pr-9 rounded-xl border border-[#E5E5E5] bg-white font-secondary text-[13px] text-[#333] placeholder:text-[#BEBEBE] outline-none focus:border-purple-400"
+                  />
+                  {searchTerm && (
+                    <button
+                      type="button"
+                      onClick={() => setSearchTerm("")}
+                      className="absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-[#F3F3F3] hover:bg-[#E9E9E9] text-[#8D8D8D] flex items-center justify-center"
+                    >
+                      <span className="text-[14px] leading-none">x</span>
+                    </button>
+                  )}
+                </div>
+
+                <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#F5F5F7] border border-[#ECECEC]">
+                  <button
+                    onClick={() => setViewMode("grid")}
+                    className={clsx(
+                      "h-8 px-3 rounded-lg font-secondary text-[12px] font-semibold transition-colors",
+                      viewMode === "grid"
+                        ? "bg-white text-[#0F0F0F] shadow-sm"
+                        : "text-[#8D8D8D] hover:text-[#444]"
+                    )}
+                  >
+                    Grid
+                  </button>
+                  <button
+                    onClick={() => setViewMode("list")}
+                    className={clsx(
+                      "h-8 px-3 rounded-lg font-secondary text-[12px] font-semibold transition-colors",
+                      viewMode === "list"
+                        ? "bg-white text-[#0F0F0F] shadow-sm"
+                        : "text-[#8D8D8D] hover:text-[#444]"
+                    )}
+                  >
+                    List
+                  </button>
+                </div>
+              </div>
+
               {/* Apps Grid/List - Responsive */}
               {isLoadingGetListFavorit ? (
                 <div className="relative">
@@ -395,14 +460,14 @@ const FavoritesPage = () => {
                   </div>
                 </div>
               ) : filteredApps.length === 0 ? (
-                <div className="text-center py-12 lg:py-20">
-                  <div className="w-20 h-20 lg:w-24 lg:h-24 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <Search className="h-10 w-10 lg:h-12 lg:w-12 text-slate-400" />
+                <div className="text-center py-12 lg:py-20 bg-white rounded-2xl border border-[#EBEBEB]">
+                  <div className="w-20 h-20 lg:w-24 lg:h-24 bg-[#F3F5FA] rounded-full flex items-center justify-center mx-auto mb-4">
+                    <Search className="h-10 w-10 lg:h-12 lg:w-12 text-[#9AA6BC]" />
                   </div>
-                  <h3 className="text-xl lg:text-2xl font-semibold text-slate-600 mb-2">
+                  <h3 className="text-xl lg:text-2xl font-semibold text-[#475569] mb-2">
                     No apps found
                   </h3>
-                  <p className="text-slate-500">
+                  <p className="text-[#94A3B8]">
                     Try adjusting your search or filters
                   </p>
                 </div>
@@ -437,6 +502,8 @@ const FavoritesPage = () => {
             </main>
           </div>
         </div>
+
+        <Footer />
 
         {/* Modals */}
         <AuthModal

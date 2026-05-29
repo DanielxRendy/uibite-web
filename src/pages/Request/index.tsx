@@ -1,9 +1,13 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import SEO from "@/components/SEO";
 import { AuthModal } from "@/components/AuthModal";
 import { Header, Footer } from "@/components/molecules";
 import { motion } from "framer-motion";
 import { Send, Clock, CheckCircle2, ArrowRight } from "lucide-react";
+import { useTypedSelector } from "@/hooks/use-typed-selector";
+import { RootState } from "@/provider/store";
+import UserSubscriptionAPI from "@/api/user/subscription/api";
 
 const GOOGLE_FORM_URL = "https://forms.gle/Mi4GsDznBocUdrMz8";
 
@@ -15,6 +19,42 @@ const fadeUp = (delay = 0) => ({
 
 const RequestPage: React.FC = () => {
   const [isOpenAuth, setIsOpenAuth] = useState(false);
+  const user = useTypedSelector((state: RootState) => state.auth.user);
+  const [hasActiveSubscription, setHasActiveSubscription] = useState(false);
+  const [isCheckingMembership, setIsCheckingMembership] = useState(false);
+  const canRequest = Boolean(user && (user.isPremium || hasActiveSubscription));
+
+  useEffect(() => {
+    let isMounted = true;
+
+    const checkMembership = async () => {
+      if (!user) {
+        setHasActiveSubscription(false);
+        setIsCheckingMembership(false);
+        return;
+      }
+
+      setIsCheckingMembership(true);
+      try {
+        const res = await UserSubscriptionAPI.checkSubscriptionStatus();
+        if (isMounted && res.success) {
+          setHasActiveSubscription(Boolean(res.data?.hasActiveSubscription));
+        }
+      } catch {
+        // Fallback to existing user.isPremium when API check fails.
+      } finally {
+        if (isMounted) {
+          setIsCheckingMembership(false);
+        }
+      }
+    };
+
+    checkMembership();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [user]);
 
   const steps = [
     {
@@ -81,22 +121,51 @@ const RequestPage: React.FC = () => {
               {...fadeUp(0.16)}
               className="font-secondary text-[16px] text-white/50 max-w-[520px] leading-[1.8]"
             >
-              Request any mobile app and our team will curate its best UI screens — for free. Already used by hundreds of designers and PMs.
+              Request any mobile app and our team will curate its best UI screens.
+              This feature is available for premium members.
             </motion.p>
 
-            <motion.a
-              {...fadeUp(0.24)}
-              href={GOOGLE_FORM_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2.5 h-14 px-9 rounded-full bg-gradient-to-r from-purple-600 to-blue-600 text-white font-secondary font-bold text-[15px] shadow-lg shadow-purple-900/40 hover:shadow-purple-700/50 hover:scale-[1.03] transition-all duration-200"
-            >
-              <Send className="w-4 h-4" />
-              Submit a Request
-            </motion.a>
+            {canRequest ? (
+              <motion.a
+                {...fadeUp(0.24)}
+                href={GOOGLE_FORM_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2.5 h-14 px-9 rounded-full bg-gradient-to-r from-purple-600 to-blue-600 text-white font-secondary font-bold text-[15px] shadow-lg shadow-purple-900/40 hover:shadow-purple-700/50 hover:scale-[1.03] transition-all duration-200"
+              >
+                <Send className="w-4 h-4" />
+                Submit a Request
+              </motion.a>
+            ) : user ? (
+              <motion.div {...fadeUp(0.24)} className="flex flex-col items-center gap-3">
+                <p className="font-secondary text-[13px] text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-full px-4 py-1.5">
+                  {isCheckingMembership
+                    ? "Checking your premium membership..."
+                    : "Premium membership required to submit requests."}
+                </p>
+                {!isCheckingMembership && (
+                  <Link
+                    to="/pricing"
+                    className="inline-flex items-center gap-2.5 h-12 px-8 rounded-full bg-white text-[#0C0C0C] font-secondary font-bold text-[14px] hover:bg-white/90 transition-all"
+                  >
+                    Upgrade to Premium
+                    <ArrowRight className="w-4 h-4" />
+                  </Link>
+                )}
+              </motion.div>
+            ) : (
+              <motion.button
+                {...fadeUp(0.24)}
+                onClick={() => setIsOpenAuth(true)}
+                className="inline-flex items-center gap-2.5 h-12 px-8 rounded-full bg-white text-[#0C0C0C] font-secondary font-bold text-[14px] hover:bg-white/90 transition-all"
+              >
+                Login to Continue
+                <ArrowRight className="w-4 h-4" />
+              </motion.button>
+            )}
 
             <motion.p {...fadeUp(0.3)} className="font-secondary text-[12px] text-white/25">
-              Free &middot; No account required &middot; Typically reviewed within 3 business days
+              Premium feature &middot; Typically reviewed within 3 business days
             </motion.p>
           </div>
         </div>
@@ -146,15 +215,35 @@ const RequestPage: React.FC = () => {
             </div>
 
             <div className="flex justify-center">
-              <a
-                href={GOOGLE_FORM_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 h-12 px-8 rounded-full bg-white text-[#0C0C0C] font-secondary font-bold text-[14px] hover:bg-white/90 transition-all"
-              >
-                Open Request Form
-                <ArrowRight className="w-4 h-4" />
-              </a>
+              {canRequest ? (
+                <a
+                  href={GOOGLE_FORM_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 h-12 px-8 rounded-full bg-white text-[#0C0C0C] font-secondary font-bold text-[14px] hover:bg-white/90 transition-all"
+                >
+                  Open Request Form
+                  <ArrowRight className="w-4 h-4" />
+                </a>
+              ) : (
+                <Link
+                  to={user && !isCheckingMembership ? "/pricing" : "#"}
+                  onClick={(e) => {
+                    if (!user || isCheckingMembership) {
+                      e.preventDefault();
+                      if (!user) setIsOpenAuth(true);
+                    }
+                  }}
+                  className="inline-flex items-center gap-2 h-12 px-8 rounded-full bg-white text-[#0C0C0C] font-secondary font-bold text-[14px] hover:bg-white/90 transition-all"
+                >
+                  {user
+                    ? isCheckingMembership
+                      ? "Checking Membership"
+                      : "Upgrade to Premium"
+                    : "Login to Continue"}
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+              )}
             </div>
           </div>
         </div>
@@ -178,7 +267,7 @@ const RequestPage: React.FC = () => {
               },
               {
                 q: "Do I need an account?",
-                a: "No account is needed to submit a request. Anyone can submit via the form link.",
+                a: "Yes. You need an active premium account to submit a request.",
               },
               {
                 q: "Will I be notified when it's added?",

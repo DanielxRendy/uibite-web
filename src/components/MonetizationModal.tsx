@@ -73,7 +73,7 @@ export const MonetizationModal: React.FC<MonetizationModalProps> = ({
           <div className="space-y-3">
             <Button className="w-full bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600">
               <Crown className="h-4 w-4 mr-2" />
-              Upgrade to Premium - $9.99/month
+              Upgrade to Premium - $8/month (normal $17, until end of June)
             </Button>
             <Button variant="outline" onClick={onClose} className="w-full">
               Maybe Later

@@ -20,6 +20,7 @@ import { useMemo, useState } from "react";
 // ─────────────────────────────────────────────────────────────────────────────
 
 const BOOKMARKS_KEY = "uibite:bookmarks_v3";
+const BOOKMARK_FOLDERS_KEY = "uibite:bookmark_folders_v1";
 
 // ── Dummy seed data — remove once backend is integrated ──────────────────────
 // DEMO SCENARIO:
@@ -132,10 +133,53 @@ export function useBookmarks() {
 
   const [bookmarks, setBookmarks] = useState<BookmarkedScreen[]>(load);
 
+  const loadCustomFolders = (): string[] => {
+    try {
+      const stored = JSON.parse(
+        localStorage.getItem(BOOKMARK_FOLDERS_KEY) ?? "null"
+      );
+      if (Array.isArray(stored)) {
+        return Array.from(
+          new Set(
+            stored
+              .map((f) => String(f).trim())
+              .filter((f) => f.length > 0 && f !== "All")
+          )
+        );
+      }
+    } catch {
+      // fall back to derived folders below
+    }
+    return Array.from(
+      new Set(bookmarks.map((b) => b.folder).filter((f) => f && f !== "All"))
+    );
+  };
+
+  const [customFolders, setCustomFolders] = useState<string[]>(loadCustomFolders);
+
   const persist = (next: BookmarkedScreen[]) => {
     setBookmarks(next);
     // TODO: [BACKEND TEAM] Replace with optimistic API call
     localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(next));
+  };
+
+  const persistFolders = (next: string[]) => {
+    setCustomFolders(next);
+    localStorage.setItem(BOOKMARK_FOLDERS_KEY, JSON.stringify(next));
+  };
+
+  const ensureFolderExists = (name: string) => {
+    const trimmed = name.trim();
+    if (!trimmed || trimmed === "All") return;
+    if (customFolders.includes(trimmed)) return;
+    persistFolders([...customFolders, trimmed]);
+  };
+
+  const createFolder = (name: string) => {
+    const trimmed = name.trim();
+    if (!trimmed || trimmed === "All") return;
+    if (customFolders.includes(trimmed)) return;
+    persistFolders([...customFolders, trimmed]);
   };
 
   /** Returns true if a screen with this id is already bookmarked */
@@ -161,6 +205,7 @@ export function useBookmarks() {
     moduleId?: string,
     moduleName?: string
   ) => {
+    ensureFolderExists(folder);
     const existing = bookmarks.findIndex((b) => b.id === screen.id);
     const entry: BookmarkedScreen = {
       id: screen.id,
@@ -193,8 +238,14 @@ export function useBookmarks() {
 
   /** All unique folder names across every bookmark (global, not per-app) */
   const allFolders = useMemo(
-    () => Array.from(new Set(bookmarks.map((b) => b.folder))).sort(),
-    [bookmarks]
+    () =>
+      Array.from(
+        new Set([
+          ...bookmarks.map((b) => b.folder),
+          ...customFolders,
+        ])
+      ).sort(),
+    [bookmarks, customFolders]
   );
 
   /** All unique tags across every bookmark */
@@ -222,6 +273,14 @@ export function useBookmarks() {
     const trimmed = newName.trim();
     if (!trimmed || trimmed === oldName) return;
     persist(bookmarks.map((b) => (b.folder === oldName ? { ...b, folder: trimmed } : b)));
+    if (customFolders.includes(oldName)) {
+      const nextFolders = Array.from(
+        new Set(customFolders.map((f) => (f === oldName ? trimmed : f)))
+      );
+      persistFolders(nextFolders);
+    } else {
+      ensureFolderExists(trimmed);
+    }
   };
 
   /**
@@ -236,6 +295,9 @@ export function useBookmarks() {
     } else {
       persist(bookmarks.map((b) => (b.folder === name ? { ...b, folder: "Saved" } : b)));
     }
+    if (customFolders.includes(name)) {
+      persistFolders(customFolders.filter((f) => f !== name));
+    }
   };
 
   /**
@@ -244,6 +306,7 @@ export function useBookmarks() {
    */
   const moveToFolder = (screenId: string, folder: string) => {
     const trimmed = folder.trim() || "Saved";
+    ensureFolderExists(trimmed);
     persist(bookmarks.map((b) => (b.id === screenId ? { ...b, folder: trimmed } : b)));
   };
 
@@ -268,5 +331,6 @@ export function useBookmarks() {
     renameFolder,
     deleteFolder,
     moveToFolder,
+    createFolder,
   };
 }

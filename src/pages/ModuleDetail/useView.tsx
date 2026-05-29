@@ -50,12 +50,16 @@ function ScreenLightbox({
   onClose,
   appId,
   appName,
+  user,
+  onOpenAuthModal,
 }: {
   screens: LightboxScreen[];
   initialIndex: number;
   onClose: () => void;
   appId: string;
   appName: string;
+  user: any;
+  onOpenAuthModal: () => void;
 }) {
   const [idx, setIdx] = useState(initialIndex);
   const [saveOpen, setSaveOpen] = useState(false);
@@ -136,7 +140,10 @@ function ScreenLightbox({
           </p>
           <div className="flex items-center gap-2">
             <button
-              onClick={() => setSaveOpen((v) => !v)}
+              onClick={() => {
+                if (!user) { onOpenAuthModal(); return; }
+                setSaveOpen((v) => !v);
+              }}
               className={clsx(
                 "flex items-center gap-1.5 h-7 px-2.5 rounded-full border font-secondary text-[12px] font-semibold transition-all",
                 isBookmarked(screen.id ?? "")
@@ -945,6 +952,8 @@ const ModuleDetailPage: React.FC = () => {
             onClose={closeLightbox}
             appId={lightboxAppId}
             appName={lightboxAppName}
+            user={user}
+            onOpenAuthModal={handleOpenAuthModal}
           />
         )}
       </AnimatePresence>

@@ -417,21 +417,6 @@ export const Header = ({
                             Applications
                           </Button>
                         </Link>
-                        <Link
-                          to="/home-v2"
-                          onClick={() => setMobileMenuOpen(false)}
-                        >
-                          <Button
-                            variant="ghost"
-                            className={clsx(
-                              "w-full justify-start gap-2",
-                              location.pathname === "/home-v2" &&
-                                "bg-slate-100 font-bold"
-                            )}
-                          >
-                            Home v2.0
-                          </Button>
-                        </Link>
                         {user?.userType === "administrator" && (
                           <Link
                             to="/module"

@@ -1,5 +1,7 @@
 import { TCategoryRes } from "@/api/user/category/type";
+import UserAppAPI from "@/api/user/app/api";
 import { AppPublic } from "@/pages/Home/useController";
+import { adapterListAppBEToFEPublic } from "@/utils/adapterBEToFE";
 import { AnimatePresence, motion } from "framer-motion";
 import { Plus, Search, X } from "lucide-react";
 import React, { useEffect, useMemo, useState } from "react";
@@ -28,22 +30,91 @@ export const CompareModal: React.FC<CompareModalProps> = ({
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [moduleFilters, setModuleFilters] = useState<Record<string, string>>({});
+  const [screenSearchByApp, setScreenSearchByApp] = useState<Record<string, string>>({});
   const [showAddPanel, setShowAddPanel] = useState(true);
+  const [sampleApps, setSampleApps] = useState<AppPublic[]>([]);
+  const [loadingSampleApps, setLoadingSampleApps] = useState(false);
+  const [sampleAppsError, setSampleAppsError] = useState<string | null>(null);
 
   useEffect(() => {
     if (apps.length >= 3) setShowAddPanel(false);
   }, [apps.length]);
 
+  useEffect(() => {
+    if (!isOpen || availableApps.length > 0 || sampleApps.length > 0 || loadingSampleApps) {
+      return;
+    }
+
+    let cancelled = false;
+
+    const loadSampleApps = async () => {
+      try {
+        setLoadingSampleApps(true);
+        setSampleAppsError(null);
+        const res = await UserAppAPI.getAll();
+        if (cancelled) return;
+        setSampleApps(adapterListAppBEToFEPublic(res.data));
+      } catch {
+        if (cancelled) return;
+        setSampleAppsError("Failed to load apps");
+      } finally {
+        if (!cancelled) setLoadingSampleApps(false);
+      }
+    };
+
+    loadSampleApps();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, availableApps.length, sampleApps.length, loadingSampleApps]);
+
+  const effectiveAvailableApps =
+    availableApps.length > 0 ? availableApps : sampleApps;
+
+  const categoryOptions = useMemo(() => {
+    if (categories.length > 0) {
+      return [
+        { id: "All", name: "All" },
+        ...categories.map((c) => ({ id: c._id, name: c.name })),
+      ];
+    }
+
+    const unique = new Map<string, string>();
+    effectiveAvailableApps.forEach((app) => {
+      if (app?.category?._id && app?.category?.name) {
+        unique.set(app.category._id, app.category.name);
+      }
+    });
+
+    return [
+      { id: "All", name: "All" },
+      ...Array.from(unique.entries()).map(([id, name]) => ({ id, name })),
+    ];
+  }, [categories, effectiveAvailableApps]);
+
   const filteredAvailableApps = useMemo(
     () =>
-      availableApps.filter((app) => {
+      effectiveAvailableApps.filter((app) => {
         const notInCompare = !apps.find((a) => a.id === app.id);
-        const matchesSearch = app.name.toLowerCase().includes(search.toLowerCase());
+        const query = search.trim().toLowerCase();
+        const matchesSearch =
+          !query ||
+          [
+            app.name,
+            app.company,
+            app.category?.name,
+            app.subcategory?.name,
+            app.description,
+            ...(app.tags ?? []),
+          ]
+            .filter(Boolean)
+            .some((value) => String(value).toLowerCase().includes(query));
         const matchesCategory =
           selectedCategory === "All" || app?.category?._id === selectedCategory;
         return notInCompare && matchesSearch && matchesCategory;
       }),
-    [availableApps, apps, search, selectedCategory]
+    [effectiveAvailableApps, apps, search, selectedCategory]
   );
 
   const getModulesForApp = (app: AppPublic) =>
@@ -57,8 +128,17 @@ export const CompareModal: React.FC<CompareModalProps> = ({
 
   const getFilteredScreens = (app: AppPublic) => {
     const mod = moduleFilters[app.id] || "All";
-    if (mod === "All") return app.screens;
-    return app.screens.filter((s) => (s.modulDetail?.name || s.modul) === mod);
+    const screensByModule =
+      mod === "All"
+        ? app.screens
+        : app.screens.filter((s) => (s.modulDetail?.name || s.modul) === mod);
+
+    const query = (screenSearchByApp[app.id] ?? "").trim().toLowerCase();
+    if (!query) return screensByModule;
+
+    return screensByModule.filter((s) =>
+      String(s.name ?? "").toLowerCase().includes(query)
+    );
   };
 
   return (
@@ -136,6 +216,7 @@ export const CompareModal: React.FC<CompareModalProps> = ({
                     const modules = getModulesForApp(app);
                     const activeModule = moduleFilters[app.id] || "All";
                     const screens = getFilteredScreens(app);
+                    const screenSearchValue = screenSearchByApp[app.id] ?? "";
 
                     return (
                       <div key={app.id} className="flex-1 min-w-[240px] flex flex-col">
@@ -186,8 +267,29 @@ export const CompareModal: React.FC<CompareModalProps> = ({
                           </div>
                         )}
 
+                        <div className="px-4 pt-2.5 pb-1.5 flex-shrink-0">
+                          <div className="relative">
+                            <Search
+                              size={12}
+                              className="absolute left-2.5 top-1/2 -translate-y-1/2 text-white/30"
+                            />
+                            <input
+                              type="text"
+                              placeholder="Search screen name..."
+                              value={screenSearchValue}
+                              onChange={(e) =>
+                                setScreenSearchByApp((prev) => ({
+                                  ...prev,
+                                  [app.id]: e.target.value,
+                                }))
+                              }
+                              className="w-full bg-white/[0.04] border border-white/[0.08] rounded-lg pl-7 pr-2.5 py-1.5 text-[11px] text-white placeholder-white/30 outline-none focus:border-white/20 transition-colors"
+                            />
+                          </div>
+                        </div>
+
                         {/* Screen count */}
-                        <div className="px-4 pt-2.5 pb-1 flex-shrink-0">
+                        <div className="px-4 pt-0 pb-1 flex-shrink-0">
                           <span className="text-[11px] text-white/25">
                             {screens.length} screen{screens.length !== 1 ? "s" : ""}
                           </span>
@@ -254,28 +356,42 @@ export const CompareModal: React.FC<CompareModalProps> = ({
                         />
                       </div>
                       <div className="flex gap-1.5 overflow-x-auto" style={{ scrollbarWidth: "none" }}>
-                        {["All", ...categories.map((c) => c.name)].map((cat, idx) => {
-                          const catId = idx === 0 ? "All" : categories[idx - 1]._id;
+                        {categoryOptions.map((categoryOption) => {
                           return (
                             <button
-                              key={catId}
-                              onClick={() => setSelectedCategory(catId)}
+                              key={categoryOption.id}
+                              onClick={() => setSelectedCategory(categoryOption.id)}
                               className={`px-2.5 py-1 rounded-full text-[10px] font-medium whitespace-nowrap transition-colors ${
-                                selectedCategory === catId
+                                selectedCategory === categoryOption.id
                                   ? "bg-white/[0.12] text-white"
                                   : "bg-white/[0.04] text-white/35 hover:text-white/60"
                               }`}
                             >
-                              {cat}
+                              {categoryOption.name}
                             </button>
                           );
                         })}
                       </div>
                     </div>
                     <div className="flex-1 overflow-y-auto p-2 space-y-1">
-                      {filteredAvailableApps.length === 0 ? (
-                        <div className="flex items-center justify-center h-20 text-white/25 text-xs">
-                          {search ? `No results for "${search}"` : "No apps available"}
+                      {loadingSampleApps ? (
+                        <div className="flex items-center justify-center h-20 text-white/30 text-xs">
+                          Loading apps...
+                        </div>
+                      ) : filteredAvailableApps.length === 0 ? (
+                        <div className="flex flex-col items-center justify-center h-28 text-white/25 text-xs text-center px-4">
+                          <p>
+                            {sampleAppsError
+                              ? sampleAppsError
+                              : search
+                              ? `No results for "${search}"`
+                              : "No apps available"}
+                          </p>
+                          {effectiveAvailableApps.length > 0 && !sampleAppsError && (
+                            <p className="mt-2 text-white/35">
+                              Try searching by company, category, or tag.
+                            </p>
+                          )}
                         </div>
                       ) : (
                         filteredAvailableApps.map((app) => (

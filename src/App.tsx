@@ -15,12 +15,15 @@ import Index from "@/pages/Home/useView";
 import HomeV2 from "@/pages/HomeV2/useView";
 import ProductIdeasPage from "@/pages/ProductIdeas/useView";
 import AppDetailsV2 from "@/pages/AppDetailV2/useView";
+import FavoritesPage from "@/pages/Favorites";
 import RequestPage from "@/pages/Request";
 import PrivacyPolicyPage from "@/pages/PrivacyPolicy";
 import TermsPage from "@/pages/Terms";
 import ContactUsPage from "@/pages/ContactUs";
 import BookmarksPage from "@/pages/Bookmarks";
 import PricingPage from "@/pages/Pricing";
+import PluginPage from "@/pages/Plugin";
+import ChangelogPage from "@/pages/Changelog";
 import NotFound from "@/pages/NotFound";
 import Profile from "@/pages/Profile";
 import { useEffect, useState } from "react";
@@ -135,7 +138,7 @@ const App = () => {
         />
         <Route path="/app/:id" element={<AppDetailsV2 />} />
         <Route path="/app-v2/:id" element={<RedirectAppV2 />} />
-        {/* <Route path="/favorites" element={<FavoritesPage />} /> */}
+        <Route path="/favorites" element={<FavoritesPage />} />
         <Route path="/profile" element={<Profile />} />
         <Route path="/subscription" element={<Subscription />} />
         <Route path="/subscription/success" element={<SubscriptionSuccess />} />
@@ -145,6 +148,8 @@ const App = () => {
         <Route path="/contact" element={<ContactUsPage />} />
         <Route path="/bookmarks" element={<BookmarksPage />} />
         <Route path="/pricing" element={<PricingPage />} />
+        <Route path="/plugin" element={<PluginPage />} />
+        <Route path="/changelog" element={<ChangelogPage />} />
         {/* <Route path="/component" element={<Component />} /> */}
         {/* <Route path="/component/:id" element={<ComponentDetail />} /> */}
         <Route path="/login-admin" element={<LoginAdmin />} />

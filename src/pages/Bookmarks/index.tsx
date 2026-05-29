@@ -11,6 +11,7 @@ import {
   LayoutGrid,
   Pencil,
   Plus,
+  Search,
   Trash2,
   X,
 } from "lucide-react";
@@ -121,9 +122,18 @@ const BookmarksPage: React.FC = () => {
   const [deletingFolder, setDeletingFolder] = useState<string | null>(null);
   const [showNewFolderInput, setShowNewFolderInput] = useState(false);
   const [newFolderName, setNewFolderName] = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
   const newFolderInputRef = useRef<HTMLInputElement>(null);
 
-  const { bookmarks, allFolders, removeBookmark, updateNote, renameFolder, deleteFolder } = useBookmarks();
+  const {
+    bookmarks,
+    allFolders,
+    removeBookmark,
+    updateNote,
+    renameFolder,
+    deleteFolder,
+    createFolder,
+  } = useBookmarks();
 
   // Group visible bookmarks by appId → for app cards
   const groupedByApp = (list: typeof bookmarks) => {
@@ -154,10 +164,24 @@ const BookmarksPage: React.FC = () => {
     if (showNewFolderInput) newFolderInputRef.current?.focus();
   }, [showNewFolderInput]);
 
-  const visibleBookmarks =
+  const visibleBookmarksByFolder =
     activeFolder === "All"
       ? bookmarks
       : bookmarks.filter((b) => b.folder === activeFolder);
+
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+
+  const visibleBookmarks =
+    normalizedQuery.length === 0
+      ? visibleBookmarksByFolder
+      : visibleBookmarksByFolder.filter((b) => {
+          const screenName = b.name?.toLowerCase() ?? "";
+          const note = b.note?.toLowerCase() ?? "";
+          return (
+            screenName.includes(normalizedQuery) ||
+            note.includes(normalizedQuery)
+          );
+        });
 
   const countFor = (folder: string) =>
     folder === "All" ? bookmarks.length : bookmarks.filter((b) => b.folder === folder).length;
@@ -165,13 +189,7 @@ const BookmarksPage: React.FC = () => {
   const handleCreateFolder = () => {
     const name = newFolderName.trim();
     if (!name) return;
-    // Create folder by saving a placeholder entry (no — just set it as activeFolder;
-    // actual folder is created when a screen is saved to it).
-    // We track it by navigating to it. The folder only "exists" in the bookmark store.
-    // For now just switch to that folder after creating it via rename of nothing — 
-    // we use a trick: if the name doesn't exist, just set active. User can then bookmark to it.
-    // Actually we can't create an empty folder with the current hook (bookmarks store folders derived from bookmarks).
-    // So: just set the UI to show it as selected; it will appear once a screen is saved there.
+    createFolder(name);
     setActiveFolder(name);
     setShowNewFolderInput(false);
     setNewFolderName("");
@@ -366,16 +384,37 @@ const BookmarksPage: React.FC = () => {
             {/* ── Right panel — screens ── */}
             <div className="flex-1 min-w-0">
               {/* Panel header */}
-              <div className="flex items-center gap-2 mb-5">
-                {activeFolder !== "All" && (
-                  <FolderOpen className="w-4 h-4 text-[#888]" />
-                )}
-                <h2 className="font-secondary font-bold text-[18px] text-[#1A1A1A]">
-                  {activeFolder}
-                </h2>
-                <span className="font-secondary text-[13px] text-[#AAA]">
-                  · {visibleBookmarks.length} screen{visibleBookmarks.length !== 1 ? "s" : ""}
-                </span>
+              <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-5">
+                <div className="flex items-center gap-2">
+                  {activeFolder !== "All" && (
+                    <FolderOpen className="w-4 h-4 text-[#888]" />
+                  )}
+                  <h2 className="font-secondary font-bold text-[18px] text-[#1A1A1A]">
+                    {activeFolder}
+                  </h2>
+                  <span className="font-secondary text-[13px] text-[#AAA]">
+                    · {visibleBookmarks.length} screen{visibleBookmarks.length !== 1 ? "s" : ""}
+                  </span>
+                </div>
+
+                <div className="relative w-full md:w-[320px]">
+                  <Search className="w-4 h-4 text-[#BBB] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search by screen or note..."
+                    className="w-full h-10 pl-10 pr-10 rounded-[12px] border border-[#E5E5E5] bg-white font-secondary text-[13px] text-[#333] placeholder:text-[#B9B9B9] outline-none focus:border-purple-400"
+                  />
+                  {searchQuery && (
+                    <button
+                      onClick={() => setSearchQuery("")}
+                      className="absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-[#F2F2F2] hover:bg-[#E7E7E7] text-[#999] flex items-center justify-center"
+                      title="Clear search"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
               </div>
 
               {visibleBookmarks.length === 0 ? (
@@ -390,10 +429,14 @@ const BookmarksPage: React.FC = () => {
                     <BookmarkX className="w-7 h-7 text-[#BDBDBD]" />
                   </div>
                   <p className="font-secondary font-semibold text-[15px] text-[#333]">
-                    No screens in "{activeFolder}"
+                    {normalizedQuery
+                      ? `No results for "${searchQuery}"`
+                      : `No screens in "${activeFolder}"`}
                   </p>
                   <p className="font-secondary text-[13px] text-[#888] text-center max-w-[260px]">
-                    Browse apps and tap the bookmark icon on a screen to save it here.
+                    {normalizedQuery
+                      ? "Try another keyword from screen title or note."
+                      : "Browse apps and tap the bookmark icon on a screen to save it here."}
                   </p>
                   <Link
                     to="/"

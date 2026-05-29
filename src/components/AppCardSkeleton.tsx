@@ -1,123 +1,95 @@
-import { Skeleton } from "@/components/ui/skeleton";
+import React from "react";
+
+/* Shimmer base — reused by all skeleton "bones" */
+function Bone({ className = "" }: { className?: string }) {
+  return (
+    <div
+      className={`relative overflow-hidden rounded-[8px] bg-[#F0F0F0] ${className}`}
+    >
+      <div className="absolute inset-0 -translate-x-full animate-shimmer bg-gradient-to-r from-transparent via-white/60 to-transparent" />
+    </div>
+  );
+}
 
 interface AppCardSkeletonProps {
   viewMode: "grid" | "list";
 }
 
-export const AppCardSkeleton: React.FC<AppCardSkeletonProps> = ({
-  viewMode,
-}) => {
+export const AppCardSkeleton: React.FC<AppCardSkeletonProps> = ({ viewMode }) => {
   if (viewMode === "list") {
     return (
-      <div className="group bg-white rounded-2xl border border-slate-200 overflow-hidden">
-        <div className="flex p-4 lg:p-5">
-          {/* Image skeleton */}
-          <div className="flex-shrink-0 mr-4 lg:mr-6">
-            <Skeleton className="w-[114px] h-[72px] rounded-[8px]" />
+      <div className="w-full bg-white border border-[#EBEBEB] rounded-[20px] p-5 flex gap-5 overflow-hidden">
+        {/* App icon */}
+        <Bone className="shrink-0 w-[114px] h-[72px] rounded-[10px]" />
+
+        <div className="flex-1 flex flex-col gap-3 min-w-0">
+          {/* Name + company */}
+          <Bone className="h-5 w-36" />
+          <Bone className="h-4 w-24" />
+
+          {/* Description */}
+          <div className="flex flex-col gap-1.5">
+            <Bone className="h-3.5 w-full" />
+            <Bone className="h-3.5 w-4/5" />
           </div>
 
-          <div className="flex-1 min-w-0">
-            <div className="flex flex-col lg:flex-row lg:items-start justify-between mb-3">
-              <div className="flex-1 w-fit max-w-[300px] mb-2 lg:mb-0">
-                {/* Title skeleton */}
-                <Skeleton className="h-6 w-32 mb-1" />
-                {/* Company skeleton */}
-                <Skeleton className="h-4 w-24 mb-2" />
-                {/* Description skeleton */}
-                <Skeleton className="h-4 w-full mb-1" />
-                <Skeleton className="h-4 w-3/4" />
-              </div>
-
-              {/* Screens skeleton */}
-              <div className="flex items-center gap-2">
-                {[1, 2, 3, 4].map((i) => (
-                  <Skeleton
-                    key={i}
-                    className="w-[200px] min-w-[200px] h-[200px] rounded-lg"
-                  />
-                ))}
-              </div>
-
-              {/* Action buttons skeleton */}
-              <div className="flex items-center space-x-2 lg:ml-4">
-                <Skeleton className="h-8 w-8 rounded" />
-                <Skeleton className="h-8 w-8 rounded" />
-                <Skeleton className="h-8 w-16 rounded" />
-              </div>
-            </div>
-
-            {/* Stats skeleton */}
-            <div className="flex items-center space-x-4 mb-3">
-              <Skeleton className="h-4 w-12" />
-              <Skeleton className="h-4 w-16" />
-              <Skeleton className="h-4 w-20" />
-            </div>
-
-            {/* Tags skeleton */}
-            <div className="flex flex-wrap gap-2">
-              {[1, 2, 3].map((i) => (
-                <Skeleton key={i} className="h-5 w-16 rounded-full" />
-              ))}
-            </div>
+          {/* Tags */}
+          <div className="flex gap-2 mt-1">
+            <Bone className="h-5 w-16 rounded-full" />
+            <Bone className="h-5 w-20 rounded-full" />
+            <Bone className="h-5 w-14 rounded-full" />
           </div>
+        </div>
+
+        {/* Screen previews */}
+        <div className="hidden lg:flex items-center gap-2 shrink-0">
+          {[1, 2, 3].map((i) => (
+            <Bone key={i} className="w-[80px] h-[160px] rounded-[10px]" />
+          ))}
         </div>
       </div>
     );
   }
 
+  /* Grid card — mirrors the real AppCard layout */
   return (
-    <div className="w-full py-5 gap-4 flex-col flex min-h-[680px] bg-[#FFFFFF] border-[1px] border-[solid] border-[#E2E8F0] rounded-[24px]">
-      <div className="flex flex-col items-start gap-5 px-4">
-        {/* Header section skeleton */}
-        <div className="flex items-center gap-6 w-full">
-          {/* App icon skeleton */}
-          <Skeleton className="w-[114px] h-[72px] rounded-[8px]" />
-          <div className="flex flex-col items-start gap-1">
-            {/* App name skeleton */}
-            <Skeleton className="h-7 w-32" />
-            {/* Company name skeleton */}
-            <Skeleton className="h-5 w-24" />
-          </div>
-        </div>
-
-        {/* Description and actions section */}
-        <div className="flex flex-col w-full items-start gap-2">
-          {/* Description skeleton */}
-          <div className="flex items-center h-[67px] w-full">
-            <div className="w-full space-y-2">
-              <Skeleton className="h-4 w-full" />
-              <Skeleton className="h-4 w-5/6" />
-            </div>
-          </div>
-
-          {/* Bottom info skeleton */}
-          <div className="flex flex-row justify-between w-full items-center gap-[8px]">
-            <div className="flex items-center w-full justify-between gap-4 flex-col md:flex-row">
-              <div className="flex items-center gap-4">
-                {/* Category skeleton */}
-                <Skeleton className="h-5 w-20" />
-              </div>
-
-              <div className="flex items-center gap-4">
-                {/* Country skeleton */}
-                <Skeleton className="h-5 w-24" />
-                {/* Action buttons skeleton */}
-                <div className="flex items-center gap-4">
-                  <Skeleton className="h-8 w-8 rounded" />
-                  <Skeleton className="h-8 w-8 rounded" />
-                </div>
-              </div>
-            </div>
-          </div>
+    <div className="w-full bg-white border border-[#E2E8F0] rounded-[24px] overflow-hidden flex flex-col py-5 gap-4 min-h-[580px]">
+      {/* ── Header ── */}
+      <div className="px-4 flex items-center gap-4">
+        {/* App icon */}
+        <Bone className="shrink-0 w-[58px] h-[58px] rounded-[14px]" />
+        <div className="flex flex-col gap-2 flex-1">
+          {/* App name */}
+          <Bone className="h-5 w-32" />
+          {/* Company */}
+          <Bone className="h-3.5 w-22" />
         </div>
       </div>
 
-      {/* Screenshots skeleton */}
-      <div className="pl-4 flex items-start gap-[10px] overflow-x-auto">
-        {[1, 2, 3, 4].map((i) => (
-          <Skeleton
+      {/* ── Description ── */}
+      <div className="px-4 flex flex-col gap-2">
+        <Bone className="h-3.5 w-full" />
+        <Bone className="h-3.5 w-[80%]" />
+        <Bone className="h-3.5 w-[60%]" />
+      </div>
+
+      {/* ── Meta row ── */}
+      <div className="px-4 flex items-center justify-between gap-2">
+        <Bone className="h-5 w-20 rounded-full" />
+        <div className="flex items-center gap-2">
+          <Bone className="h-5 w-16 rounded-full" />
+          <Bone className="w-7 h-7 rounded-full" />
+          <Bone className="w-7 h-7 rounded-full" />
+        </div>
+      </div>
+
+      {/* ── Screen previews (horizontal strip) ── */}
+      <div className="flex items-start gap-2.5 pl-4 pr-0 mt-auto overflow-hidden">
+        {[220, 170, 200, 190].map((w, i) => (
+          <Bone
             key={i}
-            className="w-[190px] min-w-[190px] h-[417px] rounded-[8px]"
+            className="shrink-0 rounded-[10px]"
+            style={{ width: w, minWidth: w, height: 340 } as React.CSSProperties}
           />
         ))}
       </div>

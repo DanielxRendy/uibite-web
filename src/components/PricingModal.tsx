@@ -41,9 +41,9 @@ export const PricingModal: React.FC<PricingModalProps> = ({
     },
     {
       name: "Pro",
-      price: "$19",
+      price: "$8",
       period: "month",
-      description: "For design professionals",
+      description: "For design professionals (promo until end of June, normal $17/month)",
       features: [
         "Unlimited app access",
         "Advanced filtering & search",
