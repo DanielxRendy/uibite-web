@@ -6,7 +6,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useAppDispatch, useTypedSelector } from "@/hooks/use-typed-selector";
 import { useDebounce } from "@/hooks/useDebounce";
 import { logout } from "@/provider/slices/authSlice";
-import { removeFromCompare } from "@/provider/slices/compareSlice";
+import { useCompareActions } from "@/hooks/useCompareActions";
 import { RootState } from "@/provider/store";
 import { TItemMenuFilter, TMenuFilter } from "@/types/filter";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -34,10 +34,11 @@ const useController = () => {
   const [displayedItemsCount, setDisplayedItemsCount] =
     useState(ITEMS_PER_PAGE);
   const user = useTypedSelector((state: RootState) => state.auth.user);
-  const compareApps = useTypedSelector(
-    (state: RootState) => state.compare.compareApps
-  );
   const dispatch = useAppDispatch();
+  const {
+    compareApps,
+    handleRemoveFromCompare: removeFromCompareWithAPI,
+  } = useCompareActions();
   const { toast } = useToast();
   const onCloseOpenAuth = useCallback(() => {
     setIsOpenAuth(false);
@@ -88,7 +89,7 @@ const useController = () => {
   const hasMoreItems = displayedItemsCount < allFilteredComponent.length;
 
   const handleRemoveFromCompare = (appId: string) => {
-    dispatch(removeFromCompare(appId));
+    removeFromCompareWithAPI(appId);
   };
 
   const handleLogout = async () => {

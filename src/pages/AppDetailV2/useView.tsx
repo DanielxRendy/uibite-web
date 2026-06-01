@@ -2,7 +2,9 @@ import { AuthModal } from "@/components/AuthModal";
 import BookmarkFolderPickerModal, {
   ScreenToBookmark,
 } from "@/components/BookmarkFolderPickerModal";
+import BookmarkPanel from "@/components/BookmarkPanel";
 import SEO from "@/components/SEO";
+import { useBookmarks } from "@/hooks/useBookmarks";
 import ImageWithFallback from "@/components/ui/ImageWithFallback";
 import { Footer, Header } from "@/components/molecules";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -84,7 +86,7 @@ function ScreenLightbox({
   const [pickerScreen, setPickerScreen] = useState<ScreenToBookmark | null>(
     null
   );
-  const { isSaved } = useScreenSaves(appId);
+  const { isBookmarked } = useBookmarks();
   const slideDir = useRef(0);
   const thumbRef = useRef<HTMLDivElement>(null);
 
@@ -173,7 +175,7 @@ function ScreenLightbox({
               }}
               className={clsx(
                 "flex items-center gap-1.5 h-7 px-2.5 rounded-full border font-secondary text-[12px] font-semibold transition-all",
-                isSaved(screen.image)
+                isBookmarked(screen.id ?? "")
                   ? "bg-purple-600 border-purple-600 text-white"
                   : saveOpen
                   ? "bg-white/15 border-white/20 text-white"
@@ -183,7 +185,7 @@ function ScreenLightbox({
               <Bookmark
                 className={clsx(
                   "w-3.5 h-3.5",
-                  isSaved(screen.image) && "fill-white"
+                  isBookmarked(screen.id ?? "") && "fill-white"
                 )}
               />
               Save
@@ -239,8 +241,10 @@ function ScreenLightbox({
           {/* Save panel */}
           <AnimatePresence>
             {saveOpen && (
-              <SavePanel
-                screen={screen}
+              <BookmarkPanel
+                screenId={screen.id ?? ""}
+                screenImage={screen.image}
+                screenName={screen.name}
                 appId={appId}
                 appName={appName}
                 onClose={() => setSaveOpen(false)}
@@ -286,293 +290,6 @@ function ScreenLightbox({
   );
 }
 
-/* ─────────────────────────────────────────
-   SAVE / ANNOTATE — localStorage-based bookmarks
-──────────────────────────────────────────── */
-type SavedScreen = {
-  image: string;
-  name: string;
-  appId: string;
-  appName: string;
-  folder: string;
-  note: string;
-  tags: string[];
-  savedAt: number;
-};
-
-const SAVES_KEY = "uibite:saved_screens";
-
-function useScreenSaves(appId: string) {
-  const load = (): SavedScreen[] => {
-    try {
-      return JSON.parse(localStorage.getItem(SAVES_KEY) ?? "[]");
-    } catch {
-      return [];
-    }
-  };
-  const [saves, setSaves] = useState<SavedScreen[]>(load);
-
-  const persist = (next: SavedScreen[]) => {
-    setSaves(next);
-    localStorage.setItem(SAVES_KEY, JSON.stringify(next));
-  };
-
-  const isSaved = useCallback(
-    (image: string) =>
-      saves.some((s) => s.image === image && s.appId === appId),
-    [saves, appId]
-  );
-
-  const getSave = useCallback(
-    (image: string) =>
-      saves.find((s) => s.image === image && s.appId === appId) ?? null,
-    [saves, appId]
-  );
-
-  const save = useCallback(
-    (
-      screen: LightboxScreen,
-      appName: string,
-      folder: string,
-      note: string,
-      tags: string[]
-    ) => {
-      const existing = saves.findIndex(
-        (s) => s.image === screen.image && s.appId === appId
-      );
-      const entry: SavedScreen = {
-        image: screen.image,
-        name: screen.name,
-        appId,
-        appName,
-        folder: folder || "Saved",
-        note,
-        tags,
-        savedAt: Date.now(),
-      };
-      if (existing >= 0) {
-        const next = [...saves];
-        next[existing] = entry;
-        persist(next);
-      } else {
-        persist([...saves, entry]);
-      }
-    },
-    [saves, appId]
-  );
-
-  const remove = useCallback(
-    (image: string) =>
-      persist(saves.filter((s) => !(s.image === image && s.appId === appId))),
-    [saves, appId]
-  );
-
-  const folders = useMemo(
-    () => Array.from(new Set(saves.map((s) => s.folder))).sort(),
-    [saves]
-  );
-
-  return { saves, isSaved, getSave, save, remove, folders };
-}
-
-/* SavePanel — shown inside the Lightbox overlay */
-function SavePanel({
-  screen,
-  appId,
-  appName,
-  onClose,
-}: {
-  screen: LightboxScreen;
-  appId: string;
-  appName: string;
-  onClose: () => void;
-}) {
-  const { isSaved, getSave, save, remove, folders } = useScreenSaves(appId);
-  const existing = getSave(screen.image);
-  const [folder, setFolder] = useState(existing?.folder ?? "Saved");
-  const [note, setNote] = useState(existing?.note ?? "");
-  const [tagInput, setTagInput] = useState("");
-  const [tags, setTags] = useState<string[]>(existing?.tags ?? []);
-  const [showFolderNew, setShowFolderNew] = useState(false);
-  const [newFolder, setNewFolder] = useState("");
-  const saved = isSaved(screen.image);
-
-  const addTag = () => {
-    const t = tagInput.trim().toLowerCase();
-    if (t && !tags.includes(t)) setTags((p) => [...p, t]);
-    setTagInput("");
-  };
-
-  const handleSave = () => {
-    save(screen, appName, folder, note, tags);
-    onClose();
-  };
-
-  return (
-    <motion.div
-      initial={{ opacity: 0, x: 40 }}
-      animate={{ opacity: 1, x: 0 }}
-      exit={{ opacity: 0, x: 40 }}
-      transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-      className="w-[320px] shrink-0 bg-[#111] border-l border-white/[0.08] flex flex-col h-full overflow-hidden"
-      onClick={(e) => e.stopPropagation()}
-    >
-      {/* Header */}
-      <div className="flex items-center justify-between px-5 py-4 border-b border-white/[0.07] shrink-0">
-        <div className="flex items-center gap-2">
-          <Bookmark className="w-4 h-4 text-purple-400" />
-          <span className="font-secondary font-semibold text-[14px] text-white">
-            {saved ? "Saved" : "Save Screen"}
-          </span>
-        </div>
-        {saved && (
-          <button
-            onClick={() => {
-              remove(screen.image);
-              onClose();
-            }}
-            className="flex items-center gap-1 text-[11px] font-secondary text-red-400/60 hover:text-red-400 transition-colors"
-          >
-            <Trash2 className="w-3 h-3" />
-            Remove
-          </button>
-        )}
-      </div>
-
-      <div className="flex-1 overflow-y-auto px-5 py-5 flex flex-col gap-5 [&::-webkit-scrollbar]:hidden [scrollbar-width:none]">
-        {/* Folder */}
-        <div className="flex flex-col gap-2">
-          <label className="font-secondary text-[11px] font-semibold text-white/40 uppercase tracking-[0.1em]">
-            Folder
-          </label>
-          <div className="flex flex-wrap gap-2">
-            {["Saved", ...folders.filter((f) => f !== "Saved")].map((f) => (
-              <button
-                key={f}
-                onClick={() => setFolder(f)}
-                className={clsx(
-                  "h-7 px-3 rounded-full border text-[12px] font-secondary font-medium transition-all",
-                  folder === f
-                    ? "bg-purple-600 border-purple-600 text-white"
-                    : "border-white/15 text-white/40 hover:border-purple-400/40 hover:text-white/70"
-                )}
-              >
-                {f}
-              </button>
-            ))}
-            <button
-              onClick={() => setShowFolderNew((v) => !v)}
-              className="h-7 px-2.5 rounded-full border border-dashed border-white/20 text-white/30 hover:border-purple-400/40 hover:text-white/60 transition-all"
-            >
-              <Plus className="w-3.5 h-3.5" />
-            </button>
-          </div>
-          {showFolderNew && (
-            <div className="flex gap-2 mt-1">
-              <input
-                autoFocus
-                value={newFolder}
-                onChange={(e) => setNewFolder(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" && newFolder.trim()) {
-                    setFolder(newFolder.trim());
-                    setShowFolderNew(false);
-                    setNewFolder("");
-                  }
-                }}
-                placeholder="New folder name..."
-                className="flex-1 h-8 px-3 rounded-full bg-white/5 border border-white/15 text-white text-[12px] font-secondary outline-none focus:border-purple-400 transition-colors placeholder:text-white/20"
-              />
-              <button
-                onClick={() => {
-                  if (newFolder.trim()) {
-                    setFolder(newFolder.trim());
-                    setShowFolderNew(false);
-                    setNewFolder("");
-                  }
-                }}
-                className="h-8 w-8 rounded-full bg-purple-600 flex items-center justify-center hover:bg-purple-500 transition-colors"
-              >
-                <Check className="w-3.5 h-3.5 text-white" />
-              </button>
-            </div>
-          )}
-        </div>
-
-        {/* Note */}
-        <div className="flex flex-col gap-2">
-          <label className="font-secondary text-[11px] font-semibold text-white/40 uppercase tracking-[0.1em] flex items-center gap-1.5">
-            <MessageSquare className="w-3 h-3" />
-            Note
-          </label>
-          <textarea
-            value={note}
-            onChange={(e) => setNote(e.target.value)}
-            rows={4}
-            placeholder="Add your insight or annotation here..."
-            className="w-full px-3 py-2.5 rounded-[12px] bg-white/5 border border-white/10 text-white text-[13px] font-secondary leading-[1.6] placeholder:text-white/20 outline-none focus:border-purple-400/50 resize-none transition-colors"
-          />
-        </div>
-
-        {/* Tags */}
-        <div className="flex flex-col gap-2">
-          <label className="font-secondary text-[11px] font-semibold text-white/40 uppercase tracking-[0.1em] flex items-center gap-1.5">
-            <Tag className="w-3 h-3" />
-            Tags
-          </label>
-          {tags.length > 0 && (
-            <div className="flex flex-wrap gap-1.5 mb-1">
-              {tags.map((t) => (
-                <span
-                  key={t}
-                  className="inline-flex items-center gap-1 h-6 px-2.5 rounded-full bg-purple-500/15 border border-purple-400/20 text-purple-300 text-[11px] font-secondary font-medium"
-                >
-                  #{t}
-                  <button
-                    onClick={() => setTags((p) => p.filter((x) => x !== t))}
-                    className="opacity-50 hover:opacity-100 transition-opacity"
-                  >
-                    <X className="w-2.5 h-2.5" />
-                  </button>
-                </span>
-              ))}
-            </div>
-          )}
-          <div className="flex gap-2">
-            <input
-              value={tagInput}
-              onChange={(e) => setTagInput(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === ",") {
-                  e.preventDefault();
-                  addTag();
-                }
-              }}
-              placeholder="Add tag, press Enter..."
-              className="flex-1 h-8 px-3 rounded-full bg-white/5 border border-white/15 text-white text-[12px] font-secondary outline-none focus:border-purple-400 transition-colors placeholder:text-white/20"
-            />
-            <button
-              onClick={addTag}
-              className="h-8 w-8 rounded-full bg-white/8 flex items-center justify-center hover:bg-white/16 transition-colors border border-white/10"
-            >
-              <Plus className="w-3.5 h-3.5 text-white/50" />
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* Footer CTA */}
-      <div className="shrink-0 px-5 py-4 border-t border-white/[0.07]">
-        <button
-          onClick={handleSave}
-          className="w-full h-10 rounded-full bg-gradient-to-r from-purple-600 to-blue-600 text-white font-secondary font-bold text-[13px] hover:opacity-90 transition-opacity"
-        >
-          {saved ? "Update Save" : "Save Screen"}
-        </button>
-      </div>
-    </motion.div>
-  );
-}
 
 /* ─────────────────────────────────────────
    APP INSIGHTS SIDEBAR
@@ -879,7 +596,6 @@ const AppDetailV2: React.FC = () => {
   /* ── lightbox ── */
   const [lightboxList, setLightboxList] = useState<LightboxScreen[]>([]);
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
-  const [showSavePanel, setShowSavePanel] = useState(false);
 
   /* ── screen compare mode ── */
   const [showCompareView, setShowCompareView] = useState(false);
@@ -890,8 +606,8 @@ const AppDetailV2: React.FC = () => {
   const [browseMode, setBrowseMode] = useState<"grid" | "flow">("grid");
   const { toast } = useToast();
 
-  /* ── save/annotate hook ── */
-  const { isSaved, saves } = useScreenSaves(app?.id ?? "");
+  /* ── bookmark state ── */
+  const { isBookmarked } = useBookmarks();
 
   /* ─── derived data ─── */
   const allScreens = useMemo(() => app?.screens ?? [], [app]);
@@ -1655,7 +1371,7 @@ const AppDetailV2: React.FC = () => {
                     </div>
                   )}
                   {filteredScreens.map((screen, i) => {
-                    const screenIsSaved = isSaved(screen.image);
+                    const screenIsSaved = isBookmarked(screen.id ?? "");
                     return (
                       <motion.button
                         key={screen.name + i}

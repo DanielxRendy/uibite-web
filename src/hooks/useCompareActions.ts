@@ -1,0 +1,52 @@
+import { useCallback } from "react";
+import CompareAPI from "@/api/user/compare/api";
+import { AppPublic } from "@/pages/Home/useController";
+import { useAppDispatch, useTypedSelector } from "./use-typed-selector";
+import { RootState } from "@/provider/store";
+import {
+  addToCompare,
+  removeFromCompare,
+  clearCompare,
+  setShowCompare,
+  setShowCompareMaxModal,
+} from "@/provider/slices/compareSlice";
+
+export function useCompareActions() {
+  const dispatch = useAppDispatch();
+  const compareApps = useTypedSelector((s: RootState) => s.compare.compareApps);
+
+  const handleAddToCompare = useCallback(
+    (app: AppPublic) => {
+      const alreadyIn = compareApps.some((a) => a.id === app.id);
+      if (!alreadyIn && compareApps.length >= 2) {
+        dispatch(setShowCompareMaxModal(true));
+        return;
+      }
+      if (alreadyIn) return;
+
+      // Optimistic update
+      dispatch(addToCompare(app));
+      dispatch(setShowCompare(true));
+
+      CompareAPI.addToCompare(app.id).catch(() => {
+        dispatch(removeFromCompare(app.id));
+      });
+    },
+    [compareApps, dispatch]
+  );
+
+  const handleRemoveFromCompare = useCallback(
+    (appId: string) => {
+      dispatch(removeFromCompare(appId));
+      CompareAPI.removeFromCompare(appId).catch(() => {});
+    },
+    [dispatch]
+  );
+
+  const handleClearCompare = useCallback(() => {
+    dispatch(clearCompare());
+    CompareAPI.clearCompare().catch(() => {});
+  }, [dispatch]);
+
+  return { handleAddToCompare, handleRemoveFromCompare, handleClearCompare, compareApps };
+}

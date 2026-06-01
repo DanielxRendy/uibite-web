@@ -11,14 +11,10 @@ import { useToast } from "@/hooks/use-toast";
 import { useAppDispatch, useTypedSelector } from "@/hooks/use-typed-selector";
 import { useFavorites } from "@/hooks/useFavorites";
 import { useDebounce } from "@/hooks/useDebounce";
+import { useCompareActions } from "@/hooks/useCompareActions";
 import { AnalyticsEvent, trackEvent } from "@/lib/analytics";
 import { logout, setCredentials } from "@/provider/slices/authSlice";
-import {
-  addToCompare,
-  removeFromCompare,
-  setShowCompare,
-  setShowCompareMaxModal,
-} from "@/provider/slices/compareSlice";
+import { setShowCompare, setShowCompareMaxModal } from "@/provider/slices/compareSlice";
 import { RootState } from "@/provider/store";
 import { TItemMenuFilter, TMenuFilter } from "@/types/filter";
 import { adapterListAppBEToFEPublic } from "@/utils/adapterBEToFE";
@@ -152,7 +148,7 @@ const MENU_FILTER_MARKET: TMenuFilter = {
   value: ["All"], // Default - multiple selection
   multiSelect: true,
 };
-const ITEMS_PER_PAGE = 20; // Jumlah item yang di-load per batch
+const ITEMS_PER_PAGE = 20;
 
 const useController = () => {
   const [searchParams] = useSearchParams();
@@ -179,14 +175,16 @@ const useController = () => {
   const [isDownloading, setIsDownloading] = useState(false);
   const [top10Apps, setTop10Apps] = useState<AppPublic[]>([]);
   const [isLoadingTop10, setIsLoadingTop10] = useState(true);
-  const [displayedItemsCount, setDisplayedItemsCount] =
-    useState(ITEMS_PER_PAGE);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(false);
   const user = useTypedSelector((state: RootState) => state.auth.user);
-  const compareApps = useTypedSelector(
-    (state: RootState) => state.compare.compareApps
-  );
   const dispatch = useAppDispatch();
   const { favorites: favoriteScreens, toggleFavorite } = useFavorites();
+  const {
+    compareApps,
+    handleAddToCompare: addToCompareWithAPI,
+    handleRemoveFromCompare: removeFromCompareWithAPI,
+  } = useCompareActions();
   const { toast } = useToast();
   const onCloseOpenAuth = useCallback(() => {
     setIsOpenAuth(false);
@@ -209,103 +207,76 @@ const useController = () => {
   const [scrolledFilterMenu, setScrolledFilterMenu] = useState(false);
   const appsContainerRef = useRef<HTMLDivElement>(null);
   // Debounce search term untuk performa lebih baik
-  const debouncedSearchTerm = useDebounce(searchTerm, 300);
-  const debouncedSearchTermHeader = useDebounce(searchTermHeader, 300);
+  const debouncedSearchTerm = useDebounce(searchTerm, 500);
+  const debouncedSearchTermHeader = useDebounce(searchTermHeader, 500);
 
-  // Filtered apps (semua data yang match filter)
-  const allFilteredApps = useMemo(() => {
-    const result = listApp.filter((app) => {
-      const lowerName = app.name.toLowerCase();
-      const matchesByTerm = debouncedSearchTerm
-        ? lowerName.includes(debouncedSearchTerm.toLowerCase())
-        : false;
-      const matchesByHeader = debouncedSearchTermHeader
-        ? lowerName.includes(debouncedSearchTermHeader.toLowerCase())
-        : false;
-      const matchesSearch =
-        !debouncedSearchTerm && !debouncedSearchTermHeader
-          ? true
-          : matchesByTerm || matchesByHeader;
+  // Server-side fetch with search + pagination
+  const fetchData = useCallback(
+    async (pageNum: number, append: boolean) => {
+      try {
+        setIsLoadingGetApp(true);
+        const q = (debouncedSearchTerm || debouncedSearchTermHeader).trim();
+        const categoryIds = (Array.isArray(filterCategories.value) ? filterCategories.value : [])
+          .filter((v) => v !== "All").join(",");
+        const subcategoryIds = (Array.isArray(filterSubCategories.value) ? filterSubCategories.value : [])
+          .filter((v) => v !== "All").join(",");
+        const countriesStr = (Array.isArray(filterMarket.value) ? filterMarket.value : [])
+          .filter((v) => v !== "All").join(",");
+        const sort = filterSortBy.value as string;
 
-      // Handle multiple category selection
-      const categoryValues = Array.isArray(filterCategories.value)
-        ? filterCategories.value.filter((v) => v !== "All")
-        : [];
-      const matchesCategory =
-        categoryValues.length === 0
-          ? true
-          : categoryValues.includes(app?.category?._id);
+        const res = await UserAppAPI.getList({
+          q: q || undefined,
+          page: pageNum,
+          limit: ITEMS_PER_PAGE,
+          category: categoryIds || undefined,
+          subcategory: subcategoryIds || undefined,
+          countries: countriesStr || undefined,
+          sort: sort || undefined,
+        });
 
-      // Handle multiple subcategory selection
-      const subCategoryValues = Array.isArray(filterSubCategories.value)
-        ? filterSubCategories.value.filter((v) => v !== "All")
-        : [];
-      const matchesSubCategory =
-        subCategoryValues.length === 0
-          ? true
-          : subCategoryValues.includes(app?.subcategory?._id);
+        const apps = adapterListAppBEToFEPublic(res.data.apps);
+        if (append) {
+          setListApp((prev) => [...prev, ...apps]);
+        } else {
+          setListApp(apps);
+        }
+        setHasMore(res.data.pagination.hasMore);
+      } catch (err: any) {
+        toast({ title: "Error", description: err.message ?? err.response?.data?.message, variant: "destructive" });
+      } finally {
+        setIsLoadingGetApp(false);
+      }
+    },
+    [
+      debouncedSearchTerm,
+      debouncedSearchTermHeader,
+      filterCategories.value,
+      filterSubCategories.value,
+      filterMarket.value,
+      filterSortBy.value,
+    ]
+  );
 
-      // Handle multiple market/country selection
-      const marketValues = Array.isArray(filterMarket.value)
-        ? filterMarket.value.filter((v) => v !== "All")
-        : [];
-      const hasAllOption = Array.isArray(filterMarket.value)
-        ? filterMarket.value.includes("All")
-        : false;
-      const matchesCountry =
-        marketValues.length === 0
-          ? true
-          : (app?.countries?.length === 0 && hasAllOption) ||
-            app?.countries?.some((countryName) =>
-              marketValues.includes(countryName)
-            );
+  // Reset + re-fetch when filters/search change
+  useEffect(() => {
+    setPage(1);
+    setListApp([]);
+    setHasMore(false);
+    fetchData(1, false);
+  }, [fetchData]);
 
-      return (
-        matchesSearch && matchesCategory && matchesCountry && matchesSubCategory
-      );
-    });
+  // Server-side paginated results = listApp (accumulated)
+  const filteredApps = listApp;
+  const allFilteredApps = listApp;
 
-    // Apply sorting
-    if (!filterSortBy.value) return result;
-
-    switch (filterSortBy.value) {
-      case "newest":
-        return sortByDate(result, "desc");
-      case "oldest":
-        return sortByDate(result, "asc");
-      case "a-z":
-        return sortByName(result, "asc");
-      case "z-a":
-        return sortByName(result, "desc");
-      default:
-        return result;
-    }
-  }, [
-    listApp,
-    filterCategories,
-    filterSortBy,
-    filterSubCategories,
-    filterMarket,
-    debouncedSearchTerm,
-    debouncedSearchTermHeader,
-    selectedCountries,
-  ]);
-
-  // Apps yang ditampilkan (dengan pagination untuk infinite scroll)
-  const filteredApps = useMemo(() => {
-    return allFilteredApps.slice(0, displayedItemsCount);
-  }, [allFilteredApps, displayedItemsCount]);
-
-  // Function untuk load more items
   const loadMoreItems = useCallback(() => {
-    if (displayedItemsCount < allFilteredApps.length) {
-      setDisplayedItemsCount((prev) =>
-        Math.min(prev + ITEMS_PER_PAGE, allFilteredApps.length)
-      );
-    }
-  }, [displayedItemsCount, allFilteredApps.length]);
+    if (!hasMore || isLoadingGetApp) return;
+    const nextPage = page + 1;
+    setPage(nextPage);
+    fetchData(nextPage, true);
+  }, [hasMore, isLoadingGetApp, page, fetchData]);
 
-  const hasMoreItems = displayedItemsCount < allFilteredApps.length;
+  const hasMoreItems = hasMore;
 
   const handleLike = async (appId: string, isLike: boolean) => {
     try {
@@ -376,23 +347,18 @@ const useController = () => {
 
   const handleAddToCompare = (app: AppPublic) => {
     const alreadyIn = compareApps.some((a) => a.id === app.id);
-    if (!alreadyIn && compareApps.length >= 2) {
-      dispatch(setShowCompareMaxModal(true));
-      return;
-    }
-    dispatch(addToCompare(app));
     if (!alreadyIn) {
       trackEvent(AnalyticsEvent.APP_COMPARE, {
         app_id: app.id,
         app_name: app.name,
         compare_count: compareApps.length + 1,
       });
-      dispatch(setShowCompare(true));
     }
+    addToCompareWithAPI(app);
   };
 
   const handleRemoveFromCompare = (appId: string) => {
-    dispatch(removeFromCompare(appId));
+    removeFromCompareWithAPI(appId);
   };
 
   const handleLogout = async () => {
@@ -431,56 +397,31 @@ const useController = () => {
 
   const getListData = async (callbackGetListCategory?: boolean) => {
     try {
-      setIsLoadingGetApp(true);
-      const res = await UserAppAPI.getAll();
-      const dataAdpt = adapterListAppBEToFEPublic(res.data);
-      const listCountries: string[] = [
-        ...dataAdpt.flatMap((item) => item.countries ?? []),
-      ];
-      setListApp(dataAdpt);
-      if (callbackGetListCategory) {
-        getListDataCategory(dataAdpt);
-      }
-      const itemsFilterMarket: TItemMenuFilter[] = [
-        {
-          label: "All",
-          value: "All",
-        },
-      ];
-      listCountries.map((d) => {
-        itemsFilterMarket.push({
-          label: d,
-          value: d,
-        });
-      });
+      // Fetch countries for the market filter dropdown (separate from paginated list)
+      const countriesRes = await UserAppAPI.getCountries();
+      const listCountries: string[] = countriesRes.data ?? [];
 
-      // itemsFilterMarket
-      const itemsFilterMarketFix = Array.from(
-        new Set(itemsFilterMarket.map((item) => item.value))
-      ).map((value) => {
-        // const countApp = listApp.filter((app) =>
-        //   app.countries.includes(value)
-        // ).length;
-        return {
-          label: value, // !== "All" ? `${value} (${countApp})` : value,
-          value: value,
-        };
-      });
+      if (callbackGetListCategory) {
+        getListDataCategory([]);
+      }
+
+      const itemsFilterMarket: TItemMenuFilter[] = [
+        { label: "All", value: "All" },
+        ...Array.from(new Set(listCountries)).map((c) => ({ label: c, value: c })),
+      ];
 
       setFilterMarket({
         ...filterMarket,
-        items: itemsFilterMarketFix,
+        items: itemsFilterMarket,
         value: ["All"],
       });
-      setOptionsFilterMarket(itemsFilterMarketFix);
+      setOptionsFilterMarket(itemsFilterMarket);
     } catch (err: any) {
       toast({
         title: "Error",
-        description: err.message ?? err.response.data.message,
+        description: err.message ?? err.response?.data?.message,
         variant: "destructive",
       });
-    } finally {
-      setIsLoadingGetApp(false);
     }
   };
 
@@ -596,12 +537,8 @@ const useController = () => {
     }
   };
 
-  const getListCategoryFiltered = useMemo(() => {
-    const categoriesApp = listApp.map((app) => app?.category?._id);
-    return categories.filter((cat) => {
-      return categoriesApp.includes(cat._id);
-    });
-  }, [categories, listApp]);
+  // With server-side filtering, show all categories from the API
+  const getListCategoryFiltered = useMemo(() => categories, [categories]);
 
   const handleChangeFilterSortBy = useCallback(
     (value: string) => {
@@ -928,17 +865,6 @@ const useController = () => {
     });
   }, [debouncedSearchTerm, debouncedSearchTermHeader]);
 
-  // Reset displayed items ketika filter berubah
-  useEffect(() => {
-    setDisplayedItemsCount(ITEMS_PER_PAGE);
-  }, [
-    debouncedSearchTerm,
-    debouncedSearchTermHeader,
-    filterCategories.value,
-    filterSubCategories.value,
-    filterMarket.value,
-    filterSortBy.value,
-  ]);
 
   // useEffect(() => {
   //   if (scrolledFilterMenu) {

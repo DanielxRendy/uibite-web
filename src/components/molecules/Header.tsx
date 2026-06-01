@@ -8,11 +8,10 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { useAppDispatch, useTypedSelector } from "@/hooks/use-typed-selector";
 import { useToast } from "@/hooks/use-toast";
+import { useCompareActions } from "@/hooks/useCompareActions";
 import { AnalyticsEvent, trackEvent } from "@/lib/analytics";
 import { logout } from "@/provider/slices/authSlice";
 import {
-  addToCompare,
-  removeFromCompare,
   setShowCompare,
   setShowCompareMaxModal,
 } from "@/provider/slices/compareSlice";
@@ -60,9 +59,6 @@ export const Header = ({
   const { bookmarks } = useBookmarks();
 
   const user = useTypedSelector((state: RootState) => state.auth.user);
-  const compareApps = useTypedSelector(
-    (state: RootState) => state.compare.compareApps
-  );
   const showCompare = useTypedSelector(
     (state: RootState) => state.compare.showCompare
   );
@@ -73,6 +69,11 @@ export const Header = ({
   const navigate = useNavigate();
   const { toast } = useToast();
   const location = useLocation();
+  const {
+    compareApps,
+    handleAddToCompare: addToCompareWithAPI,
+    handleRemoveFromCompare: removeFromCompareWithAPI,
+  } = useCompareActions();
   useEffect(() => {
     const handleScroll = () => {
       setLocalScrolled(window.scrollY > 80);
@@ -111,23 +112,18 @@ export const Header = ({
 
   const handleAddToCompare = (app: AppPublic) => {
     const alreadyIn = compareApps.some((a) => a.id === app.id);
-    if (!alreadyIn && compareApps.length >= 2) {
-      dispatch(setShowCompareMaxModal(true));
-      return;
-    }
-    dispatch(addToCompare(app));
     if (!alreadyIn) {
       trackEvent(AnalyticsEvent.APP_COMPARE, {
         app_id: app.id,
         app_name: app.name,
         compare_count: compareApps.length + 1,
       });
-      dispatch(setShowCompare(true));
     }
+    addToCompareWithAPI(app);
   };
 
   const handleRemoveFromCompare = (appId: string) => {
-    dispatch(removeFromCompare(appId));
+    removeFromCompareWithAPI(appId);
   };
 
   const isScrolled = scrolled || localScrolled;

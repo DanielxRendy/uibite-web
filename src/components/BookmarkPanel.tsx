@@ -10,7 +10,7 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import React, { useRef, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import { useBookmarks } from "@/hooks/useBookmarks";
 
 export interface BookmarkPanelProps {
@@ -57,8 +57,14 @@ const BookmarkPanel: React.FC<BookmarkPanelProps> = ({
   const [newFolder, setNewFolder] = useState("");
   const tagInputRef = useRef<HTMLInputElement>(null);
 
-  /* Deduped folder list — "Saved" always first */
-  const folderList = ["Saved", ...allFolders.filter((f) => f !== "Saved")];
+  /* Deduped folder list — "Saved" always first.
+     Include the currently selected folder even if it's newly typed and
+     not yet persisted to the API (so it appears highlighted after confirm). */
+  const folderList = useMemo(() => {
+    const known = new Set(["Saved", ...allFolders]);
+    if (folder) known.add(folder);
+    return ["Saved", ...Array.from(known).filter((f) => f !== "Saved").sort()];
+  }, [allFolders, folder]);
 
   /* Suggest existing tags that match the current input and aren't yet added */
   const tagSuggestions =

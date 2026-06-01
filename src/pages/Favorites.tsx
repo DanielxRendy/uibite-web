@@ -21,14 +21,10 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
 import { useAppDispatch, useTypedSelector } from "@/hooks/use-typed-selector";
 import { useFavorites } from "@/hooks/useFavorites";
+import { useCompareActions } from "@/hooks/useCompareActions";
 import { AnalyticsEvent, trackEvent } from "@/lib/analytics";
 import { logout, setCredentials } from "@/provider/slices/authSlice";
-import {
-  addToCompare,
-  removeFromCompare,
-  setShowCompare,
-  setShowCompareMaxModal,
-} from "@/provider/slices/compareSlice";
+import { setShowCompareMaxModal } from "@/provider/slices/compareSlice";
 import { RootState } from "@/provider/store";
 import { adapterListAppBEToFEPublic } from "@/utils/adapterBEToFE";
 import { GitCompare, Heart, Search } from "lucide-react";
@@ -94,11 +90,13 @@ const FavoritesPage = () => {
   const [isLoadingGet, setIsLoadingGet] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const user = useTypedSelector((state: RootState) => state.auth.user);
-  const compareApps = useTypedSelector(
-    (state: RootState) => state.compare.compareApps
-  );
   const dispatch = useAppDispatch();
   const { favorites: favoriteScreens, toggleFavorite } = useFavorites();
+  const {
+    compareApps,
+    handleAddToCompare: addToCompareWithAPI,
+    handleRemoveFromCompare: removeFromCompareWithAPI,
+  } = useCompareActions();
   const { toast } = useToast();
   const onCloseOpenAuth = useCallback(() => {
     setIsOpenAuth(false);
@@ -177,11 +175,6 @@ const FavoritesPage = () => {
 
   const handleAddToCompare = (app: AppPublic) => {
     const alreadyIn = compareApps.some((a) => a.id === app.id);
-    if (!alreadyIn && compareApps.length >= 2) {
-      dispatch(setShowCompareMaxModal(true));
-      return;
-    }
-    dispatch(addToCompare(app));
     if (!alreadyIn) {
       trackEvent(AnalyticsEvent.APP_COMPARE, {
         app_id: app.id,
@@ -189,12 +182,12 @@ const FavoritesPage = () => {
         compare_count: compareApps.length + 1,
         source: "favorites",
       });
-      dispatch(setShowCompare(true));
     }
+    addToCompareWithAPI(app);
   };
 
   const handleRemoveFromCompare = (appId: string) => {
-    dispatch(removeFromCompare(appId));
+    removeFromCompareWithAPI(appId);
   };
 
   const handleLogout = async () => {

@@ -1,9 +1,34 @@
 import { axiosInstanceWithAuth } from "@/lib/axiosConfig";
 import URL_API from "../../urls";
 
+export type TGetListParams = {
+  q?: string;
+  page?: number;
+  limit?: number;
+  category?: string;
+  subcategory?: string;
+  countries?: string;
+  sort?: string;
+};
+
 const getAll = async () => {
   const response = await axiosInstanceWithAuth.get(
     URL_API.USER.APP.V1.GET_LIST
+  );
+  return response.data;
+};
+
+const getList = async (params?: TGetListParams) => {
+  const response = await axiosInstanceWithAuth.get(
+    URL_API.USER.APP.V1.GET_LIST,
+    { params }
+  );
+  return response.data;
+};
+
+const getCountries = async () => {
+  const response = await axiosInstanceWithAuth.get(
+    URL_API.USER.APP.V1.GET_COUNTRIES
   );
   return response.data;
 };
@@ -38,6 +63,8 @@ const getTop10Month = async () => {
 
 const UserAppAPI = {
   getAll,
+  getList,
+  getCountries,
   getDetail,
   getListFavorites,
   trackView,

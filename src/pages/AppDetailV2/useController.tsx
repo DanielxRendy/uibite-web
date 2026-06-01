@@ -7,14 +7,10 @@ import { TCategoryRes } from "@/api/user/category/type";
 import ScreenAPI from "@/api/user/screen/api";
 import { useToast } from "@/hooks/use-toast";
 import { useAppDispatch, useTypedSelector } from "@/hooks/use-typed-selector";
+import { useCompareActions } from "@/hooks/useCompareActions";
 import { AnalyticsEvent, trackEvent } from "@/lib/analytics";
 import { logout, setCredentials } from "@/provider/slices/authSlice";
-import {
-  addToCompare,
-  removeFromCompare,
-  setShowCompare,
-  setShowCompareMaxModal,
-} from "@/provider/slices/compareSlice";
+import { setShowCompareMaxModal } from "@/provider/slices/compareSlice";
 import { RootState } from "@/provider/store";
 import {
   adapterListAppBEToFEPublic,
@@ -51,10 +47,12 @@ const useController = () => {
   );
   const [app, setApp] = useState<AppPublic | null>(null);
   const [isLoadingDetail, setIsLoadingDetail] = useState(true);
-  const compareApps = useTypedSelector(
-    (state: RootState) => state.compare.compareApps
-  );
   const [listApp, setListApp] = useState<AppPublic[]>([]);
+  const {
+    compareApps,
+    handleAddToCompare: addToCompareWithAPI,
+    handleRemoveFromCompare: removeFromCompareWithAPI,
+  } = useCompareActions();
   const [categories, setCategories] = useState<TCategoryRes[]>([]);
   const [isOpenAuth, setIsOpenAuth] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -223,11 +221,6 @@ const useController = () => {
 
   const handleAddToCompare = (app: AppPublic) => {
     const alreadyIn = compareApps.some((a) => a.id === app.id);
-    if (!alreadyIn && compareApps.length >= 2) {
-      dispatch(setShowCompareMaxModal(true));
-      return;
-    }
-    dispatch(addToCompare(app));
     if (!alreadyIn) {
       trackEvent(AnalyticsEvent.APP_COMPARE, {
         app_id: app.id,
@@ -236,10 +229,11 @@ const useController = () => {
         source: "detail",
       });
     }
+    addToCompareWithAPI(app);
   };
 
   const handleRemoveFromCompare = (appId: string) => {
-    dispatch(removeFromCompare(appId));
+    removeFromCompareWithAPI(appId);
   };
 
   // Group by kategori agar bisa ditampilkan per section
@@ -305,14 +299,8 @@ const useController = () => {
   }, [user]);
 
   const handleAddCompare = useCallback(() => {
-    const alreadyIn = compareApps.some((a) => a.id === app.id);
-    if (!alreadyIn && compareApps.length >= 2) {
-      dispatch(setShowCompareMaxModal(true));
-      return;
-    }
-    if (alreadyIn) return;
+    if (!app) return;
     handleAddToCompare(app);
-    dispatch(setShowCompare(true));
   }, [compareApps, app]);
 
   const handleDownloadScreens = async (categoryId?: string) => {

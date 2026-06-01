@@ -7,19 +7,8 @@ interface CompareState {
   showCompareMaxModal: boolean;
 }
 
-// Load initial state from localStorage
-const loadCompareFromStorage = (): AppPublic[] => {
-  try {
-    const storedCompare = localStorage.getItem("compareApps");
-    return storedCompare ? JSON.parse(storedCompare) : [];
-  } catch (error) {
-    console.error("Error loading compare apps from localStorage:", error);
-    return [];
-  }
-};
-
 const initialState: CompareState = {
-  compareApps: loadCompareFromStorage(),
+  compareApps: [],
   showCompare: false,
   showCompareMaxModal: false,
 };
@@ -28,30 +17,21 @@ const compareSlice = createSlice({
   name: "compare",
   initialState,
   reducers: {
+    // Used on login to restore compare list from API
+    setCompareApps: (state, action: PayloadAction<AppPublic[]>) => {
+      state.compareApps = action.payload;
+    },
     addToCompare: (state, action: PayloadAction<AppPublic>) => {
-      // Check if app is already in compare list
-      const exists = state.compareApps.some(
-        (app) => app.id === action.payload.id
-      );
-
-      // Only add if not exists and less than 2 apps
+      const exists = state.compareApps.some((app) => app.id === action.payload.id);
       if (!exists && state.compareApps.length < 2) {
         state.compareApps.push(action.payload);
-        // Save to localStorage
-        localStorage.setItem("compareApps", JSON.stringify(state.compareApps));
       }
     },
     removeFromCompare: (state, action: PayloadAction<string>) => {
-      state.compareApps = state.compareApps.filter(
-        (app) => app.id !== action.payload
-      );
-      // Save to localStorage
-      localStorage.setItem("compareApps", JSON.stringify(state.compareApps));
+      state.compareApps = state.compareApps.filter((app) => app.id !== action.payload);
     },
     clearCompare: (state) => {
       state.compareApps = [];
-      // Clear from localStorage
-      localStorage.removeItem("compareApps");
     },
     setShowCompare: (state, action: PayloadAction<boolean>) => {
       state.showCompare = action.payload;
@@ -63,6 +43,7 @@ const compareSlice = createSlice({
 });
 
 export const {
+  setCompareApps,
   addToCompare,
   removeFromCompare,
   clearCompare,

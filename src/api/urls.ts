@@ -105,6 +105,7 @@ const URL_API = {
         DETAIL: "/api/v1/user/app/detail",
         GET_LIST: "/api/v1/user/app/get-list",
         GET_LIST_FAVORITES: "/api/v1/user/app/get-list-favorites",
+        GET_COUNTRIES: "/api/v1/user/app/countries",
         TRACK_VIEW: "/api/v1/user/app/track-view",
         TOP10_MONTH: "/api/v1/user/app/top10-month",
       },
@@ -164,6 +165,25 @@ const URL_API = {
       V1: {
         GET_LIST: "/api/v1/user/global-component/get-list",
         DETAIL: "/api/v1/user/global-component/detail",
+      },
+    },
+    COMPARE: {
+      V1: {
+        BASE: "/api/v1/user/compare",
+        GET: "/api/v1/user/compare",
+        ADD: "/api/v1/user/compare",
+        CLEAR: "/api/v1/user/compare",
+      },
+    },
+    BOOKMARK: {
+      V1: {
+        BASE: "/api/v1/user/bookmarks",
+        GET_LIST: "/api/v1/user/bookmarks",
+        GET_FOLDERS: "/api/v1/user/bookmarks/folders",
+        GET_TAGS: "/api/v1/user/bookmarks/tags",
+        SAVE: "/api/v1/user/bookmarks",
+        FOLDERS: "/api/v1/user/bookmarks/folders",
+        CREATE_FOLDER: "/api/v1/user/bookmarks/folders/new",
       },
     },
   },

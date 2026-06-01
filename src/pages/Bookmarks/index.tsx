@@ -18,7 +18,9 @@ import {
 import SEO from "@/components/SEO";
 import { Header, Footer } from "@/components/molecules";
 import { AuthModal } from "@/components/AuthModal";
-import BookmarkFolderPickerModal, { ScreenToBookmark } from "@/components/BookmarkFolderPickerModal";
+import BookmarkFolderPickerModal, {
+  ScreenToBookmark,
+} from "@/components/BookmarkFolderPickerModal";
 import BookmarkAppCard from "@/components/BookmarkAppCard";
 import { useBookmarks } from "@/hooks/useBookmarks";
 import clsx from "clsx";
@@ -49,10 +51,17 @@ function ConfirmModal({
       >
         <div className="flex items-start justify-between">
           <div className="flex flex-col gap-1">
-            <p className="font-secondary font-bold text-[16px] text-[#0F0F0F]">{title}</p>
-            <p className="font-secondary text-[13px] text-[#666] leading-[1.6]">{description}</p>
+            <p className="font-secondary font-bold text-[16px] text-[#0F0F0F]">
+              {title}
+            </p>
+            <p className="font-secondary text-[13px] text-[#666] leading-[1.6]">
+              {description}
+            </p>
           </div>
-          <button onClick={onCancel} className="w-7 h-7 rounded-full bg-[#F0F0F0] flex items-center justify-center hover:bg-[#E0E0E0] transition-colors shrink-0 mt-0.5">
+          <button
+            onClick={onCancel}
+            className="w-7 h-7 rounded-full bg-[#F0F0F0] flex items-center justify-center hover:bg-[#E0E0E0] transition-colors shrink-0 mt-0.5"
+          >
             <X className="w-3.5 h-3.5 text-[#555]" />
           </button>
         </div>
@@ -87,7 +96,10 @@ function RenameInput({
 }) {
   const [val, setVal] = useState(value);
   const ref = useRef<HTMLInputElement>(null);
-  useEffect(() => { ref.current?.focus(); ref.current?.select(); }, []);
+  useEffect(() => {
+    ref.current?.focus();
+    ref.current?.select();
+  }, []);
 
   return (
     <div className="flex items-center gap-1.5 flex-1">
@@ -101,10 +113,16 @@ function RenameInput({
         }}
         className="flex-1 h-7 px-2 rounded-lg border border-purple-400 font-secondary text-[13px] text-[#0F0F0F] outline-none bg-white"
       />
-      <button onClick={() => onSave(val)} className="w-6 h-6 rounded-full bg-purple-600 flex items-center justify-center hover:bg-purple-500 transition-colors shrink-0">
+      <button
+        onClick={() => onSave(val)}
+        className="w-6 h-6 rounded-full bg-purple-600 flex items-center justify-center hover:bg-purple-500 transition-colors shrink-0"
+      >
         <Check className="w-3 h-3 text-white" />
       </button>
-      <button onClick={onCancel} className="w-6 h-6 rounded-full bg-[#F0F0F0] flex items-center justify-center hover:bg-[#E0E0E0] transition-colors shrink-0">
+      <button
+        onClick={onCancel}
+        className="w-6 h-6 rounded-full bg-[#F0F0F0] flex items-center justify-center hover:bg-[#E0E0E0] transition-colors shrink-0"
+      >
         <X className="w-3 h-3 text-[#555]" />
       </button>
     </div>
@@ -115,7 +133,9 @@ function RenameInput({
 const BookmarksPage: React.FC = () => {
   const [isOpenAuth, setIsOpenAuth] = useState(false);
   const [activeFolder, setActiveFolder] = useState<string>("All");
-  const [pickerScreen, setPickerScreen] = useState<ScreenToBookmark | null>(null);
+  const [pickerScreen, setPickerScreen] = useState<ScreenToBookmark | null>(
+    null,
+  );
 
   // folder CRUD state
   const [renamingFolder, setRenamingFolder] = useState<string | null>(null);
@@ -127,17 +147,21 @@ const BookmarksPage: React.FC = () => {
 
   const {
     bookmarks,
+    isLoading,
     allFolders,
+    createFolder,
     removeBookmark,
     updateNote,
     renameFolder,
     deleteFolder,
-    createFolder,
   } = useBookmarks();
 
   // Group visible bookmarks by appId → for app cards
   const groupedByApp = (list: typeof bookmarks) => {
-    const map = new Map<string, { appId: string; appName: string; screens: typeof bookmarks }>();
+    const map = new Map<
+      string,
+      { appId: string; appName: string; screens: typeof bookmarks }
+    >();
     list.forEach((b) => {
       const existing = map.get(b.appId);
       if (existing) {
@@ -150,7 +174,11 @@ const BookmarksPage: React.FC = () => {
   };
 
   // Ordered sidebar folders: "All" (virtual) then "Saved" then the rest
-  const sidebarFolders = ["All", "Saved", ...allFolders.filter((f) => f !== "Saved")];
+  const sidebarFolders = [
+    "All",
+    "Saved",
+    ...allFolders.filter((f) => f !== "Saved"),
+  ];
   const uniqueSidebar = Array.from(new Set(sidebarFolders));
 
   // If activeFolder was deleted, fall back to "All"
@@ -184,7 +212,9 @@ const BookmarksPage: React.FC = () => {
         });
 
   const countFor = (folder: string) =>
-    folder === "All" ? bookmarks.length : bookmarks.filter((b) => b.folder === folder).length;
+    folder === "All"
+      ? bookmarks.length
+      : bookmarks.filter((b) => b.folder === folder).length;
 
   const handleCreateFolder = () => {
     const name = newFolderName.trim();
@@ -237,7 +267,8 @@ const BookmarksPage: React.FC = () => {
                   My Bookmarks
                 </h1>
                 <p className="font-secondary text-[13px] text-white/35 mt-0.5">
-                  {bookmarks.length} screen{bookmarks.length !== 1 ? "s" : ""} · {allFolders.length} folder{allFolders.length !== 1 ? "s" : ""}
+                  {bookmarks.length} screen{bookmarks.length !== 1 ? "s" : ""} ·{" "}
+                  {allFolders.length} folder{allFolders.length !== 1 ? "s" : ""}
                 </p>
               </div>
             </div>
@@ -249,7 +280,6 @@ const BookmarksPage: React.FC = () => {
       <section className="w-full bg-[#F7F7F7] min-h-[70vh]">
         <div className="w-full flex justify-center px-4 md:px-0">
           <div className="w-full max-w-[1200px] flex flex-col md:flex-row gap-0 py-8">
-
             {/* ── Left sidebar — folders ── */}
             <aside className="w-full md:w-[220px] shrink-0 mb-6 md:mb-0 md:mr-8">
               <div className="bg-white rounded-[20px] border border-[#EBEBEB] overflow-hidden shadow-sm">
@@ -259,7 +289,9 @@ const BookmarksPage: React.FC = () => {
                     Folders
                   </p>
                   <button
-                    onClick={() => { setShowNewFolderInput(true); }}
+                    onClick={() => {
+                      setShowNewFolderInput(true);
+                    }}
                     title="New folder"
                     className="w-6 h-6 rounded-lg bg-[#F5F5F5] hover:bg-purple-100 flex items-center justify-center transition-colors group"
                   >
@@ -285,15 +317,27 @@ const BookmarksPage: React.FC = () => {
                           onChange={(e) => setNewFolderName(e.target.value)}
                           onKeyDown={(e) => {
                             if (e.key === "Enter") handleCreateFolder();
-                            if (e.key === "Escape") { setShowNewFolderInput(false); setNewFolderName(""); }
+                            if (e.key === "Escape") {
+                              setShowNewFolderInput(false);
+                              setNewFolderName("");
+                            }
                           }}
                           placeholder="Folder name..."
                           className="flex-1 h-7 px-2 rounded-lg border border-purple-300 font-secondary text-[12px] outline-none text-[#0F0F0F] bg-white"
                         />
-                        <button onClick={handleCreateFolder} className="w-6 h-6 rounded-full bg-purple-600 flex items-center justify-center hover:bg-purple-500 transition-colors shrink-0">
+                        <button
+                          onClick={handleCreateFolder}
+                          className="w-6 h-6 rounded-full bg-purple-600 flex items-center justify-center hover:bg-purple-500 transition-colors shrink-0"
+                        >
                           <Check className="w-3 h-3 text-white" />
                         </button>
-                        <button onClick={() => { setShowNewFolderInput(false); setNewFolderName(""); }} className="w-6 h-6 rounded-full bg-[#F0F0F0] flex items-center justify-center hover:bg-[#E0E0E0] transition-colors shrink-0">
+                        <button
+                          onClick={() => {
+                            setShowNewFolderInput(false);
+                            setNewFolderName("");
+                          }}
+                          className="w-6 h-6 rounded-full bg-[#F0F0F0] flex items-center justify-center hover:bg-[#E0E0E0] transition-colors shrink-0"
+                        >
                           <X className="w-3 h-3 text-[#555]" />
                         </button>
                       </div>
@@ -316,14 +360,24 @@ const BookmarksPage: React.FC = () => {
                             "group flex items-center gap-2 px-3 py-2.5 mx-1.5 rounded-[12px] cursor-pointer transition-all",
                             isActive
                               ? "bg-purple-50 text-purple-700"
-                              : "text-[#444] hover:bg-[#F5F5F5]"
+                              : "text-[#444] hover:bg-[#F5F5F5]",
                           )}
                           onClick={() => !isRenaming && setActiveFolder(folder)}
                         >
                           {folder === "All" ? (
-                            <LayoutGrid className={clsx("w-3.5 h-3.5 shrink-0", isActive ? "text-purple-500" : "text-[#BBB]")} />
+                            <LayoutGrid
+                              className={clsx(
+                                "w-3.5 h-3.5 shrink-0",
+                                isActive ? "text-purple-500" : "text-[#BBB]",
+                              )}
+                            />
                           ) : (
-                            <FolderOpen className={clsx("w-3.5 h-3.5 shrink-0", isActive ? "text-purple-500" : "text-[#BBB]")} />
+                            <FolderOpen
+                              className={clsx(
+                                "w-3.5 h-3.5 shrink-0",
+                                isActive ? "text-purple-500" : "text-[#BBB]",
+                              )}
+                            />
                           )}
 
                           {isRenaming ? (
@@ -334,10 +388,20 @@ const BookmarksPage: React.FC = () => {
                             />
                           ) : (
                             <>
-                              <span className={clsx("flex-1 font-secondary text-[13px] truncate", isActive ? "font-semibold" : "font-medium")}>
+                              <span
+                                className={clsx(
+                                  "flex-1 font-secondary text-[13px] truncate",
+                                  isActive ? "font-semibold" : "font-medium",
+                                )}
+                              >
                                 {folder}
                               </span>
-                              <span className={clsx("font-secondary text-[11px] shrink-0", isActive ? "text-purple-400" : "text-[#CCC]")}>
+                              <span
+                                className={clsx(
+                                  "font-secondary text-[11px] shrink-0",
+                                  isActive ? "text-purple-400" : "text-[#CCC]",
+                                )}
+                              >
                                 {count}
                               </span>
 
@@ -345,14 +409,20 @@ const BookmarksPage: React.FC = () => {
                               {!isProtected && (
                                 <div className="hidden group-hover:flex items-center gap-0.5 shrink-0">
                                   <button
-                                    onClick={(e) => { e.stopPropagation(); setRenamingFolder(folder); }}
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      setRenamingFolder(folder);
+                                    }}
                                     title="Rename"
                                     className="w-5 h-5 rounded-md flex items-center justify-center hover:bg-purple-100 transition-colors"
                                   >
                                     <Pencil className="w-3 h-3 text-[#888] hover:text-purple-600" />
                                   </button>
                                   <button
-                                    onClick={(e) => { e.stopPropagation(); setDeletingFolder(folder); }}
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      setDeletingFolder(folder);
+                                    }}
                                     title="Delete folder"
                                     className="w-5 h-5 rounded-md flex items-center justify-center hover:bg-red-50 transition-colors"
                                   >
@@ -393,7 +463,8 @@ const BookmarksPage: React.FC = () => {
                     {activeFolder}
                   </h2>
                   <span className="font-secondary text-[13px] text-[#AAA]">
-                    · {visibleBookmarks.length} screen{visibleBookmarks.length !== 1 ? "s" : ""}
+                    · {visibleBookmarks.length} screen
+                    {visibleBookmarks.length !== 1 ? "s" : ""}
                   </span>
                 </div>
 
@@ -417,7 +488,35 @@ const BookmarksPage: React.FC = () => {
                 </div>
               </div>
 
-              {visibleBookmarks.length === 0 ? (
+              {isLoading ? (
+                <div className="flex flex-col gap-5">
+                  {[1, 2].map((i) => (
+                    <div
+                      key={i}
+                      className="bg-white rounded-[20px] border border-[#EBEBEB] shadow-sm overflow-hidden animate-pulse"
+                    >
+                      <div className="flex items-center gap-3 px-5 py-4 border-b border-[#F4F4F4]">
+                        <div className="w-10 h-10 rounded-[10px] bg-[#F0F0F0] shrink-0" />
+                        <div className="flex-1 flex flex-col gap-2">
+                          <div className="h-3.5 w-32 bg-[#F0F0F0] rounded-full" />
+                          <div className="h-3 w-20 bg-[#F5F5F5] rounded-full" />
+                        </div>
+                      </div>
+                      <div className="px-5 py-5 flex gap-5">
+                        {[1, 2, 3].map((j) => (
+                          <div
+                            key={j}
+                            className="w-[220px] shrink-0 flex flex-col gap-2.5"
+                          >
+                            <div className="w-[220px] h-[390px] rounded-[18px] bg-[#F0F0F0]" />
+                            <div className="h-3.5 w-28 bg-[#F0F0F0] rounded-full" />
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : visibleBookmarks.length === 0 ? (
                 <motion.div
                   key={activeFolder + "-empty"}
                   initial={{ opacity: 0, y: 12 }}
