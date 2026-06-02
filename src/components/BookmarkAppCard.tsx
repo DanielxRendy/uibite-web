@@ -1,42 +1,37 @@
 import React, { useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Link } from "react-router-dom";
-import { BookmarkedScreen } from "@/hooks/useBookmarks";
+import { TBookmarkScreen } from "@/api/user/bookmark/type";
 import { ScreenToBookmark } from "@/components/BookmarkFolderPickerModal";
 import {
   ArrowUpRight,
   Check,
-  FolderOpen,
   MessageSquare,
   Pencil,
   Trash2,
   X,
 } from "lucide-react";
-import clsx from "clsx";
 
 interface BookmarkAppCardProps {
+  bookmarkId: string;
   appId: string;
   appName: string;
-  screens: BookmarkedScreen[];
-  onRemove: (screenId: string) => void;
-  onUpdateNote: (screenId: string, note: string) => void;
-  onMoveFolder: (screen: ScreenToBookmark) => void;
+  screens: TBookmarkScreen[];
+  onRemove: (bookmarkId: string, screenId: string) => void;
+  onUpdateNote: (bookmarkId: string, screenId: string, note: string) => void;
+  onMoveScreen: (screen: ScreenToBookmark) => void;
 }
 
-/* ── small inline note editor ── */
 function NoteEditor({
-  screenId,
   initial,
   onSave,
   onClose,
 }: {
-  screenId: string;
   initial: string;
   onSave: (v: string) => void;
   onClose: () => void;
 }) {
   const [val, setVal] = useState(initial);
-  const ref = useRef<HTMLTextAreaElement>(null);
 
   return (
     <motion.div
@@ -51,12 +46,14 @@ function NoteEditor({
         Note
       </p>
       <textarea
-        ref={ref}
         autoFocus
         value={val}
         onChange={(e) => setVal(e.target.value)}
         onKeyDown={(e) => {
-          if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); onSave(val); }
+          if (e.key === "Enter" && !e.shiftKey) {
+            e.preventDefault();
+            onSave(val);
+          }
           if (e.key === "Escape") onClose();
         }}
         placeholder="Add a note…"
@@ -81,104 +78,92 @@ function NoteEditor({
   );
 }
 
-/* ── single screen tile inside the card ── */
 function ScreenTile({
-  bookmark,
+  bookmarkId,
+  screen,
   onRemove,
   onUpdateNote,
-  onMoveFolder,
+  onMoveScreen,
 }: {
-  bookmark: BookmarkedScreen;
-  onRemove: (id: string) => void;
-  onUpdateNote: (id: string, note: string) => void;
-  onMoveFolder: (screen: ScreenToBookmark) => void;
+  bookmarkId: string;
+  screen: TBookmarkScreen;
+  onRemove: (bookmarkId: string, screenId: string) => void;
+  onUpdateNote: (bookmarkId: string, screenId: string, note: string) => void;
+  onMoveScreen: (screen: ScreenToBookmark) => void;
 }) {
   const [editingNote, setEditingNote] = useState(false);
 
   return (
     <div className="flex-shrink-0 w-[220px] flex flex-col gap-2.5">
-      {/* Image + overlay */}
       <div className="relative w-[220px] h-[390px] rounded-[18px] overflow-hidden bg-[#F0F0F0] border border-[#EBEBEB] group">
         <img
-          src={bookmark.image}
-          alt={bookmark.name}
+          src={screen.image}
+          alt={screen.name}
           className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.04]"
           loading="lazy"
         />
 
         {/* Hover actions */}
         <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-2.5 z-10">
-          {/* Move to folder */}
           <button
             onClick={() =>
-              onMoveFolder({
-                id: bookmark.id,
-                image: bookmark.image,
-                name: bookmark.name,
-                appId: bookmark.appId,
-                appName: bookmark.appName,
-                moduleId: bookmark.moduleId,
-                moduleName: bookmark.moduleName,
+              onMoveScreen({
+                id: screen.screenId,
+                image: screen.image,
+                name: screen.name,
+                appId: screen.appId,
+                appName: screen.appName,
+                moduleId: screen.moduleId ?? undefined,
+                moduleName: screen.moduleName ?? undefined,
               })
             }
-            title="Move to folder"
             className="flex items-center gap-2 h-8 px-4 rounded-full bg-white/25 backdrop-blur-sm border border-white/30 text-white font-secondary text-[12px] hover:bg-white/40 transition-colors"
           >
-            <FolderOpen className="w-3.5 h-3.5" />
             Move
           </button>
 
-          {/* Edit note */}
           <button
             onClick={() => setEditingNote(true)}
-            title="Add note"
             className="flex items-center gap-2 h-8 px-4 rounded-full bg-white/25 backdrop-blur-sm border border-white/30 text-white font-secondary text-[12px] hover:bg-white/40 transition-colors"
           >
             <MessageSquare className="w-3.5 h-3.5" />
             Note
           </button>
 
-          {/* Delete */}
           <button
-            onClick={() => onRemove(bookmark.id)}
-            title="Remove"
+            onClick={() => onRemove(bookmarkId, screen.screenId)}
             className="w-8 h-8 rounded-full bg-white/20 backdrop-blur-sm border border-white/30 flex items-center justify-center hover:bg-red-500/70 transition-colors"
           >
             <Trash2 className="w-4 h-4 text-white" />
           </button>
         </div>
 
-        {/* Inline note editor */}
         <AnimatePresence>
           {editingNote && (
             <NoteEditor
-              screenId={bookmark.id}
-              initial={bookmark.note ?? ""}
-              onSave={(v) => { onUpdateNote(bookmark.id, v); setEditingNote(false); }}
+              initial={screen.note ?? ""}
+              onSave={(v) => {
+                onUpdateNote(bookmarkId, screen.screenId, v);
+                setEditingNote(false);
+              }}
               onClose={() => setEditingNote(false)}
             />
           )}
         </AnimatePresence>
       </div>
 
-      {/* Screen label */}
       <div className="flex flex-col gap-1 px-0.5">
         <p className="font-secondary font-semibold text-[14px] text-[#1A1A1A] truncate leading-none">
-          {bookmark.name || "Screen"}
+          {screen.name || "Screen"}
         </p>
 
-        {/* Note preview or add-note button */}
-        {bookmark.note ? (
+        {screen.note ? (
           <div className="flex items-start gap-1.5 mt-0.5">
             <MessageSquare className="w-3 h-3 text-[#AEAEB2] shrink-0 mt-[1px]" />
             <p className="font-secondary text-[12px] text-[#AEAEB2] line-clamp-2 leading-[1.45] italic flex-1">
-              {bookmark.note}
+              {screen.note}
             </p>
-            <button
-              onClick={() => setEditingNote(true)}
-              className="shrink-0"
-              title="Edit note"
-            >
+            <button onClick={() => setEditingNote(true)} className="shrink-0">
               <Pencil className="w-3 h-3 text-[#CFCFCF] hover:text-purple-500 transition-colors" />
             </button>
           </div>
@@ -198,20 +183,18 @@ function ScreenTile({
   );
 }
 
-/* ── App Group Card ── */
 const BookmarkAppCard: React.FC<BookmarkAppCardProps> = ({
+  bookmarkId,
   appId,
   appName,
   screens,
   onRemove,
   onUpdateNote,
-  onMoveFolder,
+  onMoveScreen,
 }) => {
   return (
     <div className="bg-white rounded-[20px] border border-[#EBEBEB] shadow-sm hover:shadow-md transition-shadow overflow-hidden">
-      {/* Card header */}
       <div className="flex items-center gap-3 px-5 py-4 border-b border-[#F4F4F4]">
-        {/* App icon placeholder using first screen image */}
         <div className="w-10 h-10 rounded-[10px] overflow-hidden border border-[#EBEBEB] bg-[#F5F5F5] shrink-0">
           <img
             src={screens[0]?.image}
@@ -229,7 +212,6 @@ const BookmarkAppCard: React.FC<BookmarkAppCardProps> = ({
         </div>
         <Link
           to={`/app/${appId}`}
-          title="Go to app page"
           className="flex items-center gap-1.5 px-3 h-8 rounded-full border border-[#EBEBEB] bg-white hover:bg-[#F5F3FF] hover:border-purple-300 text-[#888] hover:text-purple-600 transition-colors shrink-0"
         >
           <span className="font-secondary text-[12px] font-medium">View App</span>
@@ -237,16 +219,16 @@ const BookmarkAppCard: React.FC<BookmarkAppCardProps> = ({
         </Link>
       </div>
 
-      {/* Horizontal screen strip */}
       <div className="px-5 py-5 overflow-x-auto [&::-webkit-scrollbar]:hidden [scrollbar-width:none]">
         <div className="flex items-start gap-5">
           {screens.map((screen) => (
             <ScreenTile
-              key={screen.id}
-              bookmark={screen}
+              key={screen.screenId}
+              bookmarkId={bookmarkId}
+              screen={screen}
               onRemove={onRemove}
               onUpdateNote={onUpdateNote}
-              onMoveFolder={onMoveFolder}
+              onMoveScreen={onMoveScreen}
             />
           ))}
         </div>

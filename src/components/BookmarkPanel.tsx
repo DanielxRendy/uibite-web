@@ -12,17 +12,15 @@ import {
 } from "lucide-react";
 import React, { useMemo, useRef, useState } from "react";
 import { useBookmarks } from "@/hooks/useBookmarks";
+import { TBookmark } from "@/api/user/bookmark/type";
 
 export interface BookmarkPanelProps {
-  /** screen._id — used as primary key in the bookmarks store */
   screenId: string;
-  /** Absolute image URL (already passed through getImageUrl) */
   screenImage: string;
   screenName: string;
   appId: string;
   appName: string;
   onClose: () => void;
-  /** Optional — pass when opened from a module detail page */
   moduleId?: string;
   moduleName?: string;
 }
@@ -38,43 +36,45 @@ const BookmarkPanel: React.FC<BookmarkPanelProps> = ({
   moduleName,
 }) => {
   const {
+    bookmarks,
     isBookmarked,
-    getBookmark,
-    saveBookmark,
-    removeBookmark,
-    allFolders,
-    allTags,
+    getScreenBookmarks,
+    createBookmark,
+    addScreen,
+    removeScreen,
+    updateScreenNote,
+    updateScreenTags,
   } = useBookmarks();
 
-  const existing = getBookmark(screenId);
   const saved = isBookmarked(screenId);
+  const screenBookmarks = getScreenBookmarks(screenId);
 
-  const [folder, setFolder] = useState(existing?.folder ?? "Saved");
-  const [note, setNote] = useState(existing?.note ?? "");
-  const [tags, setTags] = useState<string[]>(existing?.tags ?? []);
+  // For the "save" flow — track which bookmark is selected
+  const defaultBookmark = screenBookmarks[0] ?? null;
+  const defaultScreen = defaultBookmark?.screens.find((s) => s.screenId === screenId) ?? null;
+
+  const [selectedBookmarkId, setSelectedBookmarkId] = useState<string>(
+    defaultBookmark?._id ?? (bookmarks[0]?._id ?? "")
+  );
+  const [note, setNote] = useState(defaultScreen?.note ?? "");
+  const [tags, setTags] = useState<string[]>(defaultScreen?.tags ?? []);
   const [tagInput, setTagInput] = useState("");
-  const [showFolderNew, setShowFolderNew] = useState(false);
-  const [newFolder, setNewFolder] = useState("");
+  const [showNewBookmark, setShowNewBookmark] = useState(false);
+  const [newBookmarkName, setNewBookmarkName] = useState("");
   const tagInputRef = useRef<HTMLInputElement>(null);
 
-  /* Deduped folder list — "Saved" always first.
-     Include the currently selected folder even if it's newly typed and
-     not yet persisted to the API (so it appears highlighted after confirm). */
-  const folderList = useMemo(() => {
-    const known = new Set(["Saved", ...allFolders]);
-    if (folder) known.add(folder);
-    return ["Saved", ...Array.from(known).filter((f) => f !== "Saved").sort()];
-  }, [allFolders, folder]);
+  const allTags = useMemo(() => {
+    const set = new Set<string>();
+    bookmarks.forEach((b) => b.screens.forEach((s) => s.tags.forEach((t) => set.add(t))));
+    return Array.from(set).sort();
+  }, [bookmarks]);
 
-  /* Suggest existing tags that match the current input and aren't yet added */
-  const tagSuggestions =
-    tagInput.trim()
-      ? allTags.filter(
-          (t) =>
-            t.toLowerCase().includes(tagInput.trim().toLowerCase()) &&
-            !tags.includes(t)
-        )
-      : allTags.filter((t) => !tags.includes(t)).slice(0, 8);
+  const tagSuggestions = tagInput.trim()
+    ? allTags.filter(
+        (t) =>
+          t.toLowerCase().includes(tagInput.trim().toLowerCase()) && !tags.includes(t)
+      )
+    : allTags.filter((t) => !tags.includes(t)).slice(0, 8);
 
   const addTag = (t?: string) => {
     const raw = (t ?? tagInput).trim().toLowerCase().replace(/[\s,]+/g, "-");
@@ -83,33 +83,47 @@ const BookmarkPanel: React.FC<BookmarkPanelProps> = ({
     tagInputRef.current?.focus();
   };
 
-  const confirmFolder = () => {
-    const f = newFolder.trim();
-    if (f) {
-      setFolder(f);
-      setShowFolderNew(false);
-      setNewFolder("");
+  const handleCreateBookmark = async () => {
+    const name = newBookmarkName.trim();
+    if (!name) return;
+    const created = await createBookmark(name);
+    if (created) {
+      setSelectedBookmarkId(created._id);
+      setShowNewBookmark(false);
+      setNewBookmarkName("");
     }
   };
 
   const handleSave = () => {
-    saveBookmark(
-      { id: screenId, image: screenImage, name: screenName },
-      appId,
-      appName,
-      folder,
-      note,
-      tags,
-      moduleId,
-      moduleName
+    if (!selectedBookmarkId) return;
+
+    const isAlreadyInThisBookmark = screenBookmarks.some(
+      (b) => b._id === selectedBookmarkId
     );
+
+    if (isAlreadyInThisBookmark) {
+      updateScreenNote(selectedBookmarkId, screenId, note);
+      updateScreenTags(selectedBookmarkId, screenId, tags);
+    } else {
+      addScreen(
+        selectedBookmarkId,
+        { screenId, image: screenImage, name: screenName, appId, appName, moduleId, moduleName },
+        note,
+        tags
+      );
+    }
     onClose();
   };
 
   const handleRemove = () => {
-    removeBookmark(screenId);
+    screenBookmarks.forEach((b) => removeScreen(b._id, screenId));
     onClose();
   };
+
+  const orderedBookmarks: TBookmark[] = [
+    ...bookmarks.filter((b) => screenBookmarks.some((sb) => sb._id === b._id)),
+    ...bookmarks.filter((b) => !screenBookmarks.some((sb) => sb._id === b._id)),
+  ];
 
   return (
     <motion.div
@@ -120,14 +134,11 @@ const BookmarkPanel: React.FC<BookmarkPanelProps> = ({
       className="w-[320px] shrink-0 bg-[#111] border-l border-white/[0.08] flex flex-col h-full overflow-hidden"
       onClick={(e) => e.stopPropagation()}
     >
-      {/* ── Header ── */}
+      {/* Header */}
       <div className="flex items-center justify-between px-5 py-4 border-b border-white/[0.07] shrink-0">
         <div className="flex items-center gap-2">
           <Bookmark
-            className={clsx(
-              "w-4 h-4 text-purple-400",
-              saved && "fill-purple-400"
-            )}
+            className={clsx("w-4 h-4 text-purple-400", saved && "fill-purple-400")}
           />
           <span className="font-secondary font-semibold text-[14px] text-white">
             {saved ? "Saved" : "Save Screen"}
@@ -152,40 +163,56 @@ const BookmarkPanel: React.FC<BookmarkPanelProps> = ({
         </div>
       </div>
 
-      {/* ── Body ── */}
+      {/* Body */}
       <div className="flex-1 overflow-y-auto px-5 py-5 flex flex-col gap-6 [&::-webkit-scrollbar]:hidden [scrollbar-width:none]">
 
-        {/* FOLDER */}
+        {/* BOOKMARK SELECTION */}
         <div className="flex flex-col gap-3">
           <label className="flex items-center gap-1.5 font-secondary text-[11px] font-semibold text-white/40 uppercase tracking-[0.1em]">
             <FolderOpen className="w-3 h-3" />
-            Folder
+            Save to Bookmark
           </label>
-          <div className="flex flex-wrap gap-2">
-            {folderList.map((f) => (
+
+          {bookmarks.length === 0 ? (
+            <p className="font-secondary text-[12px] text-white/30 italic">
+              No bookmarks yet. Create one below.
+            </p>
+          ) : (
+            <div className="flex flex-wrap gap-2">
+              {orderedBookmarks.map((b) => {
+                const inThis = screenBookmarks.some((sb) => sb._id === b._id);
+                return (
+                  <button
+                    key={b._id}
+                    onClick={() => setSelectedBookmarkId(b._id)}
+                    className={clsx(
+                      "h-7 px-3 rounded-full border text-[12px] font-secondary font-medium transition-all",
+                      selectedBookmarkId === b._id
+                        ? "bg-purple-600 border-purple-600 text-white"
+                        : inThis
+                        ? "border-purple-400/40 text-purple-300/70 bg-purple-500/10"
+                        : "border-white/15 text-white/40 hover:border-purple-400/40 hover:text-white/70"
+                    )}
+                  >
+                    {b.name}
+                    {inThis && (
+                      <Check className="inline ml-1 w-3 h-3 text-purple-300" />
+                    )}
+                  </button>
+                );
+              })}
               <button
-                key={f}
-                onClick={() => setFolder(f)}
-                className={clsx(
-                  "h-7 px-3 rounded-full border text-[12px] font-secondary font-medium transition-all",
-                  folder === f
-                    ? "bg-purple-600 border-purple-600 text-white"
-                    : "border-white/15 text-white/40 hover:border-purple-400/40 hover:text-white/70"
-                )}
+                onClick={() => setShowNewBookmark((v) => !v)}
+                title="New bookmark"
+                className="h-7 w-7 flex items-center justify-center rounded-full border border-dashed border-white/20 text-white/30 hover:border-purple-400/40 hover:text-white/60 transition-all"
               >
-                {f}
+                <Plus className="w-3.5 h-3.5" />
               </button>
-            ))}
-            <button
-              onClick={() => setShowFolderNew((v) => !v)}
-              title="New folder"
-              className="h-7 w-7 flex items-center justify-center rounded-full border border-dashed border-white/20 text-white/30 hover:border-purple-400/40 hover:text-white/60 transition-all"
-            >
-              <Plus className="w-3.5 h-3.5" />
-            </button>
-          </div>
+            </div>
+          )}
+
           <AnimatePresence>
-            {showFolderNew && (
+            {(showNewBookmark || bookmarks.length === 0) && (
               <motion.div
                 initial={{ opacity: 0, y: -8 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -195,20 +222,20 @@ const BookmarkPanel: React.FC<BookmarkPanelProps> = ({
               >
                 <input
                   autoFocus
-                  value={newFolder}
-                  onChange={(e) => setNewFolder(e.target.value)}
+                  value={newBookmarkName}
+                  onChange={(e) => setNewBookmarkName(e.target.value)}
                   onKeyDown={(e) => {
-                    if (e.key === "Enter") confirmFolder();
+                    if (e.key === "Enter") handleCreateBookmark();
                     if (e.key === "Escape") {
-                      setShowFolderNew(false);
-                      setNewFolder("");
+                      setShowNewBookmark(false);
+                      setNewBookmarkName("");
                     }
                   }}
-                  placeholder="New folder name…"
+                  placeholder="New bookmark name…"
                   className="flex-1 h-8 px-3 rounded-full bg-white/5 border border-white/15 text-white text-[12px] font-secondary outline-none focus:border-purple-400 transition-colors placeholder:text-white/20"
                 />
                 <button
-                  onClick={confirmFolder}
+                  onClick={handleCreateBookmark}
                   className="h-8 w-8 rounded-full bg-purple-600 flex items-center justify-center hover:bg-purple-500 transition-colors shrink-0"
                 >
                   <Check className="w-3.5 h-3.5 text-white" />
@@ -225,7 +252,6 @@ const BookmarkPanel: React.FC<BookmarkPanelProps> = ({
             Tags
           </label>
 
-          {/* Applied tags */}
           {tags.length > 0 && (
             <div className="flex flex-wrap gap-1.5">
               {tags.map((t) => (
@@ -245,7 +271,6 @@ const BookmarkPanel: React.FC<BookmarkPanelProps> = ({
             </div>
           )}
 
-          {/* Tag input */}
           <div className="flex gap-2">
             <input
               ref={tagInputRef}
@@ -270,7 +295,6 @@ const BookmarkPanel: React.FC<BookmarkPanelProps> = ({
             )}
           </div>
 
-          {/* Existing-tag suggestions */}
           {tagSuggestions.length > 0 && (
             <div className="flex flex-wrap gap-1.5">
               <span className="w-full font-secondary text-[10px] text-white/20 uppercase tracking-[0.08em]">
@@ -323,19 +347,19 @@ const BookmarkPanel: React.FC<BookmarkPanelProps> = ({
             </p>
             <p className="font-secondary text-[11px] text-white/30 truncate">
               {appName}
-              {folder !== "Saved" ? ` · ${folder}` : ""}
             </p>
           </div>
         </div>
       </div>
 
-      {/* ── Footer ── */}
+      {/* Footer */}
       <div className="shrink-0 px-5 py-4 border-t border-white/[0.07]">
         <button
           onClick={handleSave}
-          className="w-full h-10 rounded-full bg-gradient-to-r from-purple-600 to-blue-600 text-white font-secondary font-bold text-[13px] hover:opacity-90 active:scale-[0.98] transition-all"
+          disabled={!selectedBookmarkId}
+          className="w-full h-10 rounded-full bg-gradient-to-r from-purple-600 to-blue-600 text-white font-secondary font-bold text-[13px] hover:opacity-90 active:scale-[0.98] transition-all disabled:opacity-40 disabled:cursor-not-allowed"
         >
-          {saved ? "Update Collection" : "Save to Collection"}
+          {saved ? "Update" : "Save to Bookmark"}
         </button>
       </div>
     </motion.div>

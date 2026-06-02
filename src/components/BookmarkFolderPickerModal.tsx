@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Bookmark, Check, FolderOpen, Plus, X } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import { useBookmarks } from "@/hooks/useBookmarks";
+import { TPayloadAddScreen } from "@/api/user/bookmark/type";
 
 export interface ScreenToBookmark {
   id: string;
@@ -26,61 +27,71 @@ const BookmarkFolderPickerModal: React.FC<BookmarkFolderPickerModalProps> = ({
   onClose,
 }) => {
   const {
-    allFolders,
-    saveBookmark,
-    moveToFolder,
-    isBookmarked,
-    getBookmark,
-    createFolder,
+    bookmarks,
+    getScreenBookmarks,
+    createBookmark,
+    addScreen,
+    removeScreen,
   } = useBookmarks();
 
-  const [selectedFolder, setSelectedFolder] = useState("Saved");
-  const [showNewFolder, setShowNewFolder] = useState(false);
-  const [newFolderName, setNewFolderName] = useState("");
+  const [selectedBookmarkId, setSelectedBookmarkId] = useState<string>("");
+  const [showNewBookmark, setShowNewBookmark] = useState(false);
+  const [newBookmarkName, setNewBookmarkName] = useState("");
 
-  // Reset state whenever the modal opens for a new screen
   useEffect(() => {
     if (isOpen && screen) {
-      const existing = getBookmark(screen.id);
-      setSelectedFolder(existing?.folder ?? "Saved");
-      setShowNewFolder(false);
-      setNewFolderName("");
+      const inBookmarks = bookmarks.filter((b) =>
+        b.screens.some((s) => s.screenId === screen.id)
+      );
+      setSelectedBookmarkId(inBookmarks[0]?._id ?? bookmarks[0]?._id ?? "");
+      setShowNewBookmark(false);
+      setNewBookmarkName("");
     }
   }, [isOpen, screen?.id]);
 
   if (!screen) return null;
 
-  const orderedFolders = ["Saved", ...allFolders.filter((f) => f !== "Saved")];
+  const screenBookmarks = getScreenBookmarks(screen.id);
 
-  const handleCreateFolder = () => {
-    const name = newFolderName.trim();
+  const handleCreateBookmark = async () => {
+    const name = newBookmarkName.trim();
     if (!name) return;
-    createFolder(name);
-    setSelectedFolder(name);
-    setShowNewFolder(false);
-    setNewFolderName("");
+    const created = await createBookmark(name);
+    if (created) {
+      setSelectedBookmarkId(created._id);
+      setShowNewBookmark(false);
+      setNewBookmarkName("");
+    }
   };
 
   const handleSave = () => {
-    if (alreadySaved) {
-      // Moving an existing bookmark — preserve its note & tags
-      moveToFolder(screen.id, selectedFolder);
-    } else {
-      saveBookmark(
-        { id: screen.id, image: screen.image, name: screen.name },
-        screen.appId,
-        screen.appName,
-        selectedFolder,
-        "",
-        [],
-        screen.moduleId,
-        screen.moduleName
-      );
+    if (!selectedBookmarkId) return;
+
+    const alreadyInSelected = screenBookmarks.some((b) => b._id === selectedBookmarkId);
+
+    if (!alreadyInSelected) {
+      const payload: TPayloadAddScreen = {
+        screenId: screen.id,
+        image: screen.image,
+        name: screen.name,
+        appId: screen.appId,
+        appName: screen.appName,
+        moduleId: screen.moduleId,
+        moduleName: screen.moduleName,
+      };
+      addScreen(selectedBookmarkId, payload);
     }
+
     onClose();
   };
 
-  const alreadySaved = isBookmarked(screen.id);
+  const handleRemoveFromBookmark = (bookmarkId: string) => {
+    removeScreen(bookmarkId, screen.id);
+    if (selectedBookmarkId === bookmarkId) {
+      const next = bookmarks.find((b) => b._id !== bookmarkId);
+      setSelectedBookmarkId(next?._id ?? "");
+    }
+  };
 
   return (
     <AnimatePresence>
@@ -111,7 +122,7 @@ const BookmarkFolderPickerModal: React.FC<BookmarkFolderPickerModalProps> = ({
                 </div>
                 <div>
                   <p className="font-secondary font-bold text-[14px] text-white leading-none">
-                    {alreadySaved ? "Move to Folder" : "Save to Folder"}
+                    Save to Bookmark
                   </p>
                   <p className="font-secondary text-[11px] text-white/35 mt-0.5 truncate max-w-[220px]">
                     {screen.name || screen.appName}
@@ -129,11 +140,7 @@ const BookmarkFolderPickerModal: React.FC<BookmarkFolderPickerModalProps> = ({
             {/* Screen preview */}
             <div className="flex items-center gap-3 px-5 py-4">
               <div className="w-12 h-[64px] rounded-[10px] overflow-hidden border border-white/[0.08] bg-white/[0.04] shrink-0">
-                <img
-                  src={screen.image}
-                  alt={screen.name}
-                  className="w-full h-full object-cover"
-                />
+                <img src={screen.image} alt={screen.name} className="w-full h-full object-cover" />
               </div>
               <div>
                 <p className="font-secondary font-semibold text-[13px] text-white truncate max-w-[270px]">
@@ -143,43 +150,69 @@ const BookmarkFolderPickerModal: React.FC<BookmarkFolderPickerModalProps> = ({
               </div>
             </div>
 
-            {/* Folder picker */}
+            {/* Bookmark picker */}
             <div className="px-5 pb-2">
               <p className="font-secondary text-[10px] font-bold text-white/30 uppercase tracking-[0.1em] mb-3">
-                Choose folder
+                Choose bookmark
               </p>
 
-              <div className="flex flex-col gap-1.5 max-h-[220px] overflow-y-auto [&::-webkit-scrollbar]:hidden [scrollbar-width:none]">
-                {orderedFolders.map((f) => (
-                  <button
-                    key={f}
-                    onClick={() => setSelectedFolder(f)}
-                    className={clsx(
-                      "flex items-center justify-between w-full px-4 py-2.5 rounded-[12px] text-left transition-all border",
-                      selectedFolder === f
-                        ? "bg-purple-600/20 border-purple-500/30 text-white"
-                        : "border-transparent bg-white/[0.04] text-white/50 hover:bg-white/[0.08] hover:text-white/80"
-                    )}
-                  >
-                    <span className="flex items-center gap-2.5 font-secondary text-[13px] font-medium">
-                      <FolderOpen
+              {bookmarks.length === 0 ? (
+                <p className="font-secondary text-[12px] text-white/30 italic mb-3">
+                  No bookmarks yet. Create one below.
+                </p>
+              ) : (
+                <div className="flex flex-col gap-1.5 max-h-[220px] overflow-y-auto [&::-webkit-scrollbar]:hidden [scrollbar-width:none]">
+                  {bookmarks.map((b) => {
+                    const inThis = screenBookmarks.some((sb) => sb._id === b._id);
+                    return (
+                      <button
+                        key={b._id}
+                        onClick={() => setSelectedBookmarkId(b._id)}
                         className={clsx(
-                          "w-3.5 h-3.5 shrink-0",
-                          selectedFolder === f ? "text-purple-400" : "text-white/25"
+                          "flex items-center justify-between w-full px-4 py-2.5 rounded-[12px] text-left transition-all border",
+                          selectedBookmarkId === b._id
+                            ? "bg-purple-600/20 border-purple-500/30 text-white"
+                            : "border-transparent bg-white/[0.04] text-white/50 hover:bg-white/[0.08] hover:text-white/80"
                         )}
-                      />
-                      {f}
-                    </span>
-                    {selectedFolder === f && (
-                      <Check className="w-3.5 h-3.5 text-purple-400 shrink-0" />
-                    )}
-                  </button>
-                ))}
-              </div>
+                      >
+                        <span className="flex items-center gap-2.5 font-secondary text-[13px] font-medium">
+                          <FolderOpen
+                            className={clsx(
+                              "w-3.5 h-3.5 shrink-0",
+                              selectedBookmarkId === b._id ? "text-purple-400" : "text-white/25"
+                            )}
+                          />
+                          {b.name}
+                          {inThis && (
+                            <span className="text-[11px] text-purple-300/60 font-normal">· saved</span>
+                          )}
+                        </span>
+                        <div className="flex items-center gap-1">
+                          {inThis && (
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleRemoveFromBookmark(b._id);
+                              }}
+                              title="Remove from this bookmark"
+                              className="w-5 h-5 rounded-full flex items-center justify-center hover:bg-red-500/20 transition-colors"
+                            >
+                              <X className="w-3 h-3 text-red-400/60 hover:text-red-400" />
+                            </button>
+                          )}
+                          {selectedBookmarkId === b._id && !inThis && (
+                            <Check className="w-3.5 h-3.5 text-purple-400 shrink-0" />
+                          )}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
 
-              {/* New folder */}
+              {/* New bookmark */}
               <AnimatePresence>
-                {showNewFolder ? (
+                {showNewBookmark ? (
                   <motion.div
                     initial={{ opacity: 0, y: -6 }}
                     animate={{ opacity: 1, y: 0 }}
@@ -189,20 +222,20 @@ const BookmarkFolderPickerModal: React.FC<BookmarkFolderPickerModalProps> = ({
                   >
                     <input
                       autoFocus
-                      value={newFolderName}
-                      onChange={(e) => setNewFolderName(e.target.value)}
+                      value={newBookmarkName}
+                      onChange={(e) => setNewBookmarkName(e.target.value)}
                       onKeyDown={(e) => {
-                        if (e.key === "Enter") handleCreateFolder();
+                        if (e.key === "Enter") handleCreateBookmark();
                         if (e.key === "Escape") {
-                          setShowNewFolder(false);
-                          setNewFolderName("");
+                          setShowNewBookmark(false);
+                          setNewBookmarkName("");
                         }
                       }}
-                      placeholder="Folder name..."
+                      placeholder="Bookmark name..."
                       className="flex-1 h-9 px-3 rounded-full bg-white/[0.06] border border-white/[0.12] text-white text-[12px] font-secondary outline-none focus:border-purple-400/60 transition-colors placeholder:text-white/20"
                     />
                     <button
-                      onClick={handleCreateFolder}
+                      onClick={handleCreateBookmark}
                       className="h-9 w-9 rounded-full bg-purple-600 flex items-center justify-center hover:bg-purple-500 transition-colors shrink-0"
                     >
                       <Check className="w-3.5 h-3.5 text-white" />
@@ -210,11 +243,11 @@ const BookmarkFolderPickerModal: React.FC<BookmarkFolderPickerModalProps> = ({
                   </motion.div>
                 ) : (
                   <button
-                    onClick={() => setShowNewFolder(true)}
+                    onClick={() => setShowNewBookmark(true)}
                     className="flex items-center gap-2 mt-2 w-full px-4 py-2.5 rounded-[12px] border border-dashed border-white/[0.12] text-white/35 hover:text-white/60 hover:border-purple-400/30 transition-all font-secondary text-[13px]"
                   >
                     <Plus className="w-3.5 h-3.5" />
-                    New folder
+                    New bookmark
                   </button>
                 )}
               </AnimatePresence>
@@ -224,9 +257,10 @@ const BookmarkFolderPickerModal: React.FC<BookmarkFolderPickerModalProps> = ({
             <div className="px-5 py-4 mt-2">
               <button
                 onClick={handleSave}
-                className="w-full h-10 rounded-full bg-gradient-to-r from-purple-600 to-blue-600 text-white font-secondary font-bold text-[13px] hover:opacity-90 transition-opacity"
+                disabled={!selectedBookmarkId}
+                className="w-full h-10 rounded-full bg-gradient-to-r from-purple-600 to-blue-600 text-white font-secondary font-bold text-[13px] hover:opacity-90 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed"
               >
-                Save to "{selectedFolder}"
+                Save to Bookmark
               </button>
             </div>
           </motion.div>

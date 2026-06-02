@@ -2,54 +2,67 @@ import clsx from "clsx";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Bookmark,
-  Check,
-  ChevronRight,
-  Edit2,
   FolderOpen,
   Search,
   Tag,
   Trash2,
   X,
 } from "lucide-react";
-import React, { useMemo, useRef, useState } from "react";
-import { BookmarkedScreen, useBookmarks } from "@/hooks/useBookmarks";
+import React, { useMemo, useState } from "react";
+import { useBookmarks } from "@/hooks/useBookmarks";
+import { TBookmark, TBookmarkScreen } from "@/api/user/bookmark/type";
 
 interface CollectionsModalProps {
   isOpen: boolean;
   onClose: () => void;
 }
 
-const CollectionsModal: React.FC<CollectionsModalProps> = ({
-  isOpen,
-  onClose,
-}) => {
-  const {
-    bookmarks,
-    allFolders,
-    allTags,
-    byFolder,
-    removeBookmark,
-  } = useBookmarks();
+type FlatScreen = TBookmarkScreen & { bookmarkId: string; bookmarkName: string };
 
-  const [activeFolder, setActiveFolder] = useState<string | null>(null);
+const CollectionsModal: React.FC<CollectionsModalProps> = ({ isOpen, onClose }) => {
+  const { bookmarks, removeScreen } = useBookmarks();
+
+  const [activeBookmarkId, setActiveBookmarkId] = useState<string | null>(null);
   const [activeTag, setActiveTag] = useState<string | null>(null);
   const [search, setSearch] = useState("");
 
+  const allScreensFlat: FlatScreen[] = useMemo(
+    () =>
+      bookmarks.flatMap((b) =>
+        b.screens.map((s) => ({ ...s, bookmarkId: b._id, bookmarkName: b.name }))
+      ),
+    [bookmarks]
+  );
+
+  const allTags = useMemo(() => {
+    const set = new Set<string>();
+    allScreensFlat.forEach((s) => s.tags.forEach((t) => set.add(t)));
+    return Array.from(set).sort();
+  }, [allScreensFlat]);
+
+  const totalScreens = allScreensFlat.length;
+
   const filtered = useMemo(() => {
-    let items = activeFolder ? (byFolder.get(activeFolder) ?? []) : bookmarks;
-    if (activeTag) items = items.filter((b) => b.tags.includes(activeTag));
+    let items = activeBookmarkId
+      ? allScreensFlat.filter((s) => s.bookmarkId === activeBookmarkId)
+      : allScreensFlat;
+
+    if (activeTag) items = items.filter((s) => s.tags.includes(activeTag));
+
     const q = search.trim().toLowerCase();
     if (q) {
       items = items.filter(
-        (b) =>
-          b.name.toLowerCase().includes(q) ||
-          b.appName.toLowerCase().includes(q) ||
-          b.note.toLowerCase().includes(q) ||
-          b.tags.some((t) => t.includes(q))
+        (s) =>
+          s.name?.toLowerCase().includes(q) ||
+          s.appName?.toLowerCase().includes(q) ||
+          s.note?.toLowerCase().includes(q) ||
+          s.tags.some((t) => t.includes(q))
       );
     }
-    return [...items].sort((a, b) => b.savedAt - a.savedAt);
-  }, [bookmarks, byFolder, activeFolder, activeTag, search]);
+    return [...items].sort(
+      (a, b) => new Date(b.savedAt).getTime() - new Date(a.savedAt).getTime()
+    );
+  }, [allScreensFlat, activeBookmarkId, activeTag, search]);
 
   return (
     <AnimatePresence>
@@ -73,7 +86,7 @@ const CollectionsModal: React.FC<CollectionsModalProps> = ({
             style={{ height: "85vh" }}
             onClick={(e) => e.stopPropagation()}
           >
-            {/* ── Modal Header ── */}
+            {/* Header */}
             <div className="flex items-center justify-between px-6 py-4 border-b border-white/[0.07] shrink-0">
               <div className="flex items-center gap-3">
                 <div className="w-9 h-9 rounded-full bg-purple-600/20 border border-purple-500/20 flex items-center justify-center">
@@ -84,8 +97,8 @@ const CollectionsModal: React.FC<CollectionsModalProps> = ({
                     My Collections
                   </h2>
                   <p className="font-secondary text-[11px] text-white/30 mt-0.5">
-                    {bookmarks.length}{" "}
-                    {bookmarks.length === 1 ? "screen" : "screens"} saved
+                    {totalScreens} {totalScreens === 1 ? "screen" : "screens"} in{" "}
+                    {bookmarks.length} {bookmarks.length === 1 ? "bookmark" : "bookmarks"}
                   </p>
                 </div>
               </div>
@@ -97,16 +110,16 @@ const CollectionsModal: React.FC<CollectionsModalProps> = ({
               </button>
             </div>
 
-            {/* ── Body ── */}
+            {/* Body */}
             <div className="flex flex-1 min-h-0 overflow-hidden">
               {/* Sidebar */}
               <div className="w-[200px] shrink-0 border-r border-white/[0.06] flex flex-col py-4 overflow-y-auto [&::-webkit-scrollbar]:hidden [scrollbar-width:none]">
                 {/* All */}
                 <button
-                  onClick={() => setActiveFolder(null)}
+                  onClick={() => setActiveBookmarkId(null)}
                   className={clsx(
                     "flex items-center justify-between px-4 py-2 mx-2 rounded-[10px] text-left transition-colors text-[13px] font-secondary",
-                    !activeFolder
+                    !activeBookmarkId
                       ? "bg-white/[0.08] text-white font-semibold"
                       : "text-white/40 hover:text-white/70"
                   )}
@@ -118,28 +131,25 @@ const CollectionsModal: React.FC<CollectionsModalProps> = ({
                   <span
                     className={clsx(
                       "text-[11px] px-1.5 py-0.5 rounded-full font-bold",
-                      !activeFolder
-                        ? "bg-white/[0.12] text-white"
-                        : "text-white/30"
+                      !activeBookmarkId ? "bg-white/[0.12] text-white" : "text-white/30"
                     )}
                   >
-                    {bookmarks.length}
+                    {totalScreens}
                   </span>
                 </button>
 
-                {allFolders.length > 0 && (
+                {bookmarks.length > 0 && (
                   <p className="mt-5 mb-2 px-6 font-secondary text-[10px] font-bold uppercase tracking-[0.12em] text-white/25">
-                    Folders
+                    Bookmarks
                   </p>
                 )}
 
-                {allFolders.map((f) => {
-                  const count = byFolder.get(f)?.length ?? 0;
-                  const active = activeFolder === f;
+                {bookmarks.map((b) => {
+                  const active = activeBookmarkId === b._id;
                   return (
                     <button
-                      key={f}
-                      onClick={() => setActiveFolder(active ? null : f)}
+                      key={b._id}
+                      onClick={() => setActiveBookmarkId(active ? null : b._id)}
                       className={clsx(
                         "flex items-center justify-between px-4 py-2 mx-2 rounded-[10px] text-left transition-colors text-[13px] font-secondary",
                         active
@@ -149,17 +159,15 @@ const CollectionsModal: React.FC<CollectionsModalProps> = ({
                     >
                       <span className="flex items-center gap-2 min-w-0">
                         <FolderOpen className="w-3.5 h-3.5 shrink-0" />
-                        <span className="truncate">{f}</span>
+                        <span className="truncate">{b.name}</span>
                       </span>
                       <span
                         className={clsx(
                           "shrink-0 text-[11px] px-1.5 py-0.5 rounded-full font-bold",
-                          active
-                            ? "bg-white/[0.12] text-white"
-                            : "text-white/30"
+                          active ? "bg-white/[0.12] text-white" : "text-white/30"
                         )}
                       >
-                        {count}
+                        {b.screens.length}
                       </span>
                     </button>
                   );
@@ -174,9 +182,7 @@ const CollectionsModal: React.FC<CollectionsModalProps> = ({
                       {allTags.map((t) => (
                         <button
                           key={t}
-                          onClick={() =>
-                            setActiveTag(activeTag === t ? null : t)
-                          }
+                          onClick={() => setActiveTag(activeTag === t ? null : t)}
                           className={clsx(
                             "h-6 px-2.5 rounded-full text-[11px] font-secondary font-medium transition-all border",
                             activeTag === t
@@ -214,15 +220,14 @@ const CollectionsModal: React.FC<CollectionsModalProps> = ({
                     )}
                   </div>
 
-                  {/* Active filter badges */}
-                  {(activeFolder || activeTag) && (
+                  {(activeBookmarkId || activeTag) && (
                     <div className="flex items-center gap-2 flex-wrap">
-                      {activeFolder && (
+                      {activeBookmarkId && (
                         <span className="flex items-center gap-1 h-7 px-2.5 rounded-full bg-white/[0.06] border border-white/10 text-[12px] font-secondary text-white/50">
                           <FolderOpen className="w-3 h-3" />
-                          {activeFolder}
+                          {bookmarks.find((b) => b._id === activeBookmarkId)?.name}
                           <button
-                            onClick={() => setActiveFolder(null)}
+                            onClick={() => setActiveBookmarkId(null)}
                             className="hover:text-white/80 transition-colors ml-0.5"
                           >
                             <X className="w-2.5 h-2.5" />
@@ -244,8 +249,7 @@ const CollectionsModal: React.FC<CollectionsModalProps> = ({
                   )}
 
                   <span className="text-[12px] font-secondary text-white/20 shrink-0 ml-auto">
-                    {filtered.length}{" "}
-                    {filtered.length === 1 ? "screen" : "screens"}
+                    {filtered.length} {filtered.length === 1 ? "screen" : "screens"}
                   </span>
                 </div>
 
@@ -258,12 +262,10 @@ const CollectionsModal: React.FC<CollectionsModalProps> = ({
                       </div>
                       <div>
                         <p className="font-secondary font-semibold text-[16px] text-white/40">
-                          {bookmarks.length === 0
-                            ? "No saves yet"
-                            : "Nothing matches"}
+                          {totalScreens === 0 ? "No saves yet" : "Nothing matches"}
                         </p>
                         <p className="font-secondary text-[13px] text-white/20 mt-1">
-                          {bookmarks.length === 0
+                          {totalScreens === 0
                             ? "Save screens from any app or module to start building your collection"
                             : "Try adjusting your filters or search term"}
                         </p>
@@ -271,11 +273,11 @@ const CollectionsModal: React.FC<CollectionsModalProps> = ({
                     </div>
                   ) : (
                     <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-                      {filtered.map((b) => (
-                        <BookmarkCard
-                          key={b.id}
-                          bookmark={b}
-                          onRemove={() => removeBookmark(b.id)}
+                      {filtered.map((s) => (
+                        <ScreenCard
+                          key={`${s.bookmarkId}-${s.screenId}`}
+                          screen={s}
+                          onRemove={() => removeScreen(s.bookmarkId, s.screenId)}
                         />
                       ))}
                     </div>
@@ -290,11 +292,10 @@ const CollectionsModal: React.FC<CollectionsModalProps> = ({
   );
 };
 
-/* ── BookmarkCard ── */
-const BookmarkCard: React.FC<{
-  bookmark: BookmarkedScreen;
+const ScreenCard: React.FC<{
+  screen: FlatScreen;
   onRemove: () => void;
-}> = ({ bookmark, onRemove }) => {
+}> = ({ screen, onRemove }) => {
   const [hovered, setHovered] = useState(false);
 
   return (
@@ -303,17 +304,14 @@ const BookmarkCard: React.FC<{
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
     >
-      {/* Thumbnail */}
       <div className="relative rounded-[14px] overflow-hidden border border-white/[0.07] bg-white/[0.03]">
-        {/* TODO: [BACKEND TEAM] If image is stored as a relative path, wrap with getImageUrl() here */}
         <img
-          src={bookmark.image}
-          alt={bookmark.name}
+          src={screen.image}
+          alt={screen.name}
           className="w-full aspect-[9/19.5] object-cover"
           loading="lazy"
         />
 
-        {/* Hover overlay */}
         <AnimatePresence>
           {hovered && (
             <motion.div
@@ -323,12 +321,11 @@ const BookmarkCard: React.FC<{
               transition={{ duration: 0.15 }}
               className="absolute inset-0 bg-black/65 flex flex-col justify-end p-3"
             >
-              {bookmark.note && (
+              {screen.note && (
                 <p className="font-secondary text-[11px] text-white/70 line-clamp-3 leading-[1.5]">
-                  {bookmark.note}
+                  {screen.note}
                 </p>
               )}
-              {/* Remove button */}
               <button
                 onClick={(e) => {
                   e.stopPropagation();
@@ -343,21 +340,17 @@ const BookmarkCard: React.FC<{
         </AnimatePresence>
       </div>
 
-      {/* Card info */}
       <div className="flex flex-col gap-1 px-0.5">
         <p className="font-secondary text-[12px] text-white/60 truncate">
-          {bookmark.name || bookmark.appName}
+          {screen.name || screen.appName}
         </p>
         <div className="flex items-center gap-1.5 flex-wrap">
           <span className="flex items-center gap-1 text-[10px] font-secondary text-white/25">
             <FolderOpen className="w-2.5 h-2.5 shrink-0" />
-            {bookmark.folder}
+            {screen.bookmarkName}
           </span>
-          {bookmark.tags.slice(0, 2).map((t) => (
-            <span
-              key={t}
-              className="text-[10px] font-secondary text-purple-400/50"
-            >
+          {screen.tags.slice(0, 2).map((t) => (
+            <span key={t} className="text-[10px] font-secondary text-purple-400/50">
               #{t}
             </span>
           ))}

@@ -178,12 +178,7 @@ const URL_API = {
     BOOKMARK: {
       V1: {
         BASE: "/api/v1/user/bookmarks",
-        GET_LIST: "/api/v1/user/bookmarks",
-        GET_FOLDERS: "/api/v1/user/bookmarks/folders",
-        GET_TAGS: "/api/v1/user/bookmarks/tags",
-        SAVE: "/api/v1/user/bookmarks",
-        FOLDERS: "/api/v1/user/bookmarks/folders",
-        CREATE_FOLDER: "/api/v1/user/bookmarks/folders/new",
+        CHECK: "/api/v1/user/bookmarks/check",
       },
     },
   },

@@ -296,7 +296,7 @@ export default function Profile() {
             {activeTab === "overview" && (
               <div className="flex flex-col gap-6">
                 {/* Preview switcher */}
-                <div className="bg-white rounded-2xl border border-[#EBEBEB] p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                {/* <div className="bg-white rounded-2xl border border-[#EBEBEB] p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
                   <div>
                     <p className="font-secondary font-semibold text-[14px] text-[#0F0F0F]">
                       Preview Membership View
@@ -329,27 +329,27 @@ export default function Profile() {
                       Paid
                     </button>
                   </div>
-                </div>
+                </div> */}
 
                 {/* Quick Actions */}
                 <div className="bg-white rounded-2xl border border-[#EBEBEB] overflow-hidden">
                   <div className="px-6 py-4 border-b border-[#F0F0F0]">
                     <h2 className="font-secondary font-bold text-[15px] text-[#0F0F0F]">Quick Actions</h2>
                   </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#F0F0F0]">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-[#F0F0F0]">
                     {[
                       { icon: Bookmark, label: "My Bookmarks", desc: "View saved screens", to: "/bookmarks", color: "text-purple-600" },
                       { icon: Package, label: "Browse Apps", desc: "Explore all apps", to: "/", color: "text-blue-500" },
-                      {
-                        icon: ExternalLink,
-                        label: "Request Screen",
-                        desc: isPaidPreview
-                          ? "Ask for a new capture"
-                          : "Premium only",
-                        to: "/request",
-                        color: isPaidPreview ? "text-emerald-500" : "text-[#BDBDBD]",
-                        requiresPaid: true,
-                      },
+                      // {
+                      //   icon: ExternalLink,
+                      //   label: "Request Screen",
+                      //   desc: isPaidPreview
+                      //     ? "Ask for a new capture"
+                      //     : "Premium only",
+                      //   to: "/request",
+                      //   color: isPaidPreview ? "text-emerald-500" : "text-[#BDBDBD]",
+                      //   requiresPaid: true,
+                      // },
                     ].map((action) => (
                       <Link
                         key={action.label}

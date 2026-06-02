@@ -7,7 +7,6 @@ import {
   Check,
   ChevronRight,
   FolderOpen,
-  FolderPlus,
   LayoutGrid,
   Pencil,
   Plus,
@@ -23,9 +22,9 @@ import BookmarkFolderPickerModal, {
 } from "@/components/BookmarkFolderPickerModal";
 import BookmarkAppCard from "@/components/BookmarkAppCard";
 import { useBookmarks } from "@/hooks/useBookmarks";
+import { TBookmark, TBookmarkScreen } from "@/api/user/bookmark/type";
 import clsx from "clsx";
 
-/* ── tiny modal wrapper ───────────────────────────────────── */
 function ConfirmModal({
   title,
   description,
@@ -51,12 +50,8 @@ function ConfirmModal({
       >
         <div className="flex items-start justify-between">
           <div className="flex flex-col gap-1">
-            <p className="font-secondary font-bold text-[16px] text-[#0F0F0F]">
-              {title}
-            </p>
-            <p className="font-secondary text-[13px] text-[#666] leading-[1.6]">
-              {description}
-            </p>
+            <p className="font-secondary font-bold text-[16px] text-[#0F0F0F]">{title}</p>
+            <p className="font-secondary text-[13px] text-[#666] leading-[1.6]">{description}</p>
           </div>
           <button
             onClick={onCancel}
@@ -84,7 +79,6 @@ function ConfirmModal({
   );
 }
 
-/* ── inline rename input ──────────────────────────────────── */
 function RenameInput({
   value,
   onSave,
@@ -129,122 +123,123 @@ function RenameInput({
   );
 }
 
-/* ── main page ────────────────────────────────────────────── */
 const BookmarksPage: React.FC = () => {
   const [isOpenAuth, setIsOpenAuth] = useState(false);
-  const [activeFolder, setActiveFolder] = useState<string>("All");
-  const [pickerScreen, setPickerScreen] = useState<ScreenToBookmark | null>(
-    null,
-  );
-
-  // folder CRUD state
-  const [renamingFolder, setRenamingFolder] = useState<string | null>(null);
-  const [deletingFolder, setDeletingFolder] = useState<string | null>(null);
-  const [showNewFolderInput, setShowNewFolderInput] = useState(false);
-  const [newFolderName, setNewFolderName] = useState("");
+  const [activeBookmarkId, setActiveBookmarkId] = useState<string>("all");
+  const [pickerScreen, setPickerScreen] = useState<ScreenToBookmark | null>(null);
+  const [renamingId, setRenamingId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [showNewBookmarkInput, setShowNewBookmarkInput] = useState(false);
+  const [newBookmarkName, setNewBookmarkName] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
-  const newFolderInputRef = useRef<HTMLInputElement>(null);
+  const newBookmarkInputRef = useRef<HTMLInputElement>(null);
 
   const {
     bookmarks,
     isLoading,
-    allFolders,
-    createFolder,
-    removeBookmark,
-    updateNote,
-    renameFolder,
-    deleteFolder,
+    createBookmark,
+    renameBookmark,
+    deleteBookmark,
+    removeScreen,
+    updateScreenNote,
   } = useBookmarks();
 
-  // Group visible bookmarks by appId → for app cards
-  const groupedByApp = (list: typeof bookmarks) => {
-    const map = new Map<
-      string,
-      { appId: string; appName: string; screens: typeof bookmarks }
-    >();
-    list.forEach((b) => {
-      const existing = map.get(b.appId);
-      if (existing) {
-        existing.screens.push(b);
-      } else {
-        map.set(b.appId, { appId: b.appId, appName: b.appName, screens: [b] });
-      }
-    });
-    return Array.from(map.values());
-  };
-
-  // Ordered sidebar folders: "All" (virtual) then "Saved" then the rest
-  const sidebarFolders = [
-    "All",
-    "Saved",
-    ...allFolders.filter((f) => f !== "Saved"),
-  ];
-  const uniqueSidebar = Array.from(new Set(sidebarFolders));
-
-  // If activeFolder was deleted, fall back to "All"
   useEffect(() => {
-    if (activeFolder !== "All" && !allFolders.includes(activeFolder)) {
-      setActiveFolder("All");
+    if (showNewBookmarkInput) newBookmarkInputRef.current?.focus();
+  }, [showNewBookmarkInput]);
+
+  // If active bookmark was deleted, fall back to "all"
+  useEffect(() => {
+    if (activeBookmarkId !== "all" && !bookmarks.some((b) => b._id === activeBookmarkId)) {
+      setActiveBookmarkId("all");
     }
-  }, [allFolders, activeFolder]);
+  }, [bookmarks, activeBookmarkId]);
 
-  useEffect(() => {
-    if (showNewFolderInput) newFolderInputRef.current?.focus();
-  }, [showNewFolderInput]);
+  const activeBookmark: TBookmark | null =
+    activeBookmarkId === "all"
+      ? null
+      : bookmarks.find((b) => b._id === activeBookmarkId) ?? null;
 
-  const visibleBookmarksByFolder =
-    activeFolder === "All"
-      ? bookmarks
-      : bookmarks.filter((b) => b.folder === activeFolder);
+  // Screens to display
+  const allScreensFlat: (TBookmarkScreen & { bookmarkId: string })[] = bookmarks.flatMap((b) =>
+    b.screens.map((s) => ({ ...s, bookmarkId: b._id }))
+  );
+
+  const visibleScreens =
+    activeBookmarkId === "all"
+      ? allScreensFlat
+      : (activeBookmark?.screens ?? []).map((s) => ({
+          ...s,
+          bookmarkId: activeBookmarkId,
+        }));
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
-
-  const visibleBookmarks =
+  const filteredScreens =
     normalizedQuery.length === 0
-      ? visibleBookmarksByFolder
-      : visibleBookmarksByFolder.filter((b) => {
-          const screenName = b.name?.toLowerCase() ?? "";
-          const note = b.note?.toLowerCase() ?? "";
+      ? visibleScreens
+      : visibleScreens.filter((s) => {
           return (
-            screenName.includes(normalizedQuery) ||
-            note.includes(normalizedQuery)
+            s.name?.toLowerCase().includes(normalizedQuery) ||
+            s.note?.toLowerCase().includes(normalizedQuery)
           );
         });
 
-  const countFor = (folder: string) =>
-    folder === "All"
-      ? bookmarks.length
-      : bookmarks.filter((b) => b.folder === folder).length;
+  // Group by app
+  type GroupedApp = {
+    bookmarkId: string;
+    appId: string;
+    appName: string;
+    screens: (TBookmarkScreen & { bookmarkId: string })[];
+  };
 
-  const handleCreateFolder = () => {
-    const name = newFolderName.trim();
+  const groupedByApp = (() => {
+    const map = new Map<string, GroupedApp>();
+    filteredScreens.forEach((s) => {
+      const key = `${s.bookmarkId}__${s.appId}`;
+      const existing = map.get(key);
+      if (existing) {
+        existing.screens.push(s);
+      } else {
+        map.set(key, {
+          bookmarkId: s.bookmarkId,
+          appId: s.appId,
+          appName: s.appName,
+          screens: [s],
+        });
+      }
+    });
+    return Array.from(map.values());
+  })();
+
+  const totalScreenCount = bookmarks.reduce((acc, b) => acc + b.screens.length, 0);
+
+  const handleCreateBookmark = async () => {
+    const name = newBookmarkName.trim();
     if (!name) return;
-    createFolder(name);
-    setActiveFolder(name);
-    setShowNewFolderInput(false);
-    setNewFolderName("");
-  };
-
-  const handleRenameFolder = (oldName: string, newName: string) => {
-    const trimmed = newName.trim();
-    if (trimmed && trimmed !== oldName) {
-      renameFolder(oldName, trimmed);
-      if (activeFolder === oldName) setActiveFolder(trimmed);
+    const created = await createBookmark(name);
+    if (created) {
+      setActiveBookmarkId(created._id);
+      setShowNewBookmarkInput(false);
+      setNewBookmarkName("");
     }
-    setRenamingFolder(null);
   };
 
-  const handleDeleteFolder = (name: string) => {
-    deleteFolder(name, false); // move screens to "Saved"
-    setDeletingFolder(null);
-    if (activeFolder === name) setActiveFolder("Saved");
+  const handleRename = (id: string, newName: string) => {
+    const trimmed = newName.trim();
+    if (trimmed) renameBookmark(id, trimmed);
+    setRenamingId(null);
+  };
+
+  const handleDelete = (id: string) => {
+    deleteBookmark(id);
+    setDeletingId(null);
   };
 
   return (
     <>
       <SEO
         title="My Bookmarks – UIBite"
-        description="View your saved screens and UI inspirations, organized by folder."
+        description="View your saved screens and UI inspirations, organized in bookmarks."
         keywords="UIBite bookmarks, saved screens, UI inspiration"
       />
 
@@ -254,7 +249,7 @@ const BookmarksPage: React.FC = () => {
         onOpenAuthModal={() => setIsOpenAuth(true)}
       />
 
-      {/* Page top bar */}
+      {/* Top bar */}
       <section className="w-full bg-[#0C0C0C] pt-[100px] pb-0">
         <div className="w-full flex justify-center px-4 md:px-0">
           <div className="w-full max-w-[1200px] py-8">
@@ -267,8 +262,8 @@ const BookmarksPage: React.FC = () => {
                   My Bookmarks
                 </h1>
                 <p className="font-secondary text-[13px] text-white/35 mt-0.5">
-                  {bookmarks.length} screen{bookmarks.length !== 1 ? "s" : ""} ·{" "}
-                  {allFolders.length} folder{allFolders.length !== 1 ? "s" : ""}
+                  {totalScreenCount} screen{totalScreenCount !== 1 ? "s" : ""} ·{" "}
+                  {bookmarks.length} bookmark{bookmarks.length !== 1 ? "s" : ""}
                 </p>
               </div>
             </div>
@@ -280,28 +275,25 @@ const BookmarksPage: React.FC = () => {
       <section className="w-full bg-[#F7F7F7] min-h-[70vh]">
         <div className="w-full flex justify-center px-4 md:px-0">
           <div className="w-full max-w-[1200px] flex flex-col md:flex-row gap-0 py-8">
-            {/* ── Left sidebar — folders ── */}
+
+            {/* Sidebar */}
             <aside className="w-full md:w-[220px] shrink-0 mb-6 md:mb-0 md:mr-8">
               <div className="bg-white rounded-[20px] border border-[#EBEBEB] overflow-hidden shadow-sm">
-                {/* Sidebar header */}
                 <div className="flex items-center justify-between px-4 py-3 border-b border-[#F0F0F0]">
                   <p className="font-secondary font-semibold text-[12px] text-[#999] uppercase tracking-[0.1em]">
-                    Folders
+                    Bookmarks
                   </p>
                   <button
-                    onClick={() => {
-                      setShowNewFolderInput(true);
-                    }}
-                    title="New folder"
+                    onClick={() => setShowNewBookmarkInput(true)}
+                    title="New bookmark"
                     className="w-6 h-6 rounded-lg bg-[#F5F5F5] hover:bg-purple-100 flex items-center justify-center transition-colors group"
                   >
                     <Plus className="w-3.5 h-3.5 text-[#AAA] group-hover:text-purple-600 transition-colors" />
                   </button>
                 </div>
 
-                {/* New folder input */}
                 <AnimatePresence>
-                  {showNewFolderInput && (
+                  {showNewBookmarkInput && (
                     <motion.div
                       initial={{ opacity: 0, height: 0 }}
                       animate={{ opacity: 1, height: "auto" }}
@@ -310,31 +302,31 @@ const BookmarksPage: React.FC = () => {
                       className="px-3 py-2 border-b border-[#F0F0F0] overflow-hidden"
                     >
                       <div className="flex items-center gap-1.5">
-                        <FolderPlus className="w-3.5 h-3.5 text-purple-400 shrink-0" />
+                        <FolderOpen className="w-3.5 h-3.5 text-purple-400 shrink-0" />
                         <input
-                          ref={newFolderInputRef}
-                          value={newFolderName}
-                          onChange={(e) => setNewFolderName(e.target.value)}
+                          ref={newBookmarkInputRef}
+                          value={newBookmarkName}
+                          onChange={(e) => setNewBookmarkName(e.target.value)}
                           onKeyDown={(e) => {
-                            if (e.key === "Enter") handleCreateFolder();
+                            if (e.key === "Enter") handleCreateBookmark();
                             if (e.key === "Escape") {
-                              setShowNewFolderInput(false);
-                              setNewFolderName("");
+                              setShowNewBookmarkInput(false);
+                              setNewBookmarkName("");
                             }
                           }}
-                          placeholder="Folder name..."
+                          placeholder="Bookmark name..."
                           className="flex-1 h-7 px-2 rounded-lg border border-purple-300 font-secondary text-[12px] outline-none text-[#0F0F0F] bg-white"
                         />
                         <button
-                          onClick={handleCreateFolder}
+                          onClick={handleCreateBookmark}
                           className="w-6 h-6 rounded-full bg-purple-600 flex items-center justify-center hover:bg-purple-500 transition-colors shrink-0"
                         >
                           <Check className="w-3 h-3 text-white" />
                         </button>
                         <button
                           onClick={() => {
-                            setShowNewFolderInput(false);
-                            setNewFolderName("");
+                            setShowNewBookmarkInput(false);
+                            setNewBookmarkName("");
                           }}
                           className="w-6 h-6 rounded-full bg-[#F0F0F0] flex items-center justify-center hover:bg-[#E0E0E0] transition-colors shrink-0"
                         >
@@ -345,91 +337,112 @@ const BookmarksPage: React.FC = () => {
                   )}
                 </AnimatePresence>
 
-                {/* Folder list */}
                 <ul className="py-1.5">
-                  {uniqueSidebar.map((folder) => {
-                    const count = countFor(folder);
-                    const isActive = activeFolder === folder;
-                    const isProtected = folder === "All" || folder === "Saved";
-                    const isRenaming = renamingFolder === folder;
+                  {/* "All" virtual entry */}
+                  <li>
+                    <div
+                      className={clsx(
+                        "group flex items-center gap-2 px-3 py-2.5 mx-1.5 rounded-[12px] cursor-pointer transition-all",
+                        activeBookmarkId === "all"
+                          ? "bg-purple-50 text-purple-700"
+                          : "text-[#444] hover:bg-[#F5F5F5]"
+                      )}
+                      onClick={() => setActiveBookmarkId("all")}
+                    >
+                      <LayoutGrid
+                        className={clsx(
+                          "w-3.5 h-3.5 shrink-0",
+                          activeBookmarkId === "all" ? "text-purple-500" : "text-[#BBB]"
+                        )}
+                      />
+                      <span
+                        className={clsx(
+                          "flex-1 font-secondary text-[13px] truncate",
+                          activeBookmarkId === "all" ? "font-semibold" : "font-medium"
+                        )}
+                      >
+                        All
+                      </span>
+                      <span
+                        className={clsx(
+                          "font-secondary text-[11px] shrink-0",
+                          activeBookmarkId === "all" ? "text-purple-400" : "text-[#CCC]"
+                        )}
+                      >
+                        {totalScreenCount}
+                      </span>
+                    </div>
+                  </li>
+
+                  {bookmarks.map((bookmark) => {
+                    const isActive = activeBookmarkId === bookmark._id;
+                    const isRenaming = renamingId === bookmark._id;
 
                     return (
-                      <li key={folder}>
+                      <li key={bookmark._id}>
                         <div
                           className={clsx(
                             "group flex items-center gap-2 px-3 py-2.5 mx-1.5 rounded-[12px] cursor-pointer transition-all",
                             isActive
                               ? "bg-purple-50 text-purple-700"
-                              : "text-[#444] hover:bg-[#F5F5F5]",
+                              : "text-[#444] hover:bg-[#F5F5F5]"
                           )}
-                          onClick={() => !isRenaming && setActiveFolder(folder)}
+                          onClick={() => !isRenaming && setActiveBookmarkId(bookmark._id)}
                         >
-                          {folder === "All" ? (
-                            <LayoutGrid
-                              className={clsx(
-                                "w-3.5 h-3.5 shrink-0",
-                                isActive ? "text-purple-500" : "text-[#BBB]",
-                              )}
-                            />
-                          ) : (
-                            <FolderOpen
-                              className={clsx(
-                                "w-3.5 h-3.5 shrink-0",
-                                isActive ? "text-purple-500" : "text-[#BBB]",
-                              )}
-                            />
-                          )}
+                          <FolderOpen
+                            className={clsx(
+                              "w-3.5 h-3.5 shrink-0",
+                              isActive ? "text-purple-500" : "text-[#BBB]"
+                            )}
+                          />
 
                           {isRenaming ? (
                             <RenameInput
-                              value={folder}
-                              onSave={(v) => handleRenameFolder(folder, v)}
-                              onCancel={() => setRenamingFolder(null)}
+                              value={bookmark.name}
+                              onSave={(v) => handleRename(bookmark._id, v)}
+                              onCancel={() => setRenamingId(null)}
                             />
                           ) : (
                             <>
                               <span
                                 className={clsx(
                                   "flex-1 font-secondary text-[13px] truncate",
-                                  isActive ? "font-semibold" : "font-medium",
+                                  isActive ? "font-semibold" : "font-medium"
                                 )}
                               >
-                                {folder}
+                                {bookmark.name}
                               </span>
                               <span
                                 className={clsx(
                                   "font-secondary text-[11px] shrink-0",
-                                  isActive ? "text-purple-400" : "text-[#CCC]",
+                                  isActive ? "text-purple-400" : "text-[#CCC]"
                                 )}
                               >
-                                {count}
+                                {bookmark.screens.length}
                               </span>
 
-                              {/* Actions — only show on non-protected folders, on hover */}
-                              {!isProtected && (
-                                <div className="hidden group-hover:flex items-center gap-0.5 shrink-0">
-                                  <button
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      setRenamingFolder(folder);
-                                    }}
-                                    title="Rename"
-                                    className="w-5 h-5 rounded-md flex items-center justify-center hover:bg-purple-100 transition-colors"
-                                  >
-                                    <Pencil className="w-3 h-3 text-[#888] hover:text-purple-600" />
-                                  </button>
-                                  <button
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      setDeletingFolder(folder);
-                                    }}
-                                    title="Delete folder"
-                                    className="w-5 h-5 rounded-md flex items-center justify-center hover:bg-red-50 transition-colors"
-                                  >
-                                    <Trash2 className="w-3 h-3 text-[#888] hover:text-red-500" />
-                                  </button>
-                                </div>
-                              )}
+                              <div className="hidden group-hover:flex items-center gap-0.5 shrink-0">
+                                <button
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setRenamingId(bookmark._id);
+                                  }}
+                                  title="Rename"
+                                  className="w-5 h-5 rounded-md flex items-center justify-center hover:bg-purple-100 transition-colors"
+                                >
+                                  <Pencil className="w-3 h-3 text-[#888] hover:text-purple-600" />
+                                </button>
+                                <button
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setDeletingId(bookmark._id);
+                                  }}
+                                  title="Delete bookmark"
+                                  className="w-5 h-5 rounded-md flex items-center justify-center hover:bg-red-50 transition-colors"
+                                >
+                                  <Trash2 className="w-3 h-3 text-[#888] hover:text-red-500" />
+                                </button>
+                              </div>
                             </>
                           )}
                         </div>
@@ -438,33 +451,30 @@ const BookmarksPage: React.FC = () => {
                   })}
                 </ul>
 
-                {/* New folder CTA at bottom */}
                 <div className="px-3 pb-3 pt-1 border-t border-[#F0F0F0]">
                   <button
-                    onClick={() => setShowNewFolderInput(true)}
+                    onClick={() => setShowNewBookmarkInput(true)}
                     className="w-full flex items-center gap-2 px-3 py-2 rounded-[12px] border border-dashed border-[#DDD] text-[#AAA] hover:border-purple-300 hover:text-purple-500 transition-all font-secondary text-[12px]"
                   >
                     <Plus className="w-3.5 h-3.5" />
-                    New folder
+                    New bookmark
                   </button>
                 </div>
               </div>
             </aside>
 
-            {/* ── Right panel — screens ── */}
+            {/* Main content */}
             <div className="flex-1 min-w-0">
-              {/* Panel header */}
               <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-5">
                 <div className="flex items-center gap-2">
-                  {activeFolder !== "All" && (
+                  {activeBookmarkId !== "all" && (
                     <FolderOpen className="w-4 h-4 text-[#888]" />
                   )}
                   <h2 className="font-secondary font-bold text-[18px] text-[#1A1A1A]">
-                    {activeFolder}
+                    {activeBookmarkId === "all" ? "All" : activeBookmark?.name ?? ""}
                   </h2>
                   <span className="font-secondary text-[13px] text-[#AAA]">
-                    · {visibleBookmarks.length} screen
-                    {visibleBookmarks.length !== 1 ? "s" : ""}
+                    · {filteredScreens.length} screen{filteredScreens.length !== 1 ? "s" : ""}
                   </span>
                 </div>
 
@@ -480,7 +490,6 @@ const BookmarksPage: React.FC = () => {
                     <button
                       onClick={() => setSearchQuery("")}
                       className="absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-[#F2F2F2] hover:bg-[#E7E7E7] text-[#999] flex items-center justify-center"
-                      title="Clear search"
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>
@@ -504,10 +513,7 @@ const BookmarksPage: React.FC = () => {
                       </div>
                       <div className="px-5 py-5 flex gap-5">
                         {[1, 2, 3].map((j) => (
-                          <div
-                            key={j}
-                            className="w-[220px] shrink-0 flex flex-col gap-2.5"
-                          >
+                          <div key={j} className="w-[220px] shrink-0 flex flex-col gap-2.5">
                             <div className="w-[220px] h-[390px] rounded-[18px] bg-[#F0F0F0]" />
                             <div className="h-3.5 w-28 bg-[#F0F0F0] rounded-full" />
                           </div>
@@ -516,9 +522,9 @@ const BookmarksPage: React.FC = () => {
                     </div>
                   ))}
                 </div>
-              ) : visibleBookmarks.length === 0 ? (
+              ) : filteredScreens.length === 0 ? (
                 <motion.div
-                  key={activeFolder + "-empty"}
+                  key={activeBookmarkId + "-empty"}
                   initial={{ opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.3 }}
@@ -530,7 +536,9 @@ const BookmarksPage: React.FC = () => {
                   <p className="font-secondary font-semibold text-[15px] text-[#333]">
                     {normalizedQuery
                       ? `No results for "${searchQuery}"`
-                      : `No screens in "${activeFolder}"`}
+                      : bookmarks.length === 0
+                      ? "No bookmarks yet"
+                      : `No screens in "${activeBookmark?.name ?? "this bookmark"}"`}
                   </p>
                   <p className="font-secondary text-[13px] text-[#888] text-center max-w-[260px]">
                     {normalizedQuery
@@ -547,9 +555,9 @@ const BookmarksPage: React.FC = () => {
               ) : (
                 <div className="flex flex-col gap-5">
                   <AnimatePresence mode="popLayout">
-                    {groupedByApp(visibleBookmarks).map((group, i) => (
+                    {groupedByApp.map((group, i) => (
                       <motion.div
-                        key={group.appId}
+                        key={`${group.bookmarkId}-${group.appId}`}
                         layout
                         initial={{ opacity: 0, y: 14 }}
                         animate={{ opacity: 1, y: 0 }}
@@ -557,12 +565,13 @@ const BookmarksPage: React.FC = () => {
                         transition={{ duration: 0.28, delay: i * 0.04 }}
                       >
                         <BookmarkAppCard
+                          bookmarkId={group.bookmarkId}
                           appId={group.appId}
                           appName={group.appName}
                           screens={group.screens}
-                          onRemove={removeBookmark}
-                          onUpdateNote={updateNote}
-                          onMoveFolder={(screen) => setPickerScreen(screen)}
+                          onRemove={removeScreen}
+                          onUpdateNote={updateScreenNote}
+                          onMoveScreen={(screen) => setPickerScreen(screen)}
                         />
                       </motion.div>
                     ))}
@@ -576,22 +585,20 @@ const BookmarksPage: React.FC = () => {
 
       <Footer />
 
-      {/* Folder picker modal — move screen to another folder */}
       <BookmarkFolderPickerModal
         isOpen={!!pickerScreen}
         screen={pickerScreen}
         onClose={() => setPickerScreen(null)}
       />
 
-      {/* Delete folder confirm */}
       <AnimatePresence>
-        {deletingFolder && (
+        {deletingId && (
           <ConfirmModal
-            title={`Delete "${deletingFolder}"?`}
-            description="Screens in this folder will be moved to Saved. This cannot be undone."
-            confirmLabel="Delete folder"
-            onConfirm={() => handleDeleteFolder(deletingFolder)}
-            onCancel={() => setDeletingFolder(null)}
+            title={`Delete "${bookmarks.find((b) => b._id === deletingId)?.name}"?`}
+            description="All screens in this bookmark will be removed. This cannot be undone."
+            confirmLabel="Delete bookmark"
+            onConfirm={() => handleDelete(deletingId)}
+            onCancel={() => setDeletingId(null)}
           />
         )}
       </AnimatePresence>

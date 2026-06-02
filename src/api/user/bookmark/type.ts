@@ -1,5 +1,4 @@
-export type TBookmark = {
-  _id: string;
+export type TBookmarkScreen = {
   screenId: string;
   image: string;
   name: string;
@@ -7,26 +6,32 @@ export type TBookmark = {
   appName: string;
   moduleId?: string | null;
   moduleName?: string | null;
-  folder: string;
   note: string;
   tags: string[];
   savedAt: string;
 };
 
-export type TBookmarkFolder = {
+export type TBookmark = {
+  _id: string;
   name: string;
-  count: number;
+  screens: TBookmarkScreen[];
+  createdAt: string;
+  updatedAt?: string | null;
 };
 
-export type TPayloadSaveBookmark = {
+export type TPayloadAddScreen = {
   screenId: string;
   image: string;
   name: string;
   appId: string;
   appName: string;
-  folder: string;
-  note: string;
-  tags: string[];
   moduleId?: string;
   moduleName?: string;
+  note?: string;
+  tags?: string[];
+};
+
+export type TPayloadUpdateScreen = {
+  note?: string;
+  tags?: string[];
 };
