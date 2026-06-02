@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { Search, KeyRound, Users, Crown, UserCheck } from "lucide-react";
 import { TAdminUser } from "@/api/admin/users/type";
+import AdminUsersAPI from "@/api/admin/users/api";
 import { Button } from "./ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
 import {
@@ -23,21 +24,6 @@ import {
 import { Badge } from "./ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from "./ui/skeleton";
-
-const DUMMY_USERS: TAdminUser[] = [
-  { _id: "1", username: "Andi Pratama", email: "andi.pratama@gmail.com", userType: "customer", isPremium: false, createdAt: "2024-11-10T08:00:00Z" },
-  { _id: "2", username: "Siti Rahayu", email: "siti.rahayu@gmail.com", userType: "customer", isPremium: true, createdAt: "2024-09-03T10:30:00Z", subscription: { planName: "Pro", planSlug: "pro", status: "active", currentPeriodEnd: "2025-09-03T10:30:00Z", interval: "year" } },
-  { _id: "3", username: "Budi Santoso", email: "budi.santoso@company.id", userType: "customer", isPremium: true, createdAt: "2024-10-15T14:00:00Z", subscription: { planName: "Business", planSlug: "business", status: "active", currentPeriodEnd: "2025-01-15T14:00:00Z", interval: "month" } },
-  { _id: "4", username: "Dewi Kusuma", email: "dewi.k@outlook.com", userType: "customer", isPremium: false, createdAt: "2025-01-20T09:15:00Z" },
-  { _id: "5", username: "Rizky Firmansyah", email: "rizky.f@gmail.com", userType: "customer", isPremium: true, createdAt: "2024-08-28T11:00:00Z", subscription: { planName: "Pro", planSlug: "pro", status: "canceled", currentPeriodEnd: "2025-01-28T11:00:00Z", interval: "month" } },
-  { _id: "6", username: "Maya Indrani", email: "maya.indrani@studio.co", userType: "customer", isPremium: true, createdAt: "2024-12-01T07:45:00Z", subscription: { planName: "Pro", planSlug: "pro", status: "active", currentPeriodEnd: "2025-12-01T07:45:00Z", interval: "year" } },
-  { _id: "7", username: "Hendra Gunawan", email: "hendra.g@yahoo.com", userType: "customer", isPremium: false, createdAt: "2025-02-14T13:00:00Z" },
-  { _id: "8", username: "Nurul Aini", email: "nurul.aini@gmail.com", userType: "customer", isPremium: true, createdAt: "2024-07-19T16:20:00Z", subscription: { planName: "Business", planSlug: "business", status: "past_due", currentPeriodEnd: "2025-01-19T16:20:00Z", interval: "month" } },
-  { _id: "9", username: "Fajar Hidayat", email: "fajar.h@gmail.com", userType: "customer", isPremium: false, createdAt: "2025-03-05T10:00:00Z" },
-  { _id: "10", username: "Lestari Wulandari", email: "lestari.w@designstudio.id", userType: "customer", isPremium: true, createdAt: "2024-06-10T08:30:00Z", subscription: { planName: "Pro", planSlug: "pro", status: "active", currentPeriodEnd: "2025-06-10T08:30:00Z", interval: "year" } },
-  { _id: "11", username: "Dimas Prasetyo", email: "dimas.p@gmail.com", userType: "customer", isPremium: false, createdAt: "2025-01-08T12:00:00Z" },
-  { _id: "12", username: "Admin UIBite", email: "admin@uibite.com", userType: "administrator", isPremium: false, createdAt: "2024-01-01T00:00:00Z" },
-];
 
 const PLAN_BADGE: Record<string, { label: string; className: string }> = {
   pro: { label: "Pro", className: "bg-purple-100 text-purple-700 border-purple-200" },
@@ -94,20 +80,21 @@ export const AdminUserManager = () => {
 
   const { toast } = useToast();
 
-  // TODO: replace with AdminUsersAPI.getList({ page, limit: LIMIT, search }) when backend is ready
   const fetchUsers = useCallback(async () => {
     setIsLoadingFetch(true);
-    await new Promise((r) => setTimeout(r, 500));
-    const filtered = DUMMY_USERS.filter(
-      (u) =>
-        !search ||
-        u.username.toLowerCase().includes(search.toLowerCase()) ||
-        u.email.toLowerCase().includes(search.toLowerCase())
-    );
-    const start = (page - 1) * LIMIT;
-    setUsers(filtered.slice(start, start + LIMIT));
-    setTotal(filtered.length);
-    setIsLoadingFetch(false);
+    try {
+      const res = await AdminUsersAPI.getList({ page, limit: LIMIT, search: search || undefined });
+      setUsers(res.data);
+      setTotal(res.total);
+    } catch (error: any) {
+      toast({
+        title: "Error",
+        description: error?.response?.data?.message || "Failed to fetch users",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoadingFetch(false);
+    }
   }, [page, search]);
 
   useEffect(() => {
@@ -139,8 +126,7 @@ export const AdminUserManager = () => {
     }
     try {
       setIsChangingPassword(true);
-      // TODO: replace with AdminUsersAPI.changePassword(selectedUser._id, { newPassword }) when backend is ready
-      await new Promise((r) => setTimeout(r, 600));
+      await AdminUsersAPI.changePassword(selectedUser._id, { newPassword });
       toast({ title: "Success", description: `Password updated for ${selectedUser.username}` });
       setIsPasswordModalOpen(false);
     } catch (error: any) {

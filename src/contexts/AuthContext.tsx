@@ -34,11 +34,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    // Check for existing session
-    const savedUser = localStorage.getItem("user");
-    if (savedUser) {
-      setUser(JSON.parse(savedUser));
-    }
     setIsLoading(false);
   }, []);
 
@@ -51,11 +46,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
       await new Promise((resolve) => setTimeout(resolve, 1000));
       const user = {
         ...data.data,
-        isPremium: true,
       };
 
       setUser(user);
-      localStorage.setItem("user", JSON.stringify(user));
       setIsLoading(false);
       return true;
     } catch (error) {
@@ -93,7 +86,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const logout = () => {
     setUser(null);
-    localStorage.removeItem("user");
   };
 
   const value = {

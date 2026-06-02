@@ -9,7 +9,6 @@ export interface User {
   _id: string;
   username: string;
   email: string;
-  password: string | null;
   userType: "customer" | "administrator";
   token: string;
   createdAt: string;
@@ -53,7 +52,6 @@ const authSlice = createSlice({
       state.token = action.payload.token;
       state.user = {
         ...action.payload.user,
-        isPremium: true,
       };
       localStorage.setItem("token", action.payload.token);
     },

@@ -153,26 +153,26 @@ const App = () => {
         {/* <Route path="/component" element={<Component />} /> */}
         {/* <Route path="/component/:id" element={<ComponentDetail />} /> */}
         <Route path="/login-admin" element={<LoginAdmin />} />
-        <Route path="/admin" element={<Admin />} />
-        <Route path="/admin/dashboard" element={<AdminDashboard />} />
-        <Route path="/admin/apps" element={<AdminApps />} />
-        <Route path="/admin/modules" element={<AdminModules />} />
-        <Route path="/admin/screenshots" element={<AdminScreenshots />} />
-        <Route path="/admin/plans" element={<AdminPlans />} />
+        <Route path="/admin" element={<AdminOnlyRoute><Admin /></AdminOnlyRoute>} />
+        <Route path="/admin/dashboard" element={<AdminOnlyRoute><AdminDashboard /></AdminOnlyRoute>} />
+        <Route path="/admin/apps" element={<AdminOnlyRoute><AdminApps /></AdminOnlyRoute>} />
+        <Route path="/admin/modules" element={<AdminOnlyRoute><AdminModules /></AdminOnlyRoute>} />
+        <Route path="/admin/screenshots" element={<AdminOnlyRoute><AdminScreenshots /></AdminOnlyRoute>} />
+        <Route path="/admin/plans" element={<AdminOnlyRoute><AdminPlans /></AdminOnlyRoute>} />
         <Route
           path="/admin/global-components"
-          element={<AdminGlobalComponents />}
+          element={<AdminOnlyRoute><AdminGlobalComponents /></AdminOnlyRoute>}
         />
-        <Route path="/admin/users" element={<AdminUsers />} />
-        <Route path="/admin/flow-diagram" element={<AdminFlowDiagram />} />
-        <Route path="/admin/app/:id" element={<AdminAppDetails />} />
+        <Route path="/admin/users" element={<AdminOnlyRoute><AdminUsers /></AdminOnlyRoute>} />
+        <Route path="/admin/flow-diagram" element={<AdminOnlyRoute><AdminFlowDiagram /></AdminOnlyRoute>} />
+        <Route path="/admin/app/:id" element={<AdminOnlyRoute><AdminAppDetails /></AdminOnlyRoute>} />
         <Route
           path="/admin/component/:appId"
-          element={<AdminComponentDetails />}
+          element={<AdminOnlyRoute><AdminComponentDetails /></AdminOnlyRoute>}
         />
         <Route
           path="/admin/global-component/:id"
-          element={<AdminGlobalComponentDetails />}
+          element={<AdminOnlyRoute><AdminGlobalComponentDetails /></AdminOnlyRoute>}
         />
 
         <Route path="*" element={<NotFound />} />

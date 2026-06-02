@@ -882,3 +882,256 @@ Sprint 3 — Monitoring & Advanced (MEDIUM)
 ---
 
 *Dokumen ini harus diupdate setiap kali issue diselesaikan. Tandai kolom Status menjadi `Fixed` beserta PR/commit yang relevan.*
+
+
+feedback 02.06.2026
+
+ Sudah saya baca lengkap. Ini laporan audit yang cukup komprehensif. Berikut rangkuman analisa saya:                                                                                 
+                                          
+  ---                                                                                                                                                                                 
+  Analisa Security Report                                                                                                                                                             
+                                                                                                                                                                                      
+  Gambaran Umum                                                                                                                                                                       
+                                                                                                                                                                                      
+  Total 26 issue ditemukan, terbagi dua kategori besar: keamanan aplikasi (SEC) dan proteksi aset gambar (IMG).                                                                       
+   
+  ---                                                                                                                                                                                 
+  🔴 CRITICAL — Yang Paling Berbahaya (7 issue)                                                                                                                                     
+                                                                                                                                                                                      
+  Yang paling parah dan harus segera diperbaiki:
+                                                                                                                                                                                      
+  ┌─────────┬────────────────────────────────┬─────────────────────────────────────────────────────────────────┐                                                                    
+  │   ID    │             Issue              │                          Dampak Nyata                           │                                                                      
+  ├─────────┼────────────────────────────────┼─────────────────────────────────────────────────────────────────┤                                                                    
+  │ SEC-001 │ isPremium hardcode true        │ Semua user gratis dapat akses fitur premium — monetisasi hancur │
+  ├─────────┼────────────────────────────────┼─────────────────────────────────────────────────────────────────┤
+  │ SEC-002 │ Route /admin/* tidak ada guard │ Siapapun bisa akses admin panel via URL langsung                │                                                                      
+  ├─────────┼────────────────────────────────┼─────────────────────────────────────────────────────────────────┤                                                                      
+  │ SEC-003 │ Token di localStorage          │ Jika ada XSS, token user bisa dicuri → akun diambil alih        │                                                                      
+  ├─────────┼────────────────────────────────┼─────────────────────────────────────────────────────────────────┤                                                                      
+  │ SEC-004 │ Download limit hanya di client │ Hapus localStorage → limit reset → konten premium bocor gratis  │                                                                    
+  ├─────────┼────────────────────────────────┼─────────────────────────────────────────────────────────────────┤                                                                      
+  │ IMG-001 │ URL gambar permanent           │ Bot bisa scrape seluruh library selamanya dengan 1 URL          │                                                                    
+  ├─────────┼────────────────────────────────┼─────────────────────────────────────────────────────────────────┤                                                                      
+  │ IMG-002 │ Tidak ada hotlink protection   │ Gambar bisa di-embed di website lain, bandwidth terkuras        │                                                                    
+  ├─────────┼────────────────────────────────┼─────────────────────────────────────────────────────────────────┤                                                                      
+  │ IMG-003 │ Tidak ada rate limiting image  │ Seluruh library bisa di-download dalam hitungan menit           │                                                                    
+  └─────────┴────────────────────────────────┴─────────────────────────────────────────────────────────────────┘                                                                      
+                                                                                                                                                                                    
+  ---                                                                                                                                                                                 
+  Yang Paling Menarik Perhatian Saya                                                                                                                                                
+                                                                                                                                                                                      
+  SEC-001 sangat fatal — ini bukan bug teknis biasa, ini bug logika bisnis. Semua user yang login otomatis dianggap premium. Artinya paywall tidak berfungsi sama sekali saat ini.
+                                                                                                                                                                                      
+  SEC-004 mirip — download limit hanya di localStorage. User awam sekalipun bisa bypass ini dengan buka DevTools → Application → hapus key → refresh.                                 
+                                                                                                                                                                                      
+  IMG-001, IMG-002, IMG-003 adalah trio yang mengancam aset bisnis utama. Karena produk ini adalah library screenshot, gambar-gambar itu adalah produknya sendiri. Tanpa ketiga       
+  proteksi ini, kompetitor atau bot bisa menyalin seluruh konten dalam sekali jalan.                                                                                                
+                                                                                                                                                                                      
+  ---                                                                                                                                                                               
+  🟠 HIGH (6 issue)
+                   
+  Yang penting tapi tidak se-urgent critical:
+                                                                                                                                                                                      
+  - SEC-005 — Hash password mungkin ada di Redux state (tergantung respons API backend)                                                                                               
+  - SEC-006 — Email admin hardcode di bundle JS produksi → target phishing                                                                                                            
+  - SEC-009 — Token key inconsistency ("token" vs "screenboard-token") bisa bikin auth bug                                                                                            
+  - IMG-005 — Free user dapat gambar full resolution sama seperti premium → nilai upgrade berkurang                                                                                   
+  - IMG-006 — AI crawlers (GPTBot, ClaudeBot, dll.) bebas index dan scrape konten untuk training data                                                                                 
+                                                                                                                                                                                      
+  ---                                                                                                                                                                                 
+  Yang Bisa Diperbaiki Cepat (Quick Wins)                                                                                                                                             
+                                                                                                                                                                                      
+  Beberapa issue yang effort rendah tapi dampaknya langsung terasa:
+                                                                                                                                                                                      
+  ┌───────────────────┬─────────────────────────────────────────────┬──────────┐                                                                                                      
+  │       Issue       │                     Fix                     │ Estimasi │                                                                                                      
+  ├───────────────────┼─────────────────────────────────────────────┼──────────┤                                                                                                      
+  │ SEC-001           │ Hapus 1 baris isPremium: true               │ 5 menit  │                                                                                                    
+  ├───────────────────┼─────────────────────────────────────────────┼──────────┤
+  │ SEC-002           │ Wrap route /admin/* dengan AdminOnlyRoute   │ 30 menit │                                                                                                      
+  ├───────────────────┼─────────────────────────────────────────────┼──────────┤                                                                                                      
+  │ SEC-006           │ Hapus DUMMY_USERS dari kode                 │ 5 menit  │                                                                                                      
+  ├───────────────────┼─────────────────────────────────────────────┼──────────┤                                                                                                      
+  │ SEC-007 & IMG-006 │ Update robots.txt                           │ 10 menit │                                                                                                    
+  ├───────────────────┼─────────────────────────────────────────────┼──────────┤                                                                                                      
+  │ SEC-009           │ Standarkan localStorage key                 │ 15 menit │                                                                                                    
+  ├───────────────────┼─────────────────────────────────────────────┼──────────┤                                                                                                      
+  │ IMG-007           │ Tambah onContextMenu + onDragStart di image │ 20 menit │                                                                                                    
+  └───────────────────┴─────────────────────────────────────────────┴──────────┘                                                                                                      
+                                                                                                                                                                                    
+  ---                                                                                                                                                                                 
+  Yang Butuh Effort Lebih Besar                                                                                                                                                     
+                               
+  ┌─────────┬─────────────────────────────────────────────────────────────────────┐
+  │  Issue  │                           Kenapa Kompleks                           │                                                                                                   
+  ├─────────┼─────────────────────────────────────────────────────────────────────┤
+  │ SEC-003 │ Migrasi token ke httpOnly cookie butuh perubahan backend + frontend │                                                                                                   
+  ├─────────┼─────────────────────────────────────────────────────────────────────┤                                                                                                 
+  │ IMG-001 │ Signed URL butuh endpoint baru di backend + refactor getImageUrl()  │                                                                                                   
+  ├─────────┼─────────────────────────────────────────────────────────────────────┤                                                                                                   
+  │ IMG-004 │ Watermark butuh integrasi Sharp di backend                          │                                                                                                   
+  ├─────────┼─────────────────────────────────────────────────────────────────────┤                                                                                                   
+  │ SEC-004 │ Download limit enforcement pindah ke backend                        │                                                                                                 
+  ├─────────┼─────────────────────────────────────────────────────────────────────┤                                                                                                   
+  │ IMG-003 │ Rate limiting butuh konfigurasi Nginx/infra                         │                                                                                                 
+  └─────────┴─────────────────────────────────────────────────────────────────────┘                                                                                                   
+                                                                                                                                                                                    
+  ---                                                                                                                                                                                 
+  Prioritas Rekomendasi                                                                                                                                                             
+
+  Minggu 1 — Tutup lubang terbesar:
+    SEC-001 → hapus isPremium hardcode                                                                                                                                                
+    SEC-002 → pasang AdminOnlyRoute                                                                                                                                                   
+    SEC-006 → hapus email admin dari kode                                                                                                                                             
+    IMG-006 → update robots.txt blokir AI crawlers                                                                                                                                    
+    SEC-009 → standarkan token key                                                                                                                                                    
+   
+  Minggu 2 — Proteksi aset gambar:                                                                                                                                                    
+    IMG-001 → Signed URL (ini yang paling kompleks)                                                                                                                                 
+    IMG-002 → Hotlink protection di Nginx                                                                                                                                             
+    IMG-003 → Rate limiting                                                                                                                                                           
+    IMG-007 → Disable right-click & drag
+                                                                                                                                                                                      
+  Bulan berikutnya — Hardening:                                                                                                                                                     
+    SEC-003 → httpOnly cookie                                                                                                                                                         
+    SEC-004 → Download limit ke backend                                                                                                                                             
+    IMG-005 → Resolution gating                                                                                                                                                       
+    IMG-004 → Watermark
+                                                                                                                                                                                      
+
+
+
+⏺ Berikut audit lengkap berdasarkan backlog-security.md:                                                                                                                              
+                                                                                                                                                                                      
+  ---                                                                                                                                                                                 
+  Security Bug Fix Audit — Screenboard v2
+                                                                                                                                                                                      
+  ---                                                       
+  🔴 CRITICAL                                                                                                                                                                         
+                                                            
+  ┌─────────┬───────────────────────────────────────────────────┬──────────┬────────────────────────────────────────────────────────────────┐
+  │   ID    │                       Issue                       │  Status  │                        File yang Diubah                        │                                         
+  ├─────────┼───────────────────────────────────────────────────┼──────────┼────────────────────────────────────────────────────────────────┤
+  │ SEC-001 │ isPremium hardcoded true — paywall bypass         │ ✅ Fixed │ src/provider/slices/authSlice.ts, src/contexts/AuthContext.tsx │                                         
+  ├─────────┼───────────────────────────────────────────────────┼──────────┼────────────────────────────────────────────────────────────────┤
+  │ SEC-002 │ Admin routes tidak dilindungi route guard         │ ✅ Fixed │ src/App.tsx — 13 route /admin/* dibungkus AdminOnlyRoute       │                                         
+  ├─────────┼───────────────────────────────────────────────────┼──────────┼────────────────────────────────────────────────────────────────┤                                         
+  │ SEC-003 │ Token di localStorage — rentan XSS                │ ⏳ Open  │ Butuh httpOnly cookies, perubahan arsitektur besar             │                                         
+  ├─────────┼───────────────────────────────────────────────────┼──────────┼────────────────────────────────────────────────────────────────┤                                         
+  │ SEC-004 │ Download limit hanya di client — mudah bypass     │ ⏳ Open  │ Butuh enforcement di backend                                   │
+  ├─────────┼───────────────────────────────────────────────────┼──────────┼────────────────────────────────────────────────────────────────┤                                         
+  │ IMG-001 │ URL gambar permanen, tidak ada Signed URL         │ ⏳ Open  │ Butuh backend image signing pipeline                           │
+  ├─────────┼───────────────────────────────────────────────────┼──────────┼────────────────────────────────────────────────────────────────┤                                         
+  │ IMG-002 │ Tidak ada hotlink protection / referer validation │ ⏳ Open  │ Butuh konfigurasi Nginx di luar codebase                       │
+  ├─────────┼───────────────────────────────────────────────────┼──────────┼────────────────────────────────────────────────────────────────┤                                         
+  │ IMG-003 │ Tidak ada rate limiting pada image endpoint       │ ✅ Fixed │ src/server.ts — global rate limiter 60 req/menit diaktifkan    │
+  └─────────┴───────────────────────────────────────────────────┴──────────┴────────────────────────────────────────────────────────────────┘                                         
+                                                            
+  ---                                                                                                                                                                                 
+  🟠 HIGH                                                   
+         
+  ┌─────────┬──────────────────────────────────────────┬─────────┬────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+  │   ID    │                  Issue                   │ Status  │                                                File yang Diubah                                                │   
+  ├─────────┼──────────────────────────────────────────┼─────────┼────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+  │ SEC-005 │ password field di User state             │ ✅      │ src/provider/slices/authSlice.ts — field dihapus dari interface                                                │   
+  │         │                                          │ Fixed   │                                                                                                                │
+  ├─────────┼──────────────────────────────────────────┼─────────┼────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤   
+  │ SEC-006 │ Email admin hardcoded di bundle produksi │ ✅      │ src/components/AdminUserManager.tsx — DUMMY_USERS dihapus, sambung ke AdminUsersAPI                            │   
+  │         │                                          │ Fixed   │                                                                                                                │   
+  ├─────────┼──────────────────────────────────────────┼─────────┼────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤   
+  │ SEC-007 │ robots.txt expose halaman admin          │ ✅      │ public/robots.txt — tambah Disallow: /admin dan /login-admin                                                   │
+  │         │                                          │ Fixed   │                                                                                                                │   
+  ├─────────┼──────────────────────────────────────────┼─────────┼────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+  │ SEC-008 │ Tidak ada proteksi brute force login     │ ✅      │ src/middleware/loginRateLimit.ts (baru) — 10 attempt/15 menit, dipasang di semua route                         │   
+  │         │                                          │ Fixed   │ login/register/google/plugin                                                                                   │
+  ├─────────┼──────────────────────────────────────────┼─────────┼────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+  │ SEC-009 │ Inkonsistensi key token localStorage     │ ✅      │ src/api/user/screen/api.ts — ganti manual token read dengan axiosInstanceWithAuth                              │
+  │         │                                          │ Fixed   │                                                                                                                │   
+  ├─────────┼──────────────────────────────────────────┼─────────┼────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+  │ SEC-010 │ Token dikirim via body bukan header      │ ⏸ Skip  │ User konfirmasi by design                                                                                      │   
+  ├─────────┼──────────────────────────────────────────┼─────────┼────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤   
+  │ IMG-004 │ Tidak ada watermark                      │ ⏳ Open │ Butuh backend image processing                                                                                 │
+  ├─────────┼──────────────────────────────────────────┼─────────┼────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤   
+  │ IMG-005 │ Full resolution untuk semua user         │ ⏳ Open │ Butuh thumbnail endpoint di backend                                                                            │
+  ├─────────┼──────────────────────────────────────────┼─────────┼────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤   
+  │ IMG-006 │ robots.txt tidak blokir AI crawlers      │ ✅      │ public/robots.txt — tambah 11 AI crawler (GPTBot, ClaudeBot, CCBot, Meta, dll.)                                │
+  │         │                                          │ Fixed   │                                                                                                                │   
+  ├─────────┼──────────────────────────────────────────┼─────────┼────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+  │ IMG-007 │ Tidak ada proteksi anti-drag /           │ ✅      │ src/components/ui/ImageWithFallback.tsx — onContextMenu, onDragStart disabled + draggable={false} +            │   
+  │         │ right-click                              │ Fixed   │ select-none                                                                                                    │   
+  └─────────┴──────────────────────────────────────────┴─────────┴────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+                                                                                                                                                                                      
+  ---                                                       
+  🟡 MEDIUM
+           
+  ┌─────────┬───────────────────────────────────────────────┬─────────┬───────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+  │   ID    │                     Issue                     │ Status  │                                             File yang Diubah                                              │   
+  ├─────────┼───────────────────────────────────────────────┼─────────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+  │ SEC-011 │ Tidak ada Content Security Policy             │ ✅      │ src/server.ts — helmet CSP diperbarui dengan domain nyata uibite.xyz + be.uxboard.art, tambah             │   
+  │         │                                               │ Fixed   │ frame-ancestors: none                                                                                     │
+  ├─────────┼───────────────────────────────────────────────┼─────────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────┤   
+  │ SEC-012 │ dangerouslySetInnerHTML di chart component    │ ⏳ Open │ Risiko rendah selama config dari kode statis                                                              │   
+  ├─────────┼───────────────────────────────────────────────┼─────────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────┤   
+  │ SEC-013 │ console.error aktif di production             │ ✅      │ vite.config.ts — esbuild.drop: ["console", "debugger"] hanya saat production build                        │   
+  │         │                                               │ Fixed   │                                                                                                           │
+  ├─────────┼───────────────────────────────────────────────┼─────────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────┤   
+  │ SEC-014 │ User object sensitif di localStorage          │ ✅      │ src/contexts/AuthContext.tsx — hapus localStorage.getItem/setItem/removeItem("user")                      │
+  │         │                                               │ Fixed   │                                                                                                           │   
+  ├─────────┼───────────────────────────────────────────────┼─────────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────┤   
+  │ SEC-015 │ Validasi file upload lemah                    │ ⏳ Open │ Butuh magic bytes validation di backend                                                                   │
+  ├─────────┼───────────────────────────────────────────────┼─────────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────┤   
+  │ SEC-016 │ Email admin dikirim ke analytics pihak ketiga │ ⏸ Skip  │ User konfirmasi by design                                                                                 │   
+  ├─────────┼───────────────────────────────────────────────┼─────────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+  │ IMG-008 │ Nama file gambar kemungkinan guessable        │ ⏳ Open │ Butuh rename ke UUID saat upload                                                                          │   
+  ├─────────┼───────────────────────────────────────────────┼─────────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+  │ IMG-009 │ Tidak ada X-Robots-Tag header pada image      │ ✅      │ src/server.ts — middleware X-Robots-Tag: noindex, nofollow, noimageindex dipasang di semua /uploads/*     │   
+  │         │ response                                      │ Fixed   │                                                                                                           │
+  ├─────────┼───────────────────────────────────────────────┼─────────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────┤   
+  │ IMG-010 │ Tidak ada monitoring pola scraping            │ ⏳ Open │ Butuh logging infrastruktur tambahan                                                                      │
+  └─────────┴───────────────────────────────────────────────┴─────────┴───────────────────────────────────────────────────────────────────────────────────────────────────────────┘   
+                                                            
+  ---                                                                                                                                                                                 
+  🔵 LOW                                                    
+        
+  ┌─────────┬───────────────────────────────────────┬─────────┬───────────┐
+  │   ID    │                 Issue                 │ Status  │  Catatan  │                                                                                                           
+  ├─────────┼───────────────────────────────────────┼─────────┼───────────┤
+  │ SEC-017 │ Tidak ada HTTPS di dev server         │ ⏸ Skip  │ User skip │                                                                                                           
+  ├─────────┼───────────────────────────────────────┼─────────┼───────────┤
+  │ SEC-018 │ Vite host: 0.0.0.0 terbuka ke network │ ⏸ Skip  │ User skip │
+  ├─────────┼───────────────────────────────────────┼─────────┼───────────┤                                                                                                           
+  │ SEC-019 │ Tidak ada token refresh mechanism     │ ⏳ Open │           │
+  ├─────────┼───────────────────────────────────────┼─────────┼───────────┤                                                                                                           
+  │ SEC-020 │ npm audit tidak dijalankan rutin      │ ⏳ Open │           │
+  └─────────┴───────────────────────────────────────┴─────────┴───────────┘                                                                                                           
+                                                            
+  ---
+  ➕ Bonus Fix (tidak ada di backlog)
+                                                                                                                                                                                      
+  ┌─────────────┬───────────────┬──────────────────────────────────────────────────────────────────────────────────────┐
+  │     Fix     │     File      │                                        Detail                                        │                                                              
+  ├─────────────┼───────────────┼──────────────────────────────────────────────────────────────────────────────────────┤                                                              
+  │ CORS locked │ src/server.ts │ Dari cors() open → restricted ke uibite.xyz + localhost + null origin (Figma plugin) │
+  └─────────────┴───────────────┴──────────────────────────────────────────────────────────────────────────────────────┘                                                              
+                                                                                                                                                                                      
+  ---
+  Ringkasan                                                                                                                                                                           
+                                                            
+  ┌─────────────┬───────┬───────┬──────┬──────┐
+  │  Kategori   │ Total │ Fixed │ Skip │ Open │                                                                                                                                       
+  ├─────────────┼───────┼───────┼──────┼──────┤
+  │ 🔴 Critical │ 7     │ 3     │ 0    │ 4    │                                                                                                                                       
+  ├─────────────┼───────┼───────┼──────┼──────┤             
+  │ 🟠 High     │ 11    │ 7     │ 2    │ 2    │
+  ├─────────────┼───────┼───────┼──────┼──────┤                                                                                                                                       
+  │ 🟡 Medium   │ 9     │ 5     │ 1    │ 3    │
+  ├─────────────┼───────┼───────┼──────┼──────┤                                                                                                                                       
+  │ 🔵 Low      │ 4     │ 0     │ 2    │ 2    │             
+  ├─────────────┼───────┼───────┼──────┼──────┤                                                                                                                                       
+  │ Total       │ 31    │ 15    │ 5    │ 11   │
+  └─────────────┴───────┴───────┴──────┴──────┘                                                                                                                                       
+                                                            
+  Yang masih open dan paling berdampak ke bisnis: IMG-001 (Signed URL) dan IMG-002 (hotlink protection) — keduanya menyentuh perlindungan aset gambar utama.                          
+   
+✻ Crunched for 48s                       

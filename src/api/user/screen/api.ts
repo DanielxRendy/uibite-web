@@ -1,4 +1,4 @@
-import { axiosInstanceNoAuth } from "@/lib/axiosConfig";
+import { axiosInstanceNoAuth, axiosInstanceWithAuth } from "@/lib/axiosConfig";
 import URL_API from "../../urls";
 
 const getAll = async (data?: { app: string }) => {
@@ -22,24 +22,11 @@ const download = async (filter: { category?: string; app?: string }) => {
     // Add timestamp to prevent caching
     params.append("_t", Date.now().toString());
 
-    // Get token from localStorage for authenticated downloads
-    const token = localStorage.getItem("screenboard-token");
-    const headers: any = {
-      "Cache-Control": "no-cache",
-      Pragma: "no-cache",
-    };
+    const requestUrl = `${URL_API.USER.SCREEN.V1.DOWNLOAD}?${params.toString()}`;
 
-    if (token) {
-      headers["screenboard-token"] = token;
-    }
-
-    const requestUrl = `${
-      URL_API.USER.SCREEN.V1.DOWNLOAD
-    }?${params.toString()}`;
-
-    const response = await axiosInstanceNoAuth.get(requestUrl, {
-      headers,
-      responseType: "blob", // Important for binary data
+    const response = await axiosInstanceWithAuth.get(requestUrl, {
+      headers: { "Cache-Control": "no-cache", Pragma: "no-cache" },
+      responseType: "blob",
     });
 
     const blob = new Blob([response.data], { type: "application/zip" });

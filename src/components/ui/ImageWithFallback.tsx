@@ -144,14 +144,17 @@ const ImageWithFallback: React.FC<ImageWithFallbackProps> = ({
           src={imgSrc}
           alt={alt}
           className={clsx(
-            "transition-opacity duration-500 ease-in-out",
+            "transition-opacity duration-500 ease-in-out select-none",
             isLoading ? "opacity-0" : "opacity-100",
             className
           )}
           onLoad={handleImageLoad}
           onError={handleImageError}
           onClick={onClick}
-          loading={eager ? "eager" : "lazy"} // Native lazy loading as fallback
+          onContextMenu={(e) => e.preventDefault()}
+          onDragStart={(e) => e.preventDefault()}
+          draggable={false}
+          loading={eager ? "eager" : "lazy"}
         />
       )}
     </div>
