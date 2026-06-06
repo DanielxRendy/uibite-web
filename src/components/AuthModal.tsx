@@ -30,7 +30,11 @@ interface AuthModalProps {
   callbackSuccessLogin?: () => void;
 }
 
-type ModalMode = "login" | "register" | "forgot-password" | "forgot-password-sent";
+type ModalMode =
+  | "login"
+  | "register"
+  | "forgot-password"
+  | "forgot-password-sent";
 
 const provider = new GoogleAuthProvider();
 
@@ -74,7 +78,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       }),
       agreedToTerms: Yup.boolean().when([], {
         is: () => mode === "register",
-        then: (schema) => schema.oneOf([true], "You must agree to the Terms & Conditions"),
+        then: (schema) =>
+          schema.oneOf([true], "You must agree to the Terms & Conditions"),
         otherwise: (schema) => schema.notRequired(),
       }),
     }),
@@ -92,7 +97,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             setCredentials({
               token: data.data.token,
               user: data.data,
-            })
+            }),
           );
           onClose();
           formik.resetForm();
@@ -149,7 +154,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       await UserAuthAPI.forgotPassword({ email: forgotEmail });
       setMode("forgot-password-sent");
     } catch (error: any) {
-      const msg = error?.response?.data?.message || "Something went wrong. Please try again.";
+      const msg =
+        error?.response?.data?.message ||
+        "Something went wrong. Please try again.";
       setForgotError(msg);
       toast({
         title: "Error",
@@ -172,7 +179,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           setCredentials({
             token: data.data.token,
             user: data.data,
-          })
+          }),
         );
         onClose();
       } else {
@@ -181,14 +188,18 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           setCredentials({
             token: data.data.token,
             user: data.data,
-          })
+          }),
         );
         onClose();
       }
     } catch (error: any) {
+      const msg =
+        error?.response?.data?.message ||
+        error?.message ||
+        "Google authentication failed. Please try again.";
       toast({
         title: "Error",
-        description: "Error",
+        description: msg,
         variant: "destructive",
       });
     }
@@ -258,7 +269,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
             {mode === "forgot-password" && (
               <div className="flex flex-col items-start gap-1">
-                <p className="font-secondary font-bold text-[24px] !text-[#FFFFFF] leading-[100%] tracking-[0%]">
+                <p className="font-secondary w-fit font-bold text-[24px] !text-[#FFFFFF] leading-[100%] tracking-[0%]">
                   Forgot Password?
                 </p>
                 <p className="font-secondary font-[300] text-[12px] !text-[#E1E1E1] leading-[100%] tracking-[0%]">
@@ -286,10 +297,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         </DialogHeader>
 
         <div className="p-8 flex flex-col gap-4 items-start w-full">
-
           {/* ── Forgot Password Form ── */}
           {mode === "forgot-password" && (
-            <form onSubmit={handleForgotPasswordSubmit} className="w-full space-y-4">
+            <form
+              onSubmit={handleForgotPasswordSubmit}
+              className="w-full space-y-4"
+            >
               <FormControl isRequired={false} isInvalid={false}>
                 <InputText
                   autoFocus={false}
@@ -331,7 +344,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               </FormControl>
 
               <p className="text-[12px] text-[#9CA3AF] font-secondary leading-relaxed">
-                The reset link will expire in <span className="text-[#6B7280] font-semibold">15 minutes</span>. You can only request once every 5 minutes.
+                The reset link will expire in{" "}
+                <span className="text-[#6B7280] font-semibold">15 minutes</span>
+                . You can only request once every 5 minutes.
               </p>
 
               <div className="flex flex-col items-center gap-3 !mt-6">
@@ -340,7 +355,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   disabled={isForgotSubmitting || !forgotEmail}
                   className={clsx(
                     "font-bold bg-gradient-to-r font-secondary from-blue-500 to-purple-600 text-white border-0 px-4 py-3 h-11 w-full rounded-2xl text-[14px]",
-                    isForgotSubmitting && "cursor-progress"
+                    isForgotSubmitting && "cursor-progress",
                   )}
                 >
                   {isForgotSubmitting ? (
@@ -355,7 +370,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   Remember your password?{" "}
                   <span
                     className="font-bold hover:cursor-pointer"
-                    onClick={() => { setForgotEmail(""); setForgotError(""); setMode("login"); }}
+                    onClick={() => {
+                      setForgotEmail("");
+                      setForgotError("");
+                      setMode("login");
+                    }}
                   >
                     Back to Login
                   </span>
@@ -369,14 +388,19 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             <div className="w-full flex flex-col items-center gap-4 py-2">
               <p className="text-[14px] text-[#6B7280] font-secondary text-center leading-relaxed">
                 We've sent a reset link to{" "}
-                <span className="font-semibold text-[#374151]">{forgotEmail}</span>.
-                Please check your inbox and follow the instructions.
+                <span className="font-semibold text-[#374151]">
+                  {forgotEmail}
+                </span>
+                . Please check your inbox and follow the instructions.
               </p>
               <p className="text-[12px] text-[#9CA3AF] font-secondary text-center leading-relaxed">
                 Didn't receive it? Check your spam folder or{" "}
                 <span
                   className="text-blue-600 font-semibold cursor-pointer hover:underline"
-                  onClick={() => { setForgotError(""); setMode("forgot-password"); }}
+                  onClick={() => {
+                    setForgotError("");
+                    setMode("forgot-password");
+                  }}
                 >
                   try again
                 </span>
@@ -587,7 +611,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     {mode === "login" && (
                       <p
                         onClick={() => setMode("forgot-password")}
-                        className="text-[12px] text-right hover:cursor-pointer font-secondary font-medium text-[#9CA3AF] hover:text-[#6B7280] transition-colors"
+                        className="text-[12px] w-fit text-right hover:cursor-pointer font-secondary font-medium text-[#9CA3AF] hover:text-[#6B7280] transition-colors"
                       >
                         forgot password?
                       </p>
@@ -639,7 +663,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     type="submit"
                     className={clsx(
                       "font-bold bg-gradient-to-r font-secondary from-blue-500 to-purple-600 text-white border-0 px-4 py-3 h-11 w-full rounded-2xl text-[14px]",
-                      isSubmitting && "cursor-progress"
+                      isSubmitting && "cursor-progress",
                     )}
                     disabled={isSubmitting}
                   >
@@ -653,7 +677,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   </p>
                   <div className="p-[1px] w-full rounded-[16px] bg-gradient-to-r from-blue-600 to-purple-600">
                     <Button
-                      type="submit"
+                      type="button"
                       variant="outline"
                       onClick={googleAuth}
                       className="w-full h-11 font-bold text-[14px] font-secondary rounded-[16px] bg-white text-black"
@@ -719,7 +743,6 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               </div>
             </>
           )}
-
         </div>
       </DialogContent>
     </Dialog>
