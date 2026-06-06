@@ -40,6 +40,7 @@ import { usePageTracking } from "./hooks/use-page-tracking";
 import { useAppDispatch, useTypedSelector } from "./hooks/use-typed-selector";
 import { identifyUser } from "./lib/analytics";
 import { LoginAdmin } from "./pages/LoginAdmin";
+import { ResetPasswordPage } from "./pages/ResetPassword";
 import ModulePage from "./pages/Module/useView";
 import ModuleDetailPage from "./pages/ModuleDetail/useView";
 import Subscription from "./pages/Subscription";
@@ -152,6 +153,7 @@ const App = () => {
         <Route path="/changelog" element={<ChangelogPage />} />
         {/* <Route path="/component" element={<Component />} /> */}
         {/* <Route path="/component/:id" element={<ComponentDetail />} /> */}
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
         <Route path="/login-admin" element={<LoginAdmin />} />
         <Route path="/admin" element={<AdminOnlyRoute><Admin /></AdminOnlyRoute>} />
         <Route path="/admin/dashboard" element={<AdminOnlyRoute><AdminDashboard /></AdminOnlyRoute>} />

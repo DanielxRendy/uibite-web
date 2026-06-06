@@ -14,3 +14,12 @@ export type TRegister = {
 export type TGoogleAuth = {
   idToken: string;
 };
+
+export type TForgotPassword = {
+  email: string;
+};
+
+export type TResetPassword = {
+  otp: string;
+  newPassword: string;
+};

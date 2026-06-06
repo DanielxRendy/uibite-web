@@ -140,6 +140,8 @@ const URL_API = {
         CHECK_LOGIN: "/api/v1/user/auth/check-login",
         LOGIN_GOOGLE: "/api/v1/user/auth/google-login",
         SIGNUP_GOOGLE: "/api/v1/user/auth/google-signup",
+        FORGOT_PASSWORD: "/api/v1/user/auth/forgot-password",
+        RESET_PASSWORD: "/api/v1/user/auth/reset-password",
       },
     },
     APP_LIKE: {

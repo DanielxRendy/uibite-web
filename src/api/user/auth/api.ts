@@ -1,6 +1,6 @@
 import { axiosInstanceNoAuth, axiosInstanceWithAuth } from "@/lib/axiosConfig";
 import URL_API from "../../urls";
-import { TGoogleAuth, TLogin, TRegister } from "./type";
+import { TForgotPassword, TGoogleAuth, TLogin, TRegister, TResetPassword } from "./type";
 
 const login = async (payload: TLogin) => {
   const response = await axiosInstanceNoAuth.post(
@@ -49,6 +49,22 @@ const googleSignup = async (payload: TGoogleAuth) => {
   return response.data;
 };
 
+const forgotPassword = async (payload: TForgotPassword) => {
+  const response = await axiosInstanceNoAuth.post(
+    URL_API.USER.AUTH.V1.FORGOT_PASSWORD,
+    payload
+  );
+  return response.data;
+};
+
+const resetPassword = async (payload: TResetPassword) => {
+  const response = await axiosInstanceNoAuth.post(
+    URL_API.USER.AUTH.V1.RESET_PASSWORD,
+    payload
+  );
+  return response.data;
+};
+
 const UserAuthAPI = {
   login,
   checkIsLogin,
@@ -56,6 +72,8 @@ const UserAuthAPI = {
   register,
   googleLogin,
   googleSignup,
+  forgotPassword,
+  resetPassword,
 };
 
 export default UserAuthAPI;
