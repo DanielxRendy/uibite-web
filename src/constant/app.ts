@@ -1,3 +1,5 @@
+export const MAX_COMPARE_APPS = 2;
+
 export const MAX_SIZE_FILE_UPLOAD = 4000000; // 4mb
 export const MESSAGE_FILE_MAXIMUM_SIZE = {
   title: "Error: File Size Exceeds Limit",

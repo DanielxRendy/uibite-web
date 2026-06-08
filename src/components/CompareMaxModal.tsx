@@ -6,6 +6,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { MAX_COMPARE_APPS } from "@/constant/app";
 
 interface CompareMaxModalProps {
   isOpen: boolean;
@@ -25,7 +26,7 @@ export const CompareMaxModal: React.FC<CompareMaxModalProps> = ({
           </DialogTitle>
         </DialogHeader>
         <p className="text-sm text-gray-600 mt-1">
-          You can only compare up to 3 apps.
+          You can only compare up to {MAX_COMPARE_APPS} apps.
         </p>
         <Button
           onClick={onClose}

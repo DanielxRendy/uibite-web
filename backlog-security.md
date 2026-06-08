@@ -278,7 +278,7 @@ Tidak ditemukan konfigurasi CSP di `index.html` maupun server config. Tanpa CSP,
 Tambahkan CSP header minimal di server (Nginx/Caddy/Express):
 
 ```
-Content-Security-Policy: default-src 'self'; script-src 'self'; connect-src 'self' https://be.uxboard.art;
+Content-Security-Policy: default-src 'self'; script-src 'self'; connect-src 'self' https://be.uibite.xyz;
 ```
 
 Atau minimal di `index.html` sebagai `<meta>` tag sementara.
@@ -466,7 +466,7 @@ URL gambar di-generate langsung dari base URL + path statis:
 ```ts
 export function getImageUrl(link: string) {
   return `${import.meta.env.VITE_API_BASE_URL}${link}`;
-  // contoh hasil: https://be.uxboard.art/uploads/screens/screen-abc123.png
+  // contoh hasil: https://be.uibite.xyz/uploads/screens/screen-abc123.png
 }
 ```
 
@@ -526,7 +526,7 @@ export async function getSignedImageUrl(imagePath: string): Promise<string> {
 ### [IMG-002] 🔴 CRITICAL — Tidak ada Hotlink Protection / Referer Validation
 
 **Masalah:**  
-Image endpoint di `https://be.uxboard.art/uploads/...` dapat diakses dari domain manapun tanpa validasi. Siapapun bisa embed gambar Anda di website mereka, atau bot scraper bisa download langsung tanpa melalui UI.
+Image endpoint di `https://be.uibite.xyz/uploads/...` dapat diakses dari domain manapun tanpa validasi. Siapapun bisa embed gambar Anda di website mereka, atau bot scraper bisa download langsung tanpa melalui UI.
 
 **Dampak:**  
 - Bandwidth server terkuras oleh hotlinker dan bot.

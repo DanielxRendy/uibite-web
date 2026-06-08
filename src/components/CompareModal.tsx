@@ -1,5 +1,6 @@
 import { TCategoryRes } from "@/api/user/category/type";
 import UserAppAPI from "@/api/user/app/api";
+import { MAX_COMPARE_APPS } from "@/constant/app";
 import { AppPublic } from "@/pages/Home/useController";
 import { adapterListAppBEToFEPublic } from "@/utils/adapterBEToFE";
 import { AnimatePresence, motion } from "framer-motion";
@@ -37,7 +38,7 @@ export const CompareModal: React.FC<CompareModalProps> = ({
   const [sampleAppsError, setSampleAppsError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (apps.length >= 3) setShowAddPanel(false);
+    if (apps.length >= MAX_COMPARE_APPS) setShowAddPanel(false);
   }, [apps.length]);
 
   useEffect(() => {
@@ -51,9 +52,9 @@ export const CompareModal: React.FC<CompareModalProps> = ({
       try {
         setLoadingSampleApps(true);
         setSampleAppsError(null);
-        const res = await UserAppAPI.getAll();
+        const res = await UserAppAPI.getList({ limit: 200 });
         if (cancelled) return;
-        setSampleApps(adapterListAppBEToFEPublic(res.data));
+        setSampleApps(adapterListAppBEToFEPublic(res.data.apps ?? []));
       } catch {
         if (cancelled) return;
         setSampleAppsError("Failed to load apps");
@@ -67,7 +68,8 @@ export const CompareModal: React.FC<CompareModalProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [isOpen, availableApps.length, sampleApps.length, loadingSampleApps]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen, availableApps.length, sampleApps.length]);
 
   const effectiveAvailableApps =
     availableApps.length > 0 ? availableApps : sampleApps;
@@ -166,16 +168,16 @@ export const CompareModal: React.FC<CompareModalProps> = ({
               <div className="flex items-center gap-3">
                 <h2 className="text-white font-semibold text-base">Compare Apps</h2>
                 <span className="text-xs text-white/40 bg-white/[0.06] rounded-full px-2.5 py-0.5">
-                  {apps.length} / 3
+                  {apps.length} / {MAX_COMPARE_APPS}
                 </span>
-                {apps.length < 2 && (
+                {apps.length < MAX_COMPARE_APPS && (
                   <span className="text-xs text-amber-400/80 bg-amber-500/10 border border-amber-500/20 rounded-full px-2.5 py-0.5">
                     need {2 - apps.length} more
                   </span>
                 )}
               </div>
               <div className="flex items-center gap-2">
-                {apps.length < 3 && (
+                {apps.length < MAX_COMPARE_APPS && (
                   <button
                     onClick={() => setShowAddPanel((v) => !v)}
                     className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all ${
@@ -328,7 +330,7 @@ export const CompareModal: React.FC<CompareModalProps> = ({
 
               {/* ── Add App panel ── */}
               <AnimatePresence>
-                {showAddPanel && apps.length < 3 && (
+                {showAddPanel && apps.length < MAX_COMPARE_APPS && (
                   <motion.div
                     initial={{ width: 0, opacity: 0 }}
                     animate={{ width: 260, opacity: 1 }}
@@ -341,9 +343,7 @@ export const CompareModal: React.FC<CompareModalProps> = ({
                       <p className="text-white/50 text-[11px] font-medium mb-2.5 uppercase tracking-wider">
                         {apps.length === 0
                           ? "Add 2 apps to compare"
-                          : apps.length === 1
-                          ? "Add 1 more app"
-                          : "Optional 3rd app"}
+                          : "Add 1 more app"}
                       </p>
                       <div className="relative mb-2">
                         <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/30" />

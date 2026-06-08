@@ -1,5 +1,6 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { AppPublic } from "@/pages/Home/useController";
+import { MAX_COMPARE_APPS } from "@/constant/app";
 
 interface CompareState {
   compareApps: AppPublic[];
@@ -23,7 +24,7 @@ const compareSlice = createSlice({
     },
     addToCompare: (state, action: PayloadAction<AppPublic>) => {
       const exists = state.compareApps.some((app) => app.id === action.payload.id);
-      if (!exists && state.compareApps.length < 2) {
+      if (!exists && state.compareApps.length < MAX_COMPARE_APPS) {
         state.compareApps.push(action.payload);
       }
     },

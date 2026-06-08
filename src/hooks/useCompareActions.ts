@@ -1,6 +1,7 @@
 import { useCallback } from "react";
 import CompareAPI from "@/api/user/compare/api";
 import { AppPublic } from "@/pages/Home/useController";
+import { MAX_COMPARE_APPS } from "@/constant/app";
 import { useAppDispatch, useTypedSelector } from "./use-typed-selector";
 import { RootState } from "@/provider/store";
 import {
@@ -18,7 +19,7 @@ export function useCompareActions() {
   const handleAddToCompare = useCallback(
     (app: AppPublic) => {
       const alreadyIn = compareApps.some((a) => a.id === app.id);
-      if (!alreadyIn && compareApps.length >= 2) {
+      if (!alreadyIn && compareApps.length >= MAX_COMPARE_APPS) {
         dispatch(setShowCompareMaxModal(true));
         return;
       }
