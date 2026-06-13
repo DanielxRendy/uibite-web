@@ -31,6 +31,7 @@ export const useScreenshotForm = (
     tags: [],
   });
   const [tagsInput, setTagsInput] = useState<string>("");
+  const [uiPatternsInput, setUiPatternsInput] = useState<string>("");
 
   const [editFormData, setEditFormData] = useState<EditFormData>({
     id: "",
@@ -40,6 +41,7 @@ export const useScreenshotForm = (
     module: "",
     tags: "",
     description: "",
+    uiPatterns: "",
   });
 
   const [image, setImage] = useState<UploadImageType>({
@@ -54,6 +56,7 @@ export const useScreenshotForm = (
   const [bulkFiles, setBulkFiles] = useState<BulkFileItem[]>([]);
   const [bulkDescription, setBulkDescription] = useState<string>("");
   const [bulkTags, setBulkTags] = useState<string>("");
+  const [bulkUiPatterns, setBulkUiPatterns] = useState<string>("");
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -111,6 +114,10 @@ export const useScreenshotForm = (
           .split(",")
           .map((t) => t.trim())
           .filter(Boolean),
+        uiPatterns: bulkUiPatterns
+          .split(",")
+          .map((t) => t.trim())
+          .filter(Boolean),
       });
 
       onDataChange();
@@ -156,6 +163,10 @@ export const useScreenshotForm = (
             .split(",")
             .map((t) => t.trim())
             .filter(Boolean),
+          uiPatterns: uiPatternsInput
+            .split(",")
+            .map((t) => t.trim())
+            .filter(Boolean),
         });
         setFormData({
           name: "",
@@ -167,6 +178,7 @@ export const useScreenshotForm = (
           tags: [],
         });
         setTagsInput("");
+        setUiPatternsInput("");
         setImage({
           oldImage: "",
           currentImage: undefined,
@@ -205,6 +217,10 @@ export const useScreenshotForm = (
           description: editFormData.description,
           image: undefined,
           tags: editFormData.tags
+            .split(",")
+            .map((t) => t.trim())
+            .filter(Boolean),
+          uiPatterns: editFormData.uiPatterns
             .split(",")
             .map((t) => t.trim())
             .filter(Boolean),
@@ -274,6 +290,7 @@ export const useScreenshotForm = (
       module: screenshot.modul || "",
       tags: screenshot?.tags.join(", ") ?? "",
       description: screenshot.description || "",
+      uiPatterns: screenshot?.uiPatterns?.join(", ") ?? "",
     });
     setIsEditModalOpen(true);
   }, []);
@@ -343,6 +360,7 @@ export const useScreenshotForm = (
     setSelectedModul("");
     setBulkDescription("");
     setBulkTags("");
+    setBulkUiPatterns("");
   }, [appId]);
 
   const handleOpenBulkUpload = useCallback(() => {
@@ -385,6 +403,8 @@ export const useScreenshotForm = (
     formData,
     tagsInput,
     setTagsInput,
+    uiPatternsInput,
+    setUiPatternsInput,
     editFormData,
     image,
     selectedApp,
@@ -399,6 +419,8 @@ export const useScreenshotForm = (
     setBulkDescription,
     bulkTags,
     setBulkTags,
+    bulkUiPatterns,
+    setBulkUiPatterns,
     fileInputRef,
     handleFileSelect,
     handleBulkUpload,

@@ -66,6 +66,8 @@ export const AdminScreenshotManager: React.FC<AdminScreenshotManagerProps> = ({
     formData,
     tagsInput,
     setTagsInput,
+    uiPatternsInput,
+    setUiPatternsInput,
     editFormData,
     image,
     selectedApp,
@@ -78,6 +80,8 @@ export const AdminScreenshotManager: React.FC<AdminScreenshotManagerProps> = ({
     setBulkFiles,
     bulkDescription,
     setBulkDescription,
+    bulkUiPatterns,
+    setBulkUiPatterns,
     bulkTags,
     setBulkTags,
     fileInputRef,
@@ -374,6 +378,8 @@ export const AdminScreenshotManager: React.FC<AdminScreenshotManagerProps> = ({
         appId={appId}
         tagsInput={tagsInput}
         onTagsChange={setTagsInput}
+        uiPatternsInput={uiPatternsInput}
+        onUiPatternsChange={setUiPatternsInput}
       />
 
       <EditScreenshotModal
@@ -411,6 +417,8 @@ export const AdminScreenshotManager: React.FC<AdminScreenshotManagerProps> = ({
         onDescriptionChange={setBulkDescription}
         bulkTags={bulkTags}
         onTagsChange={setBulkTags}
+        bulkUiPatterns={bulkUiPatterns}
+        onUiPatternsChange={setBulkUiPatterns}
       />
 
       <ViewScreenshotModal

@@ -49,6 +49,8 @@ interface BulkUploadModalProps {
   onDescriptionChange: (value: string) => void;
   bulkTags: string;
   onTagsChange: (value: string) => void;
+  bulkUiPatterns: string;
+  onUiPatternsChange: (value: string) => void;
 }
 
 export const BulkUploadModal: React.FC<BulkUploadModalProps> = ({
@@ -73,6 +75,8 @@ export const BulkUploadModal: React.FC<BulkUploadModalProps> = ({
   onDescriptionChange,
   bulkTags,
   onTagsChange,
+  bulkUiPatterns,
+  onUiPatternsChange,
 }) => {
   const appOptions = listApp.map((a) => ({ value: a.value.toString(), label: a.label }));
   const modulOptions = listModule.map((m) => ({ value: m.value.toString(), label: m.label }));
@@ -151,6 +155,18 @@ export const BulkUploadModal: React.FC<BulkUploadModalProps> = ({
               onChange={(e) => onTagsChange(e.target.value)}
               onClear={() => onTagsChange("")}
               placeholder="Design, Mobile, UI/UX"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium mb-2">
+              UI Patterns (comma-separated)
+            </label>
+            <Input
+              value={bulkUiPatterns}
+              onChange={(e) => onUiPatternsChange(e.target.value)}
+              onClear={() => onUiPatternsChange("")}
+              placeholder="Bottom Navigation, Card Grid, Hero Banner"
             />
           </div>
 

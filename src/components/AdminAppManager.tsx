@@ -89,6 +89,18 @@ export interface App {
   linkPlayStore?: string;
   linkAppStore?: string;
   linkWebsite?: string;
+  competitors?: string[];
+  aiComparison?: {
+    verdict: string | null;
+    marketPosition: string | null;
+    uniqueDifferentiators: string[];
+    competitiveAdvantages: string[];
+    competitiveWeaknesses: string[];
+    opportunities: string[];
+    threats: string[];
+    competitorInsights: Array<{ name: string; advantage: string; weakness: string }>;
+    generatedAt: string | null;
+  } | null;
 }
 
 interface FormData {

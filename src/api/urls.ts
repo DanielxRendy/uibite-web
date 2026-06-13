@@ -22,6 +22,7 @@ const URL_API = {
         UPDATE: "/api/v1/admin/app/update",
         GET_LIST: "/api/v1/admin/app/get-list",
         DELETE: "/api/v1/admin/app/delete",
+        AI_COMPARE: "/api/v1/admin/app/ai-compare",
       },
     },
     SCREEN: {
@@ -32,6 +33,7 @@ const URL_API = {
         GET_LIST: "/api/v1/admin/screen/get-list",
         DELETE: "/api/v1/admin/screen/delete",
         BULK_UPLOAD: "/api/v1/admin/screen/bulk-upload",
+        ANALYZE: "/api/v1/admin/screen/analyze",
       },
     },
     CATEGORY: {
@@ -114,6 +116,7 @@ const URL_API = {
       V1: {
         GET_LIST: "/api/v1/user/screen/get-list",
         DOWNLOAD: "/api/v1/user/screen/download",
+        AI_ANALYSIS: "/api/v1/user/screen/ai-analysis",
       },
     },
     CATEGORY: {

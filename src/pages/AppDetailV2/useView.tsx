@@ -27,14 +27,18 @@ import {
   ImageIcon,
   LayoutGrid,
   Layers,
+  Loader2,
   MessageSquare,
   Plus,
   Search,
+  Sparkles,
   Star,
   Tag,
   Trash2,
   X,
 } from "lucide-react";
+import UserScreenAPI from "@/api/user/screen/api";
+import AdminAppAPI from "@/api/admin/app/api";
 import React, {
   useCallback,
   useEffect,
@@ -61,6 +65,160 @@ const fadeUp = (delay = 0) => ({
 /* ─── Shared type ─── */
 type LightboxScreen = { name: string; image: string; id?: string };
 
+type ScreenAiAnalysis = {
+  uxGoal: string | null;
+  funnelStage: "awareness" | "activation" | "retention" | "referral" | "revenue" | null;
+  designPatterns: string[];
+  weaknesses: string[];
+  psychologyPrinciples: string[];
+  conversionRisk: "low" | "medium" | "high" | null;
+  accessibilityIssues: string[];
+  generatedAt: string | null;
+};
+
+const RISK_COLOR: Record<string, string> = {
+  low: "text-green-400",
+  medium: "text-yellow-400",
+  high: "text-red-400",
+};
+
+const FUNNEL_LABEL: Record<string, string> = {
+  awareness: "Awareness",
+  activation: "Activation",
+  retention: "Retention",
+  referral: "Referral",
+  revenue: "Revenue",
+};
+
+function AiInsightsPanel({ screenId }: { screenId: string }) {
+  const [analysis, setAnalysis] = useState<ScreenAiAnalysis | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+
+  useEffect(() => {
+    setAnalysis(null);
+    setLoading(true);
+    setError(false);
+    UserScreenAPI.getAiAnalysis(screenId)
+      .then((res) => {
+        setAnalysis(res?.data ?? null);
+      })
+      .catch(() => setError(true))
+      .finally(() => setLoading(false));
+  }, [screenId]);
+
+  return (
+    <div className="w-[300px] shrink-0 border-l border-white/[0.08] flex flex-col bg-[#0d0d0d] overflow-y-auto">
+      <div className="px-4 py-3.5 border-b border-white/[0.07] shrink-0 flex items-center gap-2">
+        <Sparkles className="w-3.5 h-3.5 text-purple-400" />
+        <span className="font-semibold text-[12px] text-white">AI Insights</span>
+      </div>
+
+      <div className="flex-1 px-4 py-4 flex flex-col gap-3 text-[12px]">
+        {loading && (
+          <div className="flex items-center gap-2 text-white/40 mt-4">
+            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+            <span>Loading analysis…</span>
+          </div>
+        )}
+
+        {error && !loading && (
+          <p className="text-white/30 text-center mt-6">No analysis available.</p>
+        )}
+
+        {!loading && !error && !analysis && (
+          <p className="text-white/30 text-center mt-6">No analysis available.</p>
+        )}
+
+        {!loading && analysis && (
+          <div className="flex flex-col gap-4">
+            {analysis.uxGoal && (
+              <AiSection label="UX Goal">
+                <p className="text-white/65 leading-relaxed">{analysis.uxGoal}</p>
+              </AiSection>
+            )}
+
+            {analysis.funnelStage && (
+              <AiSection label="Funnel Stage">
+                <span className="inline-block px-2 py-0.5 rounded-full bg-purple-800/30 border border-purple-600/25 text-purple-300 text-[11px] font-medium">
+                  {FUNNEL_LABEL[analysis.funnelStage] ?? analysis.funnelStage}
+                </span>
+              </AiSection>
+            )}
+
+            {analysis.conversionRisk && (
+              <AiSection label="Conversion Risk">
+                <span className={`font-semibold capitalize ${RISK_COLOR[analysis.conversionRisk] ?? "text-white/70"}`}>
+                  {analysis.conversionRisk}
+                </span>
+              </AiSection>
+            )}
+
+            {analysis.designPatterns?.length > 0 && (
+              <AiSection label="Design Patterns">
+                <div className="flex flex-wrap gap-1">
+                  {analysis.designPatterns.map((t) => (
+                    <span key={t} className="px-2 py-0.5 rounded-full bg-blue-900/30 border border-blue-700/25 text-blue-300 text-[10px]">
+                      {t}
+                    </span>
+                  ))}
+                </div>
+              </AiSection>
+            )}
+
+            {analysis.psychologyPrinciples?.length > 0 && (
+              <AiSection label="Psychology">
+                <div className="flex flex-wrap gap-1">
+                  {analysis.psychologyPrinciples.map((t) => (
+                    <span key={t} className="px-2 py-0.5 rounded-full bg-teal-900/30 border border-teal-700/25 text-teal-300 text-[10px]">
+                      {t}
+                    </span>
+                  ))}
+                </div>
+              </AiSection>
+            )}
+
+            {analysis.weaknesses?.length > 0 && (
+              <AiSection label="Weaknesses">
+                <ul className="flex flex-col gap-1">
+                  {analysis.weaknesses.map((t) => (
+                    <li key={t} className="flex items-start gap-1.5 text-white/55">
+                      <span className="text-red-400 mt-[3px] shrink-0">•</span>
+                      {t}
+                    </li>
+                  ))}
+                </ul>
+              </AiSection>
+            )}
+
+            {analysis.accessibilityIssues?.length > 0 && (
+              <AiSection label="Accessibility">
+                <ul className="flex flex-col gap-1">
+                  {analysis.accessibilityIssues.map((t) => (
+                    <li key={t} className="flex items-start gap-1.5 text-white/55">
+                      <span className="text-yellow-400 mt-[3px] shrink-0">•</span>
+                      {t}
+                    </li>
+                  ))}
+                </ul>
+              </AiSection>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function AiSection({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      <p className="text-[9px] font-semibold tracking-widest uppercase text-white/25">{label}</p>
+      {children}
+    </div>
+  );
+}
+
 /* ─────────────────────────────────────────
    SCREEN LIGHTBOX — full-screen horizontal slider
 ──────────────────────────────────────────── */
@@ -83,6 +241,7 @@ function ScreenLightbox({
 }) {
   const [idx, setIdx] = useState(initialIndex);
   const [saveOpen, setSaveOpen] = useState(false);
+  const [aiOpen, setAiOpen] = useState(false);
   const [pickerScreen, setPickerScreen] = useState<ScreenToBookmark | null>(
     null
   );
@@ -151,140 +310,165 @@ function ScreenLightbox({
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.96, y: 16 }}
         transition={{ ease: [0.32, 0.72, 0, 1], duration: 0.3 }}
-        className="relative flex flex-col bg-[#0f0f0f] border border-white/[0.09] rounded-[28px] shadow-[0_30px_80px_rgba(0,0,0,0.8)] overflow-hidden"
+        className="relative flex bg-[#0f0f0f] border border-white/[0.09] rounded-[28px] shadow-[0_30px_80px_rgba(0,0,0,0.8)] overflow-hidden"
         style={{
           maxHeight: "92vh",
-          width: saveOpen ? "820px" : "440px",
+          width: saveOpen || aiOpen ? "820px" : "440px",
           maxWidth: "calc(100vw - 120px)",
         }}
         onClick={(e) => e.stopPropagation()}
       >
-        {/* ── Top bar ── */}
-        <div className="flex items-center justify-between px-5 py-3.5 shrink-0 border-b border-white/[0.07]">
-          <span className="font-secondary text-[12px] text-white/30 tabular-nums">
-            {idx + 1} / {screens.length}
-          </span>
-          <p className="font-secondary font-semibold text-[13px] text-white truncate max-w-[220px] text-center">
-            {screen.name}
-          </p>
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => {
-                if (!user) { onOpenAuthModal(); return; }
-                setSaveOpen((v) => !v);
-              }}
-              className={clsx(
-                "flex items-center gap-1.5 h-7 px-2.5 rounded-full border font-secondary text-[12px] font-semibold transition-all",
-                isBookmarked(screen.id ?? "")
-                  ? "bg-purple-600 border-purple-600 text-white"
-                  : saveOpen
-                  ? "bg-white/15 border-white/20 text-white"
-                  : "border-white/15 text-white/50 hover:border-purple-400/50 hover:text-white/80"
-              )}
-            >
-              <Bookmark
+        {/* ── Left column: top bar + image + thumbnails ── */}
+        <div className="flex flex-col" style={{ width: "440px", flexShrink: 0 }}>
+          {/* ── Top bar ── */}
+          <div className="flex items-center justify-between px-5 py-3.5 shrink-0 border-b border-white/[0.07]">
+            <span className="font-secondary text-[12px] text-white/30 tabular-nums">
+              {idx + 1} / {screens.length}
+            </span>
+            <p className="font-secondary font-semibold text-[13px] text-white truncate max-w-[160px] text-center">
+              {screen.name}
+            </p>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => {
+                  setAiOpen((v) => !v);
+                  setSaveOpen(false);
+                }}
                 className={clsx(
-                  "w-3.5 h-3.5",
-                  isBookmarked(screen.id ?? "") && "fill-white"
+                  "flex items-center gap-1.5 h-7 px-2.5 rounded-full border font-secondary text-[12px] font-semibold transition-all",
+                  aiOpen
+                    ? "bg-purple-600/30 border-purple-500/50 text-purple-300"
+                    : "border-white/15 text-white/50 hover:border-purple-400/50 hover:text-white/80"
                 )}
-              />
-              Save
-            </button>
-            <button
-              onClick={onClose}
-              className="w-7 h-7 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition-all"
-            >
-              <X className="w-3.5 h-3.5 text-white" />
-            </button>
-          </div>
-        </div>
-
-        {/* ── Body: image + optional save panel ── */}
-        <div className="flex flex-1 min-h-0 overflow-hidden">
-          {/* Image */}
-          <div className="flex-1 flex items-center justify-center p-6 min-h-0">
-            <AnimatePresence mode="wait" custom={slideDir.current}>
-              <motion.img
-                key={idx}
-                custom={slideDir.current}
-                variants={{
-                  enter: (d: number) => ({
-                    x: d * 60,
-                    opacity: 0,
-                    scale: 0.97,
-                  }),
-                  center: { x: 0, opacity: 1, scale: 1 },
-                  exit: (d: number) => ({
-                    x: d * -60,
-                    opacity: 0,
-                    scale: 0.97,
-                  }),
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                AI
+              </button>
+              <button
+                onClick={() => {
+                  if (!user) { onOpenAuthModal(); return; }
+                  setSaveOpen((v) => !v);
+                  setAiOpen(false);
                 }}
-                initial="enter"
-                animate="center"
-                exit="exit"
-                transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-                src={screen.image}
-                alt={screen.name}
-                className="w-auto rounded-[20px] object-contain select-none"
-                style={{
-                  maxHeight: "calc(92vh - 140px)",
-                  maxWidth: "100%",
-                  boxShadow:
-                    "0 24px 60px -8px rgba(0,0,0,0.9), 0 0 0 1px rgba(255,255,255,0.07)",
-                }}
-                draggable={false}
-              />
-            </AnimatePresence>
-          </div>
-
-          {/* Save panel */}
-          <AnimatePresence>
-            {saveOpen && (
-              <BookmarkPanel
-                screenId={screen.id ?? ""}
-                screenImage={screen.image}
-                screenName={screen.name}
-                appId={appId}
-                appName={appName}
-                onClose={() => setSaveOpen(false)}
-              />
-            )}
-          </AnimatePresence>
-        </div>
-
-        {/* ── Thumbnail strip ── */}
-        {screens.length > 1 && (
-          <div className="shrink-0 px-5 pb-4 pt-2 border-t border-white/[0.06]">
-            <div
-              ref={thumbRef}
-              className={clsx(
-                "flex gap-1.5 overflow-x-auto [&::-webkit-scrollbar]:hidden [scrollbar-width:none]",
-                screens.length <= 8 ? "justify-center" : "justify-start"
-              )}
-            >
-              {screens.map((s, i) => (
-                <button
-                  key={(s.id ?? s.name) + i}
-                  onClick={() => go(i)}
+                className={clsx(
+                  "flex items-center gap-1.5 h-7 px-2.5 rounded-full border font-secondary text-[12px] font-semibold transition-all",
+                  isBookmarked(screen.id ?? "")
+                    ? "bg-purple-600 border-purple-600 text-white"
+                    : saveOpen
+                    ? "bg-white/15 border-white/20 text-white"
+                    : "border-white/15 text-white/50 hover:border-purple-400/50 hover:text-white/80"
+                )}
+              >
+                <Bookmark
                   className={clsx(
-                    "shrink-0 w-[30px] rounded-[6px] overflow-hidden border-2 transition-all duration-200",
-                    i === idx
-                      ? "border-purple-400 opacity-100 scale-110"
-                      : "border-transparent opacity-30 hover:opacity-60"
+                    "w-3.5 h-3.5",
+                    isBookmarked(screen.id ?? "") && "fill-white"
                   )}
-                >
-                  <img
-                    src={s.image}
-                    alt=""
-                    className="w-full aspect-[9/19] object-cover"
-                    draggable={false}
-                  />
-                </button>
-              ))}
+                />
+                Save
+              </button>
+              <button
+                onClick={onClose}
+                className="w-7 h-7 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition-all"
+              >
+                <X className="w-3.5 h-3.5 text-white" />
+              </button>
             </div>
           </div>
-        )}
+
+          {/* ── Body: image ── */}
+          <div className="flex flex-1 min-h-0 overflow-hidden">
+            <div className="flex-1 flex items-center justify-center p-6 min-h-0">
+              <AnimatePresence mode="wait" custom={slideDir.current}>
+                <motion.img
+                  key={idx}
+                  custom={slideDir.current}
+                  variants={{
+                    enter: (d: number) => ({
+                      x: d * 60,
+                      opacity: 0,
+                      scale: 0.97,
+                    }),
+                    center: { x: 0, opacity: 1, scale: 1 },
+                    exit: (d: number) => ({
+                      x: d * -60,
+                      opacity: 0,
+                      scale: 0.97,
+                    }),
+                  }}
+                  initial="enter"
+                  animate="center"
+                  exit="exit"
+                  transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                  src={screen.image}
+                  alt={screen.name}
+                  className="w-auto rounded-[20px] object-contain select-none"
+                  style={{
+                    maxHeight: "calc(92vh - 140px)",
+                    maxWidth: "100%",
+                    boxShadow:
+                      "0 24px 60px -8px rgba(0,0,0,0.9), 0 0 0 1px rgba(255,255,255,0.07)",
+                  }}
+                  draggable={false}
+                />
+              </AnimatePresence>
+            </div>
+          </div>
+
+          {/* ── Thumbnail strip ── */}
+          {screens.length > 1 && (
+            <div className="shrink-0 px-5 pb-4 pt-2 border-t border-white/[0.06]">
+              <div
+                ref={thumbRef}
+                className={clsx(
+                  "flex gap-1.5 overflow-x-auto [&::-webkit-scrollbar]:hidden [scrollbar-width:none]",
+                  screens.length <= 8 ? "justify-center" : "justify-start"
+                )}
+              >
+                {screens.map((s, i) => (
+                  <button
+                    key={(s.id ?? s.name) + i}
+                    onClick={() => go(i)}
+                    className={clsx(
+                      "shrink-0 w-[30px] rounded-[6px] overflow-hidden border-2 transition-all duration-200",
+                      i === idx
+                        ? "border-purple-400 opacity-100 scale-110"
+                        : "border-transparent opacity-30 hover:opacity-60"
+                    )}
+                  >
+                    <img
+                      src={s.image}
+                      alt=""
+                      className="w-full aspect-[9/19] object-cover"
+                      draggable={false}
+                    />
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>{/* ── end left column ── */}
+
+        {/* ── Save panel ── */}
+        <AnimatePresence>
+          {saveOpen && (
+            <BookmarkPanel
+              screenId={screen.id ?? ""}
+              screenImage={screen.image}
+              screenName={screen.name}
+              appId={appId}
+              appName={appName}
+              onClose={() => setSaveOpen(false)}
+            />
+          )}
+        </AnimatePresence>
+
+        {/* ── AI Insights panel ── */}
+        <AnimatePresence>
+          {aiOpen && screen.id && (
+            <AiInsightsPanel key={screen.id} screenId={screen.id} />
+          )}
+        </AnimatePresence>
       </motion.div>
     </motion.div>
   );
@@ -592,6 +776,9 @@ const AppDetailV2: React.FC = () => {
   const [navSearch, setNavSearch] = useState("");
   const [screenSearch, setScreenSearch] = useState("");
   const [showFullDesc, setShowFullDesc] = useState(false);
+  const [isGeneratingComparison, setIsGeneratingComparison] = useState(false);
+  const [comparisonData, setComparisonData] = useState<any>(null);
+  const [selectedPattern, setSelectedPattern] = useState<string | null>(null);
 
   /* ── lightbox ── */
   const [lightboxList, setLightboxList] = useState<LightboxScreen[]>([]);
@@ -608,6 +795,13 @@ const AppDetailV2: React.FC = () => {
 
   /* ── bookmark state ── */
   const { isBookmarked } = useBookmarks();
+
+  /* sync comparison data from app */
+  useEffect(() => {
+    if (app?.aiComparison?.generatedAt) {
+      setComparisonData(app.aiComparison);
+    }
+  }, [app]);
 
   /* ─── derived data ─── */
   const allScreens = useMemo(() => app?.screens ?? [], [app]);
@@ -637,11 +831,27 @@ const AppDetailV2: React.FC = () => {
     return Object.values(groupedScreensFilter).flat();
   }, [groupedScreensFilter]);
 
+  /* distinct uiPatterns across all screens of this app */
+  const availablePatterns = useMemo(() => {
+    const set = new Set<string>();
+    allScreens.forEach((s: any) => {
+      (s.uiPatterns ?? []).forEach((p: string) => set.add(p));
+    });
+    return Array.from(set).sort();
+  }, [allScreens]);
+
   const filteredScreens = useMemo(() => {
     const q = screenSearch.trim().toLowerCase();
-    if (!q) return activeTabScreens;
-    return allGroupedScreens.filter((s) => s.name.toLowerCase().includes(q));
-  }, [activeTabScreens, allGroupedScreens, screenSearch]);
+    let base = q
+      ? allGroupedScreens.filter((s) => s.name.toLowerCase().includes(q))
+      : activeTabScreens;
+    if (selectedPattern) {
+      base = base.filter((s: any) =>
+        (s.uiPatterns ?? []).includes(selectedPattern)
+      );
+    }
+    return base;
+  }, [activeTabScreens, allGroupedScreens, screenSearch, selectedPattern]);
 
   const selectedGroupScreens = useMemo(() => {
     if (!selectedScreen || !groupedScreensFilter) return [];
@@ -1072,6 +1282,178 @@ const AppDetailV2: React.FC = () => {
         )}
 
       {/* ─────────────────────────────────────────
+          VS COMPETITORS — AI Comparison
+      ──────────────────────────────────────────── */}
+      {(comparisonData || (app?.competitors && app.competitors.length > 0 && user?.userType === "administrator")) && (
+        <div className="w-full bg-[#0d0d0d] border-b border-white/[0.06]">
+          <div className="w-full flex justify-center px-4 md:px-0">
+            <div className="w-full max-w-[1200px] py-6 flex flex-col gap-5">
+              {/* Header */}
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <GitCompare className="w-4 h-4 text-purple-400" />
+                  <span className="font-secondary text-[11px] font-semibold tracking-[0.14em] uppercase text-white/25">
+                    vs Competitors
+                  </span>
+                </div>
+                {user?.userType === "administrator" && app?.competitors && app.competitors.length > 0 && (
+                  <button
+                    onClick={async () => {
+                      setIsGeneratingComparison(true);
+                      try {
+                        const res = await AdminAppAPI.compareApp(app.id);
+                        if (res?.data) setComparisonData(res.data);
+                      } catch {
+                        toast({ title: "Failed to generate comparison", variant: "destructive" });
+                      } finally {
+                        setIsGeneratingComparison(false);
+                      }
+                    }}
+                    disabled={isGeneratingComparison}
+                    className="flex items-center gap-1.5 h-7 px-3 rounded-full border border-purple-500/30 text-purple-400 text-[11px] font-secondary font-semibold hover:bg-purple-900/20 transition-all disabled:opacity-50"
+                  >
+                    {isGeneratingComparison ? (
+                      <Loader2 className="w-3 h-3 animate-spin" />
+                    ) : (
+                      <Sparkles className="w-3 h-3" />
+                    )}
+                    {comparisonData ? "Re-generate" : "Generate"}
+                  </button>
+                )}
+              </div>
+
+              {isGeneratingComparison && !comparisonData && (
+                <div className="flex flex-col gap-2.5">
+                  {[...Array(4)].map((_, i) => (
+                    <div key={i} className="h-3 rounded bg-white/[0.06] animate-pulse" style={{ width: `${50 + (i % 3) * 18}%` }} />
+                  ))}
+                </div>
+              )}
+
+              {comparisonData && (
+                <div className="flex flex-col gap-5">
+                  {/* Verdict */}
+                  {comparisonData.verdict && (
+                    <p className="font-secondary text-[14px] text-white/60 leading-[1.7] max-w-[720px]">
+                      {comparisonData.verdict}
+                    </p>
+                  )}
+
+                  {/* Market position */}
+                  {comparisonData.marketPosition && (
+                    <div className="flex flex-col gap-1">
+                      <span className="font-secondary text-[10px] text-white/25 uppercase tracking-[0.12em]">Market Position</span>
+                      <span className="font-secondary text-[13px] font-semibold text-white/70">{comparisonData.marketPosition}</span>
+                    </div>
+                  )}
+
+                  {/* 2-col grid: advantages + weaknesses */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    {comparisonData.competitiveAdvantages?.length > 0 && (
+                      <div className="flex flex-col gap-2">
+                        <span className="font-secondary text-[10px] font-semibold text-white/25 uppercase tracking-[0.1em]">Where We Win</span>
+                        <ul className="flex flex-col gap-1.5">
+                          {comparisonData.competitiveAdvantages.map((item: string, i: number) => (
+                            <li key={i} className="flex items-start gap-2 text-[12px] font-secondary text-white/55">
+                              <span className="text-green-400 mt-[3px] shrink-0">↑</span>{item}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                    {comparisonData.competitiveWeaknesses?.length > 0 && (
+                      <div className="flex flex-col gap-2">
+                        <span className="font-secondary text-[10px] font-semibold text-white/25 uppercase tracking-[0.1em]">Where Competitors Win</span>
+                        <ul className="flex flex-col gap-1.5">
+                          {comparisonData.competitiveWeaknesses.map((item: string, i: number) => (
+                            <li key={i} className="flex items-start gap-2 text-[12px] font-secondary text-white/55">
+                              <span className="text-red-400 mt-[3px] shrink-0">↓</span>{item}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Unique differentiators */}
+                  {comparisonData.uniqueDifferentiators?.length > 0 && (
+                    <div className="flex flex-col gap-2">
+                      <span className="font-secondary text-[10px] font-semibold text-white/25 uppercase tracking-[0.1em]">Unique Differentiators</span>
+                      <div className="flex flex-wrap gap-2">
+                        {comparisonData.uniqueDifferentiators.map((item: string, i: number) => (
+                          <span key={i} className="px-3 py-1 rounded-full bg-purple-900/30 border border-purple-600/25 text-purple-300 text-[11px] font-secondary">
+                            {item}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Opportunities + Threats */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    {comparisonData.opportunities?.length > 0 && (
+                      <div className="flex flex-col gap-2">
+                        <span className="font-secondary text-[10px] font-semibold text-white/25 uppercase tracking-[0.1em]">Opportunities</span>
+                        <ul className="flex flex-col gap-1.5">
+                          {comparisonData.opportunities.map((item: string, i: number) => (
+                            <li key={i} className="flex items-start gap-2 text-[12px] font-secondary text-white/55">
+                              <span className="text-teal-400 mt-[3px] shrink-0">◆</span>{item}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                    {comparisonData.threats?.length > 0 && (
+                      <div className="flex flex-col gap-2">
+                        <span className="font-secondary text-[10px] font-semibold text-white/25 uppercase tracking-[0.1em]">Threats</span>
+                        <ul className="flex flex-col gap-1.5">
+                          {comparisonData.threats.map((item: string, i: number) => (
+                            <li key={i} className="flex items-start gap-2 text-[12px] font-secondary text-white/55">
+                              <span className="text-orange-400 mt-[3px] shrink-0">⚠</span>{item}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Per-competitor breakdown */}
+                  {comparisonData.competitorInsights?.length > 0 && (
+                    <div className="flex flex-col gap-3">
+                      <span className="font-secondary text-[10px] font-semibold text-white/25 uppercase tracking-[0.1em]">Per-Competitor Breakdown</span>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                        {comparisonData.competitorInsights.map((ci: any, i: number) => (
+                          <div key={i} className="rounded-[14px] border border-white/[0.08] bg-white/[0.03] p-4 flex flex-col gap-2.5">
+                            <p className="font-secondary font-semibold text-[13px] text-white/75 truncate">{ci.name}</p>
+                            <div className="flex flex-col gap-1.5">
+                              <div className="flex items-start gap-1.5 text-[11px] font-secondary text-white/45">
+                                <span className="text-red-400 shrink-0 mt-[2px]">↓</span>
+                                <span>{ci.advantage}</span>
+                              </div>
+                              <div className="flex items-start gap-1.5 text-[11px] font-secondary text-white/45">
+                                <span className="text-green-400 shrink-0 mt-[2px]">↑</span>
+                                <span>{ci.weakness}</span>
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {comparisonData.generatedAt && (
+                    <p className="font-secondary text-[10px] text-white/20">
+                      Generated {new Date(comparisonData.generatedAt).toLocaleString()}
+                    </p>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ─────────────────────────────────────────
           FILMSTRIP — scrollable preview of ALL screens
       ──────────────────────────────────────────── */}
       {screenCount > 0 && (
@@ -1205,6 +1587,7 @@ const AppDetailV2: React.FC = () => {
                         onClick={() => {
                           setActiveTab(tab);
                           setScreenSearch("");
+                          setSelectedPattern(null);
                         }}
                         className={clsx(
                           "relative flex items-center gap-2 px-5 py-4 font-secondary text-[13px] font-semibold whitespace-nowrap transition-colors shrink-0",
@@ -1295,6 +1678,46 @@ const AppDetailV2: React.FC = () => {
                     )}
                   </div>
                 </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ── Pattern filter chips ── */}
+        {availablePatterns.length > 0 && (
+          <div className="w-full border-b border-[#F0F0F0]">
+            <div className="w-full flex justify-center px-4 md:px-0">
+              <div className="w-full max-w-[1200px] py-2.5 flex items-center gap-2 overflow-x-auto [&::-webkit-scrollbar]:hidden [scrollbar-width:none]">
+                <span className="font-secondary text-[10px] font-semibold text-[#C0C0C0] uppercase tracking-[0.12em] shrink-0">
+                  Patterns
+                </span>
+                <button
+                  onClick={() => setSelectedPattern(null)}
+                  className={clsx(
+                    "shrink-0 h-7 px-3 rounded-full border font-secondary text-[11px] font-semibold transition-all",
+                    !selectedPattern
+                      ? "bg-[#0F0F0F] border-[#0F0F0F] text-white"
+                      : "border-[#E8E8E8] text-[#939393] hover:border-purple-300 hover:text-purple-600"
+                  )}
+                >
+                  All
+                </button>
+                {availablePatterns.map((p) => (
+                  <button
+                    key={p}
+                    onClick={() =>
+                      setSelectedPattern(selectedPattern === p ? null : p)
+                    }
+                    className={clsx(
+                      "shrink-0 h-7 px-3 rounded-full border font-secondary text-[11px] font-semibold transition-all whitespace-nowrap",
+                      selectedPattern === p
+                        ? "bg-purple-600 border-purple-600 text-white"
+                        : "border-[#E8E8E8] text-[#939393] hover:border-purple-300 hover:text-purple-600"
+                    )}
+                  >
+                    {p}
+                  </button>
+                ))}
               </div>
             </div>
           </div>

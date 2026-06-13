@@ -8,11 +8,23 @@ export type TScreenPost = {
   modul: string;
   image: File;
   tags: string[];
+  uiPatterns?: string[];
 };
 
 export type TScreenPut = {
   screenId: string;
 } & TScreenPost;
+
+export type TScreenAiAnalysis = {
+  uxGoal: string | null;
+  funnelStage: "awareness" | "activation" | "retention" | "referral" | "revenue" | null;
+  designPatterns: string[];
+  weaknesses: string[];
+  psychologyPrinciples: string[];
+  conversionRisk: "low" | "medium" | "high" | null;
+  accessibilityIssues: string[];
+  generatedAt: string | null;
+};
 
 export type TScreenRes = {
   _id: string;
@@ -27,10 +39,12 @@ export type TScreenRes = {
   originalName?: string;
   deletedAt: Date | null;
   updatedAt: Date | null;
-  createdBy: string | null; // Referencing User
-  deletedBy: string | null; // Referencing User or null
-  updatedBy: string | null; // Referencing User or null
+  createdBy: string | null;
+  deletedBy: string | null;
+  updatedBy: string | null;
   order?: number;
+  uiPatterns?: string[];
+  aiAnalysis?: TScreenAiAnalysis | null;
 };
 
 export type TScreenPostBulk = {
@@ -41,6 +55,7 @@ export type TScreenPostBulk = {
   filesName: string[];
   description: string;
   tags: string[];
+  uiPatterns?: string[];
 };
 
 export type TScreenUpdateOrder = {

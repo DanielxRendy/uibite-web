@@ -144,6 +144,17 @@ export const EditScreenshotModal: React.FC<EditScreenshotModalProps> = ({
               placeholder="Design, Mobile, UI/UX"
             />
           </div>
+          <div>
+            <label className="block text-sm font-medium mb-2">
+              UI Patterns (comma-separated)
+            </label>
+            <Input
+              value={formData.uiPatterns}
+              onChange={(e) => onFormChange("uiPatterns", e.target.value)}
+              onClear={() => onFormChange("uiPatterns", "")}
+              placeholder="Bottom Navigation, Card Grid, Hero Banner"
+            />
+          </div>
 
           <div className="flex justify-end space-x-3">
             <Button type="button" variant="outline" onClick={onClose}>

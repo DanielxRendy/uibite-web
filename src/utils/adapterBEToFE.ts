@@ -60,6 +60,8 @@ export const adapterSingleAppBEToFE = (data: TAppRes): App => {
     linkPlayStore: data.linkPlayStore,
     linkAppStore: data.linkAppStore,
     linkWebsite: data.linkWebsite,
+    competitors: data.competitors ?? [],
+    aiComparison: data.aiComparison ?? null,
   };
   return result;
 };
@@ -77,6 +79,8 @@ export const adapterListScreenBEToFE = (data: TScreenRes[]): Screenshot[] => {
       modul: d.modul,
       order: d.order,
       tags: d.tags,
+      uiPatterns: d.uiPatterns ?? [],
+      aiAnalysis: d.aiAnalysis ?? null,
     });
   });
 

@@ -1,3 +1,14 @@
+export interface ScreenAiAnalysis {
+  uxGoal: string | null;
+  funnelStage: "awareness" | "activation" | "retention" | "referral" | "revenue" | null;
+  designPatterns: string[];
+  weaknesses: string[];
+  psychologyPrinciples: string[];
+  conversionRisk: "low" | "medium" | "high" | null;
+  accessibilityIssues: string[];
+  generatedAt: string | null;
+}
+
 export interface Screenshot {
   id: string;
   name: string;
@@ -14,6 +25,8 @@ export interface Screenshot {
   dominantColor?: string;
   order?: number;
   tags: string[];
+  uiPatterns?: string[];
+  aiAnalysis?: ScreenAiAnalysis | null;
 }
 
 export interface BulkFileItem {
@@ -47,4 +60,5 @@ export interface EditFormData {
   module: string;
   tags: string;
   description: string;
+  uiPatterns: string;
 }

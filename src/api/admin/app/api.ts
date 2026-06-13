@@ -105,12 +105,20 @@ const remove = async (id: string) => {
   return response.data;
 };
 
+const compareApp = async (appId: string) => {
+  const response = await axiosInstanceWithAuth.post(
+    `${URL_API.ADMIN.APP.V1.AI_COMPARE}/${appId}`
+  );
+  return response.data;
+};
+
 const AppAPI = {
   create,
   getAll,
   getDetail,
   update,
   remove,
+  compareApp,
 };
 
 export default AppAPI;

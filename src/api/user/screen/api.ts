@@ -56,9 +56,17 @@ const download = async (filter: { category?: string; app?: string }) => {
   }
 };
 
+const getAiAnalysis = async (screenId: string) => {
+  const response = await axiosInstanceNoAuth.get(
+    `${URL_API.USER.SCREEN.V1.AI_ANALYSIS}/${screenId}`
+  );
+  return response.data;
+};
+
 const ScreenAPI = {
   getAll,
   download,
+  getAiAnalysis,
 };
 
 export default ScreenAPI;

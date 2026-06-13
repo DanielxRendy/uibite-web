@@ -17,7 +17,10 @@ import {
   Copy,
   Download,
   ExternalLink,
+  GitCompare,
   Globe,
+  Loader2,
+  Sparkles,
   Smartphone,
   Star,
 } from "lucide-react";
@@ -30,6 +33,8 @@ const AdminAppDetails: React.FC = () => {
   const { toast } = useToast();
   const [loadingGet, setLoadingGet] = useState(true);
   const [app, setApp] = useState<App | undefined>();
+  const [isGeneratingComparison, setIsGeneratingComparison] = useState(false);
+  const [comparisonData, setComparisonData] = useState<App["aiComparison"]>(null);
 
   const getData = async () => {
     setLoadingGet(true);
@@ -37,6 +42,7 @@ const AdminAppDetails: React.FC = () => {
       const res = await AppAPI.getDetail(id);
       const data = adapterSingleAppBEToFE(res.data);
       setApp(data);
+      if (data.aiComparison?.generatedAt) setComparisonData(data.aiComparison);
     } catch (error: any) {
       toast({
         title: "Error",
@@ -359,6 +365,171 @@ const AdminAppDetails: React.FC = () => {
               </CardContent>
             </Card>
           </div> */}
+        </div>
+
+        {/* AI Comparison Card */}
+        <div className="mt-8">
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between pb-3">
+              <div className="flex items-center gap-2">
+                <GitCompare className="h-4 w-4 text-purple-500" />
+                <CardTitle className="text-base">vs Competitors (AI)</CardTitle>
+              </div>
+              <Button
+                size="sm"
+                variant="outline"
+                className="border-purple-300 text-purple-600 hover:bg-purple-50"
+                disabled={isGeneratingComparison || !app?.competitors?.length}
+                onClick={async () => {
+                  setIsGeneratingComparison(true);
+                  try {
+                    const res = await AppAPI.compareApp(id!);
+                    if (res?.data) setComparisonData(res.data);
+                    toast({ title: "Comparison generated successfully" });
+                  } catch (error: any) {
+                    toast({
+                      title: "Failed",
+                      description: error?.response?.data?.message || "AI generation failed",
+                      variant: "destructive",
+                    });
+                  } finally {
+                    setIsGeneratingComparison(false);
+                  }
+                }}
+              >
+                {isGeneratingComparison ? (
+                  <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" />
+                ) : (
+                  <Sparkles className="h-3.5 w-3.5 mr-1.5" />
+                )}
+                {comparisonData ? "Re-generate" : "Generate"}
+              </Button>
+            </CardHeader>
+            <CardContent>
+              {!app?.competitors?.length && (
+                <p className="text-sm text-gray-400 italic">
+                  No competitors found. Generate App Insights first to populate competitors.
+                </p>
+              )}
+
+              {isGeneratingComparison && !comparisonData && (
+                <div className="flex flex-col gap-2 py-2">
+                  {[...Array(4)].map((_, i) => (
+                    <div key={i} className="h-3 rounded bg-gray-100 animate-pulse" style={{ width: `${50 + (i % 3) * 18}%` }} />
+                  ))}
+                </div>
+              )}
+
+              {comparisonData && (
+                <div className="flex flex-col gap-5">
+                  {comparisonData.verdict && (
+                    <p className="text-sm text-gray-700 leading-relaxed">{comparisonData.verdict}</p>
+                  )}
+
+                  {comparisonData.marketPosition && (
+                    <div>
+                      <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1">Market Position</p>
+                      <p className="text-sm font-semibold text-gray-800">{comparisonData.marketPosition}</p>
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {comparisonData.competitiveAdvantages?.length > 0 && (
+                      <div>
+                        <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Where We Win</p>
+                        <ul className="space-y-1">
+                          {comparisonData.competitiveAdvantages.map((item, i) => (
+                            <li key={i} className="flex items-start gap-2 text-sm text-gray-600">
+                              <span className="text-green-500 font-bold shrink-0">↑</span>{item}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                    {comparisonData.competitiveWeaknesses?.length > 0 && (
+                      <div>
+                        <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Where Competitors Win</p>
+                        <ul className="space-y-1">
+                          {comparisonData.competitiveWeaknesses.map((item, i) => (
+                            <li key={i} className="flex items-start gap-2 text-sm text-gray-600">
+                              <span className="text-red-500 font-bold shrink-0">↓</span>{item}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
+
+                  {comparisonData.uniqueDifferentiators?.length > 0 && (
+                    <div>
+                      <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Unique Differentiators</p>
+                      <div className="flex flex-wrap gap-2">
+                        {comparisonData.uniqueDifferentiators.map((item, i) => (
+                          <Badge key={i} variant="secondary" className="bg-purple-50 text-purple-700 border-purple-200">
+                            {item}
+                          </Badge>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {comparisonData.opportunities?.length > 0 && (
+                      <div>
+                        <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Opportunities</p>
+                        <ul className="space-y-1">
+                          {comparisonData.opportunities.map((item, i) => (
+                            <li key={i} className="flex items-start gap-2 text-sm text-gray-600">
+                              <span className="text-teal-500 shrink-0">◆</span>{item}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                    {comparisonData.threats?.length > 0 && (
+                      <div>
+                        <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Threats</p>
+                        <ul className="space-y-1">
+                          {comparisonData.threats.map((item, i) => (
+                            <li key={i} className="flex items-start gap-2 text-sm text-gray-600">
+                              <span className="text-orange-500 shrink-0">⚠</span>{item}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
+
+                  {comparisonData.competitorInsights?.length > 0 && (
+                    <div>
+                      <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">Per-Competitor Breakdown</p>
+                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                        {comparisonData.competitorInsights.map((ci, i) => (
+                          <div key={i} className="rounded-lg border border-gray-200 bg-gray-50 p-3 flex flex-col gap-2">
+                            <p className="font-semibold text-sm text-gray-800 truncate">{ci.name}</p>
+                            <div className="flex items-start gap-1.5 text-xs text-gray-500">
+                              <span className="text-red-500 shrink-0 mt-0.5">↓</span>
+                              <span>{ci.advantage}</span>
+                            </div>
+                            <div className="flex items-start gap-1.5 text-xs text-gray-500">
+                              <span className="text-green-500 shrink-0 mt-0.5">↑</span>
+                              <span>{ci.weakness}</span>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {comparisonData.generatedAt && (
+                    <p className="text-xs text-gray-400">
+                      Generated {new Date(comparisonData.generatedAt).toLocaleString()}
+                    </p>
+                  )}
+                </div>
+              )}
+            </CardContent>
+          </Card>
         </div>
 
         {/* Screenshots Section */}

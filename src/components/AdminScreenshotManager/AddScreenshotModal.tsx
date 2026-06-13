@@ -44,6 +44,8 @@ interface AddScreenshotModalProps {
   appId?: string;
   tagsInput: string;
   onTagsChange: (value: string) => void;
+  uiPatternsInput: string;
+  onUiPatternsChange: (value: string) => void;
 }
 
 export const AddScreenshotModal: React.FC<AddScreenshotModalProps> = ({
@@ -62,6 +64,8 @@ export const AddScreenshotModal: React.FC<AddScreenshotModalProps> = ({
   appId,
   tagsInput,
   onTagsChange,
+  uiPatternsInput,
+  onUiPatternsChange,
 }) => {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -153,6 +157,17 @@ export const AddScreenshotModal: React.FC<AddScreenshotModalProps> = ({
               onChange={(e) => onTagsChange(e.target.value)}
               onClear={() => onTagsChange("")}
               placeholder="Design, Mobile, UI/UX"
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium mb-2">
+              UI Patterns (comma-separated)
+            </label>
+            <Input
+              value={uiPatternsInput}
+              onChange={(e) => onUiPatternsChange(e.target.value)}
+              onClear={() => onUiPatternsChange("")}
+              placeholder="Bottom Navigation, Card Grid, Hero Banner"
             />
           </div>
           <AdminPanelWrapperInputImage>

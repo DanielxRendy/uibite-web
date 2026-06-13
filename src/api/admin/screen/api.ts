@@ -22,6 +22,7 @@ const create = async (payload: TScreenPost) => {
   formData.append("description", payload.description);
   formData.append("modul", payload.modul);
   formData.append("tags", JSON.stringify(payload.tags));
+  formData.append("uiPatterns", JSON.stringify(payload.uiPatterns ?? []));
 
   const response = await axiosInstanceWithAuth.post(
     URL_API.ADMIN.SCREEN.V1.CREATE,
@@ -59,6 +60,7 @@ const update = async (payload: TScreenPut) => {
   formData.append("description", payload.description);
   formData.append("modul", payload.modul);
   formData.append("tags", JSON.stringify(payload.tags));
+  formData.append("uiPatterns", JSON.stringify(payload.uiPatterns ?? []));
 
   const response = await axiosInstanceWithAuth.put(
     URL_API.ADMIN.SCREEN.V1.UPDATE,
@@ -91,6 +93,7 @@ const bulkUpload = async (payload: TScreenPostBulk) => {
   formData.append("modul", payload.modul);
   formData.append("filesName", JSON.stringify(payload.filesName));
   formData.append("tags", JSON.stringify(payload.tags));
+  formData.append("uiPatterns", JSON.stringify(payload.uiPatterns ?? []));
   formData.append("description", payload.description);
 
   const response = await axiosInstanceWithAuth.post(
@@ -109,6 +112,13 @@ const updateOrder = async (payload: TScreenUpdateOrderPayload) => {
   return response.data;
 };
 
+const analyzeScreen = async (screenId: string) => {
+  const response = await axiosInstanceWithAuth.post(
+    `${URL_API.ADMIN.SCREEN.V1.ANALYZE}/${screenId}`
+  );
+  return response.data;
+};
+
 const ScreenAPI = {
   create,
   getAll,
@@ -116,6 +126,7 @@ const ScreenAPI = {
   remove,
   bulkUpload,
   updateOrder,
+  analyzeScreen,
 };
 
 export default ScreenAPI;
