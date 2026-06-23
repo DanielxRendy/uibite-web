@@ -354,7 +354,7 @@ export const AdminPlansManager = () => {
                 <Label htmlFor="slug">Slug *</Label>
                 <Select
                   value={formData.slug}
-                  onValueChange={(value: "pro" | "business") =>
+                  onValueChange={(value: "pro" | "business" | "lifetime") =>
                     setFormData({ ...formData, slug: value })
                   }
                 >
@@ -364,6 +364,7 @@ export const AdminPlansManager = () => {
                   <SelectContent>
                     <SelectItem value="pro">Pro</SelectItem>
                     <SelectItem value="business">Business</SelectItem>
+                    <SelectItem value="lifetime">Lifetime</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -418,7 +419,7 @@ export const AdminPlansManager = () => {
                 <Label htmlFor="interval">Interval</Label>
                 <Select
                   value={formData.interval}
-                  onValueChange={(value: "month" | "year") =>
+                  onValueChange={(value: "month" | "year" | "lifetime") =>
                     setFormData({ ...formData, interval: value })
                   }
                 >
@@ -428,6 +429,7 @@ export const AdminPlansManager = () => {
                   <SelectContent>
                     <SelectItem value="month">Monthly</SelectItem>
                     <SelectItem value="year">Yearly</SelectItem>
+                    <SelectItem value="lifetime">Lifetime (one-time)</SelectItem>
                   </SelectContent>
                 </Select>
               </div>

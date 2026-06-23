@@ -1,11 +1,11 @@
 export type TSubscriptionPlan = {
   _id: string;
   name: string;
-  slug: 'pro' | 'business';
+  slug: 'pro' | 'business' | 'lifetime';
   description: string;
   price: number;
   currency: string;
-  interval: 'month' | 'year';
+  interval: 'month' | 'year' | 'lifetime';
   stripePriceId: string;
   stripeProductId: string;
   features: string[];
@@ -27,6 +27,7 @@ export type TSubscription = {
   canceledAt?: string;
   trialStart?: string;
   trialEnd?: string;
+  isLifetime?: boolean;
   createdAt: string;
   updatedAt: string;
 };
@@ -49,7 +50,7 @@ export type TPaymentHistory = {
 };
 
 export type TCreateCheckout = {
-  planSlug: 'pro' | 'business';
+  planSlug: 'pro' | 'business' | 'lifetime';
 };
 
 export type TCheckoutSession = {

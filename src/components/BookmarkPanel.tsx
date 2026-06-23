@@ -4,6 +4,7 @@ import {
   Bookmark,
   Check,
   FolderOpen,
+  Lock,
   MessageSquare,
   Plus,
   Tag,
@@ -12,7 +13,14 @@ import {
 } from "lucide-react";
 import React, { useMemo, useRef, useState } from "react";
 import { useBookmarks } from "@/hooks/useBookmarks";
+import { useIsPro } from "@/hooks/useIsPro";
 import { TBookmark } from "@/api/user/bookmark/type";
+import {
+  UpgradeBlockerModal,
+  UpgradeBlockerReason,
+} from "@/components/UpgradeBlockerModal";
+
+const FREE_SCREENS_PER_FOLDER = 3;
 
 export interface BookmarkPanelProps {
   screenId: string;
@@ -45,6 +53,9 @@ const BookmarkPanel: React.FC<BookmarkPanelProps> = ({
     updateScreenNote,
     updateScreenTags,
   } = useBookmarks();
+
+  const isPro = useIsPro();
+  const [upgradeBlocker, setUpgradeBlocker] = useState<UpgradeBlockerReason | null>(null);
 
   const saved = isBookmarked(screenId);
   const screenBookmarks = getScreenBookmarks(screenId);
@@ -83,6 +94,15 @@ const BookmarkPanel: React.FC<BookmarkPanelProps> = ({
     tagInputRef.current?.focus();
   };
 
+  // Free accounts can save up to 3 screens per folder. Adding this screen to
+  // a folder it's not already in counts against that folder's limit.
+  const isFolderFull = (bookmark: TBookmark) => {
+    if (isPro) return false;
+    const alreadyIn = screenBookmarks.some((b) => b._id === bookmark._id);
+    if (alreadyIn) return false;
+    return bookmark.screens.length >= FREE_SCREENS_PER_FOLDER;
+  };
+
   const handleCreateBookmark = async () => {
     const name = newBookmarkName.trim();
     if (!name) return;
@@ -100,6 +120,14 @@ const BookmarkPanel: React.FC<BookmarkPanelProps> = ({
     const isAlreadyInThisBookmark = screenBookmarks.some(
       (b) => b._id === selectedBookmarkId
     );
+
+    if (!isAlreadyInThisBookmark) {
+      const targetBookmark = bookmarks.find((b) => b._id === selectedBookmarkId);
+      if (targetBookmark && isFolderFull(targetBookmark)) {
+        setUpgradeBlocker("bookmark_limit");
+        return;
+      }
+    }
 
     if (isAlreadyInThisBookmark) {
       updateScreenNote(selectedBookmarkId, screenId, note);
@@ -181,13 +209,22 @@ const BookmarkPanel: React.FC<BookmarkPanelProps> = ({
             <div className="flex flex-wrap gap-2">
               {orderedBookmarks.map((b) => {
                 const inThis = screenBookmarks.some((sb) => sb._id === b._id);
+                const isFull = isFolderFull(b);
                 return (
                   <button
                     key={b._id}
-                    onClick={() => setSelectedBookmarkId(b._id)}
+                    onClick={() => {
+                      if (isFull) {
+                        setUpgradeBlocker("bookmark_limit");
+                        return;
+                      }
+                      setSelectedBookmarkId(b._id);
+                    }}
                     className={clsx(
                       "h-7 px-3 rounded-full border text-[12px] font-secondary font-medium transition-all",
-                      selectedBookmarkId === b._id
+                      isFull
+                        ? "border-white/10 text-white/25 opacity-60"
+                        : selectedBookmarkId === b._id
                         ? "bg-purple-600 border-purple-600 text-white"
                         : inThis
                         ? "border-purple-400/40 text-purple-300/70 bg-purple-500/10"
@@ -198,6 +235,7 @@ const BookmarkPanel: React.FC<BookmarkPanelProps> = ({
                     {inThis && (
                       <Check className="inline ml-1 w-3 h-3 text-purple-300" />
                     )}
+                    {isFull && <Lock className="inline ml-1 w-2.5 h-2.5" />}
                   </button>
                 );
               })}
@@ -318,7 +356,12 @@ const BookmarkPanel: React.FC<BookmarkPanelProps> = ({
           <label className="flex items-center gap-1.5 font-secondary text-[11px] font-semibold text-white/40 uppercase tracking-[0.1em]">
             <MessageSquare className="w-3 h-3" />
             Note
-            {note.length > 0 && (
+            {!isPro && (
+              <span className="inline-flex items-center gap-1 text-purple-300/70">
+                <Lock className="w-2.5 h-2.5" /> Pro
+              </span>
+            )}
+            {isPro && note.length > 0 && (
               <span className="ml-auto text-[10px] text-white/20 normal-case tracking-normal font-normal">
                 {note.length} / 500
               </span>
@@ -326,10 +369,19 @@ const BookmarkPanel: React.FC<BookmarkPanelProps> = ({
           </label>
           <textarea
             value={note}
-            onChange={(e) => setNote(e.target.value.slice(0, 500))}
+            onChange={(e) => isPro && setNote(e.target.value.slice(0, 500))}
+            onFocus={() => !isPro && setUpgradeBlocker("notes")}
+            readOnly={!isPro}
             rows={4}
-            placeholder="Annotation, design insight, or anything you want to remember…"
-            className="w-full px-3 py-2.5 rounded-[12px] bg-white/5 border border-white/10 text-white text-[13px] font-secondary leading-[1.6] placeholder:text-white/20 outline-none focus:border-purple-400/50 resize-none transition-colors"
+            placeholder={
+              isPro
+                ? "Annotation, design insight, or anything you want to remember…"
+                : "Upgrade to Pro to add notes to bookmarked screens"
+            }
+            className={clsx(
+              "w-full px-3 py-2.5 rounded-[12px] bg-white/5 border border-white/10 text-white text-[13px] font-secondary leading-[1.6] placeholder:text-white/20 outline-none focus:border-purple-400/50 resize-none transition-colors",
+              !isPro && "cursor-pointer opacity-50"
+            )}
           />
         </div>
 
@@ -362,6 +414,12 @@ const BookmarkPanel: React.FC<BookmarkPanelProps> = ({
           {saved ? "Update" : "Save to Bookmark"}
         </button>
       </div>
+
+      <UpgradeBlockerModal
+        isOpen={upgradeBlocker !== null}
+        onClose={() => setUpgradeBlocker(null)}
+        reason={upgradeBlocker ?? "bookmark_limit"}
+      />
     </motion.div>
   );
 };

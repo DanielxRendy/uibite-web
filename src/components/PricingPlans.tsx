@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Badge } from './ui/badge';
 
 interface PricingPlansProps {
-  onSelectPlan?: (planSlug: 'pro' | 'business') => void;
+  onSelectPlan?: (planSlug: 'pro' | 'business' | 'lifetime') => void;
   currentPlanSlug?: string;
 }
 
@@ -33,7 +33,7 @@ export default function PricingPlans({ onSelectPlan, currentPlanSlug }: PricingP
     }
   };
 
-  const handleSelectPlan = async (planSlug: 'pro' | 'business') => {
+  const handleSelectPlan = async (planSlug: 'pro' | 'business' | 'lifetime') => {
     if (onSelectPlan) {
       onSelectPlan(planSlug);
       return;
@@ -72,7 +72,7 @@ export default function PricingPlans({ onSelectPlan, currentPlanSlug }: PricingP
         </p>
       </div>
 
-      <div className="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto">
+      <div className="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto">
         {plans.map((plan) => {
           const isCurrentPlan = currentPlanSlug === plan.slug;
           const isPopular = plan.slug === 'business';
@@ -106,7 +106,9 @@ export default function PricingPlans({ onSelectPlan, currentPlanSlug }: PricingP
                   <span className="text-4xl font-bold">
                     ${plan.price}
                   </span>
-                  <span className="text-gray-600">/{plan.interval}</span>
+                  <span className="text-gray-600">
+                    {plan.interval === 'lifetime' ? ' one-time' : `/${plan.interval}`}
+                  </span>
                 </div>
 
                 <ul className="space-y-3">

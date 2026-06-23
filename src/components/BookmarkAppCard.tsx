@@ -3,6 +3,8 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { TBookmarkScreen } from "@/api/user/bookmark/type";
 import { ScreenToBookmark } from "@/components/BookmarkFolderPickerModal";
+import { UpgradeBlockerModal } from "@/components/UpgradeBlockerModal";
+import { useIsPro } from "@/hooks/useIsPro";
 import {
   ArrowUpRight,
   Check,
@@ -92,6 +94,16 @@ function ScreenTile({
   onMoveScreen: (screen: ScreenToBookmark) => void;
 }) {
   const [editingNote, setEditingNote] = useState(false);
+  const [showUpgradeBlocker, setShowUpgradeBlocker] = useState(false);
+  const isPro = useIsPro();
+
+  const requestEditNote = () => {
+    if (!isPro) {
+      setShowUpgradeBlocker(true);
+      return;
+    }
+    setEditingNote(true);
+  };
 
   return (
     <div className="flex-shrink-0 w-[220px] flex flex-col gap-2.5">
@@ -123,7 +135,7 @@ function ScreenTile({
           </button>
 
           <button
-            onClick={() => setEditingNote(true)}
+            onClick={requestEditNote}
             className="flex items-center gap-2 h-8 px-4 rounded-full bg-white/25 backdrop-blur-sm border border-white/30 text-white font-secondary text-[12px] hover:bg-white/40 transition-colors"
           >
             <MessageSquare className="w-3.5 h-3.5" />
@@ -152,6 +164,12 @@ function ScreenTile({
         </AnimatePresence>
       </div>
 
+      <UpgradeBlockerModal
+        isOpen={showUpgradeBlocker}
+        onClose={() => setShowUpgradeBlocker(false)}
+        reason="notes"
+      />
+
       <div className="flex flex-col gap-1 px-0.5">
         <p className="font-secondary font-semibold text-[14px] text-[#1A1A1A] truncate leading-none">
           {screen.name || "Screen"}
@@ -163,13 +181,13 @@ function ScreenTile({
             <p className="font-secondary text-[12px] text-[#AEAEB2] line-clamp-2 leading-[1.45] italic flex-1">
               {screen.note}
             </p>
-            <button onClick={() => setEditingNote(true)} className="shrink-0">
+            <button onClick={requestEditNote} className="shrink-0">
               <Pencil className="w-3 h-3 text-[#CFCFCF] hover:text-purple-500 transition-colors" />
             </button>
           </div>
         ) : (
           <button
-            onClick={() => setEditingNote(true)}
+            onClick={requestEditNote}
             className="flex items-center gap-1.5 mt-0.5 text-left"
           >
             <MessageSquare className="w-3 h-3 text-[#D8D8D8]" />

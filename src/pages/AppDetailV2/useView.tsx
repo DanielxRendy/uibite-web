@@ -4,6 +4,7 @@ import BookmarkFolderPickerModal, {
 } from "@/components/BookmarkFolderPickerModal";
 import BookmarkPanel from "@/components/BookmarkPanel";
 import SEO from "@/components/SEO";
+import { UpgradeBlockerModal } from "@/components/UpgradeBlockerModal";
 import { useBookmarks } from "@/hooks/useBookmarks";
 import ImageWithFallback from "@/components/ui/ImageWithFallback";
 import { Footer, Header } from "@/components/molecules";
@@ -752,6 +753,7 @@ const AppDetailV2: React.FC = () => {
   const {
     app,
     isLoadingDetail,
+    appLimitBlocked,
     selectedScreen,
     compareApps,
     listApp,
@@ -767,6 +769,9 @@ const AppDetailV2: React.FC = () => {
     onCloseOpenAuth,
     handleOpenAuthModal,
     handleAddCompare,
+    handleDownloadScreens,
+    downloadBlocked,
+    setDownloadBlocked,
     navigate,
   } = useController();
 
@@ -903,6 +908,19 @@ const AppDetailV2: React.FC = () => {
             ))}
           </div>
         </div>
+      </div>
+    );
+  }
+
+  if (appLimitBlocked) {
+    return (
+      <div className="flex items-center justify-center min-h-screen bg-[#0C0C0C] px-4">
+        <UpgradeBlockerModal
+          isOpen
+          onClose={() => navigate("/")}
+          reason="app_limit"
+          detail={appLimitBlocked.name}
+        />
       </div>
     );
   }
@@ -2189,6 +2207,12 @@ const AppDetailV2: React.FC = () => {
         initialMode="login"
         isOpen={isOpenAuth}
         onClose={onCloseOpenAuth}
+      />
+
+      <UpgradeBlockerModal
+        isOpen={downloadBlocked}
+        onClose={() => setDownloadBlocked(false)}
+        reason="download"
       />
 
       <Footer />

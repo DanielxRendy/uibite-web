@@ -2,6 +2,7 @@ import { AppCardSkeleton } from "@/components/AppCardSkeleton";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AuthModal } from "@/components/AuthModal";
 import { FavoritesModal } from "@/components/FavoritesModal";
+import { UpgradeBlockerModal } from "@/components/UpgradeBlockerModal";
 import { HeroSection } from "@/components/HeroSection";
 import { Header } from "@/components/molecules";
 import { Footer } from "@/components/molecules";
@@ -51,6 +52,8 @@ const Index = () => {
     isLoadingGetCategory,
     isLoadingGetApp,
     isDownloading,
+    downloadBlocked,
+    setDownloadBlocked,
     selectedApp,
     setSelectedApp,
     categories,
@@ -580,6 +583,12 @@ const Index = () => {
           favoriteScreens={favoriteScreens}
           onRemoveFavorite={toggleFavorite}
           onScreenClick={setSelectedScreen}
+        />
+
+        <UpgradeBlockerModal
+          isOpen={downloadBlocked}
+          onClose={() => setDownloadBlocked(false)}
+          reason="download"
         />
 
         {/* ScreenPublic Detail Modal */}

@@ -17,6 +17,7 @@ interface CompareModalProps {
   availableApps?: AppPublic[];
   categories: TCategoryRes[];
   setShowCompare: (show: boolean) => void;
+  maxCompare?: number;
 }
 
 export const CompareModal: React.FC<CompareModalProps> = ({
@@ -27,6 +28,7 @@ export const CompareModal: React.FC<CompareModalProps> = ({
   onAddApp,
   availableApps = [],
   categories,
+  maxCompare = MAX_COMPARE_APPS,
 }) => {
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
@@ -38,8 +40,8 @@ export const CompareModal: React.FC<CompareModalProps> = ({
   const [sampleAppsError, setSampleAppsError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (apps.length >= MAX_COMPARE_APPS) setShowAddPanel(false);
-  }, [apps.length]);
+    if (apps.length >= maxCompare) setShowAddPanel(false);
+  }, [apps.length, maxCompare]);
 
   useEffect(() => {
     if (!isOpen || availableApps.length > 0 || sampleApps.length > 0 || loadingSampleApps) {
@@ -168,16 +170,16 @@ export const CompareModal: React.FC<CompareModalProps> = ({
               <div className="flex items-center gap-3">
                 <h2 className="text-white font-semibold text-base">Compare Apps</h2>
                 <span className="text-xs text-white/40 bg-white/[0.06] rounded-full px-2.5 py-0.5">
-                  {apps.length} / {MAX_COMPARE_APPS}
+                  {apps.length} / {maxCompare}
                 </span>
-                {apps.length < MAX_COMPARE_APPS && (
+                {apps.length < maxCompare && (
                   <span className="text-xs text-amber-400/80 bg-amber-500/10 border border-amber-500/20 rounded-full px-2.5 py-0.5">
-                    need {2 - apps.length} more
+                    need {maxCompare - apps.length} more
                   </span>
                 )}
               </div>
               <div className="flex items-center gap-2">
-                {apps.length < MAX_COMPARE_APPS && (
+                {apps.length < maxCompare && (
                   <button
                     onClick={() => setShowAddPanel((v) => !v)}
                     className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all ${
@@ -330,7 +332,7 @@ export const CompareModal: React.FC<CompareModalProps> = ({
 
               {/* ── Add App panel ── */}
               <AnimatePresence>
-                {showAddPanel && apps.length < MAX_COMPARE_APPS && (
+                {showAddPanel && apps.length < maxCompare && (
                   <motion.div
                     initial={{ width: 0, opacity: 0 }}
                     animate={{ width: 260, opacity: 1 }}

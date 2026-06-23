@@ -73,6 +73,7 @@ export const Header = ({
     compareApps,
     handleAddToCompare: addToCompareWithAPI,
     handleRemoveFromCompare: removeFromCompareWithAPI,
+    maxCompare,
   } = useCompareActions();
   useEffect(() => {
     const handleScroll = () => {
@@ -586,11 +587,13 @@ export const Header = ({
         onAddApp={handleAddToCompare}
         availableApps={availableApps}
         categories={categories}
+        maxCompare={maxCompare}
       />
 
       <CompareMaxModal
         isOpen={showCompareMaxModal}
         onClose={() => dispatch(setShowCompareMaxModal(false))}
+        maxCompare={maxCompare}
       />
     </>
   );

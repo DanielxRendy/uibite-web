@@ -152,19 +152,24 @@ export default function SubscriptionManager() {
             <div>
               <p className="text-sm text-gray-600">Price</p>
               <p className="text-lg font-semibold">
-                ${subscription.planId?.price}/{subscription.planId?.interval}
+                ${subscription.planId?.price}
+                {subscription.planId?.interval === 'lifetime' ? ' one-time' : `/${subscription.planId?.interval}`}
               </p>
             </div>
             <div>
-              <p className="text-sm text-gray-600">Next Billing Date</p>
+              <p className="text-sm text-gray-600">
+                {subscription.isLifetime ? 'Access' : 'Next Billing Date'}
+              </p>
               <p className="text-lg font-semibold flex items-center">
                 <Calendar className="h-4 w-4 mr-2" />
-                {new Date(subscription.currentPeriodEnd).toLocaleDateString()}
+                {subscription.isLifetime
+                  ? 'Lifetime'
+                  : new Date(subscription.currentPeriodEnd).toLocaleDateString()}
               </p>
             </div>
           </div>
 
-          {subscription.cancelAtPeriodEnd && (
+          {!subscription.isLifetime && subscription.cancelAtPeriodEnd && (
             <Alert variant="destructive">
               <AlertCircle className="h-4 w-4" />
               <AlertDescription>
@@ -178,15 +183,17 @@ export default function SubscriptionManager() {
             <CreditCard className="mr-2 h-4 w-4" />
             Manage Billing
           </Button>
-          {subscription.cancelAtPeriodEnd ? (
-            <Button onClick={handleReactivateSubscription} disabled={actionLoading}>
-              {actionLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-              Reactivate Subscription
-            </Button>
-          ) : (
-            <Button onClick={() => setShowCancelDialog(true)} disabled={actionLoading} variant="destructive">
-              Cancel Subscription
-            </Button>
+          {!subscription.isLifetime && (
+            subscription.cancelAtPeriodEnd ? (
+              <Button onClick={handleReactivateSubscription} disabled={actionLoading}>
+                {actionLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+                Reactivate Subscription
+              </Button>
+            ) : (
+              <Button onClick={() => setShowCancelDialog(true)} disabled={actionLoading} variant="destructive">
+                Cancel Subscription
+              </Button>
+            )
           )}
         </CardFooter>
       </Card>

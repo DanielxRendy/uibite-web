@@ -1,4 +1,8 @@
-export const MAX_COMPARE_APPS = 2;
+export const MAX_COMPARE_APPS = 2; // Free tier
+export const MAX_COMPARE_APPS_PRO = 5;
+
+export const getMaxCompareApps = (isPro: boolean) =>
+  isPro ? MAX_COMPARE_APPS_PRO : MAX_COMPARE_APPS;
 
 export const MAX_SIZE_FILE_UPLOAD = 4000000; // 4mb
 export const MESSAGE_FILE_MAXIMUM_SIZE = {

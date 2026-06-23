@@ -1,11 +1,11 @@
 export type TPlan = {
   _id: string;
   name: string;
-  slug: 'pro' | 'business';
+  slug: 'pro' | 'business' | 'lifetime';
   description: string;
   price: number;
   currency: string;
-  interval: 'month' | 'year';
+  interval: 'month' | 'year' | 'lifetime';
   stripePriceId: string;
   stripeProductId: string;
   features: string[];
@@ -16,11 +16,11 @@ export type TPlan = {
 
 export type TCreatePlan = {
   name: string;
-  slug: 'pro' | 'business';
+  slug: 'pro' | 'business' | 'lifetime';
   description: string;
   price: number;
   currency?: string;
-  interval?: 'month' | 'year';
+  interval?: 'month' | 'year' | 'lifetime';
   stripePriceId: string;
   stripeProductId: string;
   features?: string[];
@@ -29,11 +29,11 @@ export type TCreatePlan = {
 
 export type TUpdatePlan = {
   name?: string;
-  slug?: 'pro' | 'business';
+  slug?: 'pro' | 'business' | 'lifetime';
   description?: string;
   price?: number;
   currency?: string;
-  interval?: 'month' | 'year';
+  interval?: 'month' | 'year' | 'lifetime';
   stripePriceId?: string;
   stripeProductId?: string;
   features?: string[];

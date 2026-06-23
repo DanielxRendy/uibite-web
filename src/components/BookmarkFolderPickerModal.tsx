@@ -1,9 +1,13 @@
 import clsx from "clsx";
 import { AnimatePresence, motion } from "framer-motion";
-import { Bookmark, Check, FolderOpen, Plus, X } from "lucide-react";
+import { Bookmark, Check, FolderOpen, Lock, Plus, X } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import { useBookmarks } from "@/hooks/useBookmarks";
-import { TPayloadAddScreen } from "@/api/user/bookmark/type";
+import { useIsPro } from "@/hooks/useIsPro";
+import { TBookmark, TPayloadAddScreen } from "@/api/user/bookmark/type";
+import { UpgradeBlockerModal } from "@/components/UpgradeBlockerModal";
+
+const FREE_SCREENS_PER_FOLDER = 3;
 
 export interface ScreenToBookmark {
   id: string;
@@ -37,6 +41,8 @@ const BookmarkFolderPickerModal: React.FC<BookmarkFolderPickerModalProps> = ({
   const [selectedBookmarkId, setSelectedBookmarkId] = useState<string>("");
   const [showNewBookmark, setShowNewBookmark] = useState(false);
   const [newBookmarkName, setNewBookmarkName] = useState("");
+  const [showUpgradeBlocker, setShowUpgradeBlocker] = useState(false);
+  const isPro = useIsPro();
 
   useEffect(() => {
     if (isOpen && screen) {
@@ -52,6 +58,13 @@ const BookmarkFolderPickerModal: React.FC<BookmarkFolderPickerModalProps> = ({
   if (!screen) return null;
 
   const screenBookmarks = getScreenBookmarks(screen.id);
+
+  const isFolderFull = (bookmark: TBookmark) => {
+    if (isPro) return false;
+    const alreadyIn = screenBookmarks.some((b) => b._id === bookmark._id);
+    if (alreadyIn) return false;
+    return bookmark.screens.length >= FREE_SCREENS_PER_FOLDER;
+  };
 
   const handleCreateBookmark = async () => {
     const name = newBookmarkName.trim();
@@ -70,6 +83,12 @@ const BookmarkFolderPickerModal: React.FC<BookmarkFolderPickerModalProps> = ({
     const alreadyInSelected = screenBookmarks.some((b) => b._id === selectedBookmarkId);
 
     if (!alreadyInSelected) {
+      const targetBookmark = bookmarks.find((b) => b._id === selectedBookmarkId);
+      if (targetBookmark && isFolderFull(targetBookmark)) {
+        setShowUpgradeBlocker(true);
+        return;
+      }
+
       const payload: TPayloadAddScreen = {
         screenId: screen.id,
         image: screen.image,
@@ -164,13 +183,22 @@ const BookmarkFolderPickerModal: React.FC<BookmarkFolderPickerModalProps> = ({
                 <div className="flex flex-col gap-1.5 max-h-[220px] overflow-y-auto [&::-webkit-scrollbar]:hidden [scrollbar-width:none]">
                   {bookmarks.map((b) => {
                     const inThis = screenBookmarks.some((sb) => sb._id === b._id);
+                    const isFull = isFolderFull(b);
                     return (
                       <button
                         key={b._id}
-                        onClick={() => setSelectedBookmarkId(b._id)}
+                        onClick={() => {
+                          if (isFull) {
+                            setShowUpgradeBlocker(true);
+                            return;
+                          }
+                          setSelectedBookmarkId(b._id);
+                        }}
                         className={clsx(
                           "flex items-center justify-between w-full px-4 py-2.5 rounded-[12px] text-left transition-all border",
-                          selectedBookmarkId === b._id
+                          isFull
+                            ? "border-transparent bg-white/[0.02] text-white/25"
+                            : selectedBookmarkId === b._id
                             ? "bg-purple-600/20 border-purple-500/30 text-white"
                             : "border-transparent bg-white/[0.04] text-white/50 hover:bg-white/[0.08] hover:text-white/80"
                         )}
@@ -186,6 +214,7 @@ const BookmarkFolderPickerModal: React.FC<BookmarkFolderPickerModalProps> = ({
                           {inThis && (
                             <span className="text-[11px] text-purple-300/60 font-normal">· saved</span>
                           )}
+                          {isFull && <Lock className="w-2.5 h-2.5 text-white/25" />}
                         </span>
                         <div className="flex items-center gap-1">
                           {inThis && (
@@ -266,6 +295,12 @@ const BookmarkFolderPickerModal: React.FC<BookmarkFolderPickerModalProps> = ({
           </motion.div>
         </motion.div>
       )}
+
+      <UpgradeBlockerModal
+        isOpen={showUpgradeBlocker}
+        onClose={() => setShowUpgradeBlocker(false)}
+        reason="bookmark_limit"
+      />
     </AnimatePresence>
   );
 };

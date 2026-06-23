@@ -1,9 +1,10 @@
 export type TAdminUserSubscription = {
   planName: string;
-  planSlug: "pro" | "business";
+  planSlug: "pro" | "business" | "lifetime";
   status: "active" | "canceled" | "past_due" | "incomplete" | "trialing" | "unpaid";
   currentPeriodEnd: string;
-  interval: "month" | "year";
+  interval: "month" | "year" | "lifetime";
+  isLifetime?: boolean;
 };
 
 export type TAdminUser = {

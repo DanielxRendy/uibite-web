@@ -22,10 +22,14 @@ const compareSlice = createSlice({
     setCompareApps: (state, action: PayloadAction<AppPublic[]>) => {
       state.compareApps = action.payload;
     },
-    addToCompare: (state, action: PayloadAction<AppPublic>) => {
-      const exists = state.compareApps.some((app) => app.id === action.payload.id);
-      if (!exists && state.compareApps.length < MAX_COMPARE_APPS) {
-        state.compareApps.push(action.payload);
+    addToCompare: (
+      state,
+      action: PayloadAction<{ app: AppPublic; maxCompare?: number }>
+    ) => {
+      const { app, maxCompare = MAX_COMPARE_APPS } = action.payload;
+      const exists = state.compareApps.some((a) => a.id === app.id);
+      if (!exists && state.compareApps.length < maxCompare) {
+        state.compareApps.push(app);
       }
     },
     removeFromCompare: (state, action: PayloadAction<string>) => {

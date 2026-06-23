@@ -227,7 +227,7 @@ const useController = () => {
       dispatch(setShowCompareMaxModal(true));
       return;
     }
-    dispatch(addToCompare(app));
+    dispatch(addToCompare({ app }));
     if (!alreadyIn) {
       trackEvent(AnalyticsEvent.APP_COMPARE, {
         app_id: app.id,

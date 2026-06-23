@@ -476,21 +476,23 @@ export default function Profile() {
                           <p className={clsx("font-secondary font-bold text-[20px] mt-0.5", hasActiveView ? "text-white" : "text-[#0F0F0F]")}>
                             ${subscriptionView.planId?.price}
                             <span className={clsx("font-normal text-[13px]", hasActiveView ? "text-white/40" : "text-[#939393]")}>
-                              /{subscriptionView.planId?.interval}
+                              {subscriptionView.planId?.interval === "lifetime" ? " one-time" : `/${subscriptionView.planId?.interval}`}
                             </span>
                           </p>
                         </div>
                         <div>
                           <p className={clsx("font-secondary text-[11px] uppercase tracking-wider", hasActiveView ? "text-white/30" : "text-[#AAAAAA]")}>
-                            {subscriptionView.cancelAtPeriodEnd ? "Ends On" : "Next Billing"}
+                            {subscriptionView.isLifetime ? "Access" : subscriptionView.cancelAtPeriodEnd ? "Ends On" : "Next Billing"}
                           </p>
                           <p className={clsx("font-secondary font-bold text-[20px] mt-0.5", hasActiveView ? "text-white" : "text-[#0F0F0F]")}>
-                            {new Date(subscriptionView.currentPeriodEnd).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+                            {subscriptionView.isLifetime
+                              ? "Lifetime"
+                              : new Date(subscriptionView.currentPeriodEnd).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
                           </p>
                         </div>
                       </div>
 
-                      {subscriptionView.cancelAtPeriodEnd && (
+                      {!subscriptionView.isLifetime && subscriptionView.cancelAtPeriodEnd && (
                         <div className="mt-4 flex items-start gap-2 bg-orange-500/10 border border-orange-500/20 rounded-xl px-4 py-3">
                           <AlertCircle className="w-4 h-4 text-orange-400 shrink-0 mt-0.5" />
                           <p className="font-secondary text-[13px] text-orange-300">
@@ -690,7 +692,7 @@ export default function Profile() {
                         Billing Portal
                       </button>
 
-                      {hasActiveView && (
+                      {hasActiveView && !subscriptionView.isLifetime && (
                         subscriptionView.cancelAtPeriodEnd ? (
                           <button
                             onClick={handleReactivateSubscription}

@@ -11,11 +11,13 @@ import { MAX_COMPARE_APPS } from "@/constant/app";
 interface CompareMaxModalProps {
   isOpen: boolean;
   onClose: () => void;
+  maxCompare?: number;
 }
 
 export const CompareMaxModal: React.FC<CompareMaxModalProps> = ({
   isOpen,
   onClose,
+  maxCompare = MAX_COMPARE_APPS,
 }) => {
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
@@ -26,7 +28,7 @@ export const CompareMaxModal: React.FC<CompareMaxModalProps> = ({
           </DialogTitle>
         </DialogHeader>
         <p className="text-sm text-gray-600 mt-1">
-          You can only compare up to {MAX_COMPARE_APPS} apps.
+          You can only compare up to {maxCompare} apps.
         </p>
         <Button
           onClick={onClose}

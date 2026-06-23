@@ -9,6 +9,19 @@ import { store } from "../provider/store";
 
 // Function to retrieve the current token from the Redux store
 const getToken = () => localStorage.getItem("token");
+
+// Stable per-browser identity for anonymous (logged-out) Free-tier quota
+// tracking (e.g. the 30 apps/month limit). Not used for anything else.
+const ANON_ID_KEY = "uibite:anon_id";
+const getAnonId = () => {
+  let anonId = localStorage.getItem(ANON_ID_KEY);
+  if (!anonId) {
+    anonId = crypto.randomUUID();
+    localStorage.setItem(ANON_ID_KEY, anonId);
+  }
+  return anonId;
+};
+
 // Create a configured Axios instance
 const createAxiosInstanceWithAuth = (): AxiosInstance => {
   const token = getToken();
@@ -38,6 +51,10 @@ const createAxiosInstanceWithAuth = (): AxiosInstance => {
       } else {
         delete config.headers?.["screenboard-token"];
       }
+      config.headers = {
+        ...config.headers,
+        "x-anon-id": getAnonId(),
+      };
       return config;
     },
     (error: AxiosError) => {

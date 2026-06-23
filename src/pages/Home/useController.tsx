@@ -12,6 +12,7 @@ import { useAppDispatch, useTypedSelector } from "@/hooks/use-typed-selector";
 import { useFavorites } from "@/hooks/useFavorites";
 import { useDebounce } from "@/hooks/useDebounce";
 import { useCompareActions } from "@/hooks/useCompareActions";
+import { useIsPro } from "@/hooks/useIsPro";
 import { AnalyticsEvent, trackEvent } from "@/lib/analytics";
 import { logout, setCredentials } from "@/provider/slices/authSlice";
 import { setShowCompare, setShowCompareMaxModal } from "@/provider/slices/compareSlice";
@@ -173,6 +174,8 @@ const useController = () => {
   const [isLoadingGetCategory, setIsLoadingGetCategory] = useState(true);
   const [isLoadingGetApp, setIsLoadingGetApp] = useState(true);
   const [isDownloading, setIsDownloading] = useState(false);
+  const [downloadBlocked, setDownloadBlocked] = useState(false);
+  const isPro = useIsPro();
   const [top10Apps, setTop10Apps] = useState<AppPublic[]>([]);
   const [isLoadingTop10, setIsLoadingTop10] = useState(true);
   const [page, setPage] = useState(1);
@@ -509,6 +512,10 @@ const useController = () => {
   }, [user]);
 
   const handleDownloadScreens = async () => {
+    if (!isPro) {
+      setDownloadBlocked(true);
+      return;
+    }
     try {
       setIsDownloading(true);
 
@@ -899,6 +906,8 @@ const useController = () => {
     isLoadingGetCategory,
     isLoadingGetApp,
     isDownloading,
+    downloadBlocked,
+    setDownloadBlocked,
     selectedApp,
     setSelectedApp,
     categories,

@@ -8,6 +8,7 @@ import ScreenAPI from "@/api/user/screen/api";
 import { useToast } from "@/hooks/use-toast";
 import { useAppDispatch, useTypedSelector } from "@/hooks/use-typed-selector";
 import { useCompareActions } from "@/hooks/useCompareActions";
+import { useIsPro } from "@/hooks/useIsPro";
 import { AnalyticsEvent, trackEvent } from "@/lib/analytics";
 import { logout, setCredentials } from "@/provider/slices/authSlice";
 import { setShowCompareMaxModal } from "@/provider/slices/compareSlice";
@@ -47,6 +48,11 @@ const useController = () => {
   );
   const [app, setApp] = useState<AppPublic | null>(null);
   const [isLoadingDetail, setIsLoadingDetail] = useState(true);
+  const [appLimitBlocked, setAppLimitBlocked] = useState<{
+    name?: string;
+    iconFile?: string;
+    iconUrl?: string;
+  } | null>(null);
   const [listApp, setListApp] = useState<AppPublic[]>([]);
   const {
     compareApps,
@@ -58,6 +64,8 @@ const useController = () => {
   const [scrolled, setScrolled] = useState(false);
   const [scrolledCategories, setScrolledCategories] = useState(false);
   const [isDownloading, setIsDownloading] = useState(false);
+  const [downloadBlocked, setDownloadBlocked] = useState(false);
+  const isPro = useIsPro();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [filterCategories, setFilterCategories] = useState<TMenuFilter>(
     MENU_FILTER_CATEGORIES
@@ -156,6 +164,7 @@ const useController = () => {
 
   const getAppDetail = async () => {
     setIsLoadingDetail(true);
+    setAppLimitBlocked(null);
     try {
       const res = await UserAppAPI.getDetail(id);
       const data = adapterSingleAppBEToFEPublic(res.data);
@@ -189,6 +198,11 @@ const useController = () => {
         screens_count: data.screens.length,
       });
     } catch (error: any) {
+      if (error.response?.data?.message === "APP_LIMIT_REACHED") {
+        setApp(null);
+        setAppLimitBlocked(error.response.data.data?.app ?? {});
+        return;
+      }
       toast({
         title: "Error",
         description: error.message || error.response?.data?.message,
@@ -304,6 +318,10 @@ const useController = () => {
   }, [compareApps, app]);
 
   const handleDownloadScreens = async (categoryId?: string) => {
+    if (!isPro) {
+      setDownloadBlocked(true);
+      return;
+    }
     try {
       setIsDownloading(true);
 
@@ -400,6 +418,7 @@ const useController = () => {
     // States
     app,
     isLoadingDetail,
+    appLimitBlocked,
     selectedScreenCategory,
     screenViewMode,
     selectedScreen,
@@ -410,6 +429,8 @@ const useController = () => {
     scrolled,
     scrolledCategories,
     isDownloading,
+    downloadBlocked,
+    setDownloadBlocked,
     mobileMenuOpen,
     user,
     screenCategories,
