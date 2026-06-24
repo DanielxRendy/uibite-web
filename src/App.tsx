@@ -21,6 +21,7 @@ import PrivacyPolicyPage from "@/pages/PrivacyPolicy";
 import TermsPage from "@/pages/Terms";
 import ContactUsPage from "@/pages/ContactUs";
 import BookmarksPage from "@/pages/Bookmarks";
+import SmartSearchPage from "@/pages/Search";
 import PricingPage from "@/pages/Pricing";
 import PluginPage from "@/pages/Plugin";
 import ChangelogPage from "@/pages/Changelog";
@@ -148,6 +149,7 @@ const App = () => {
         <Route path="/terms" element={<TermsPage />} />
         <Route path="/contact" element={<ContactUsPage />} />
         <Route path="/bookmarks" element={<BookmarksPage />} />
+        <Route path="/search" element={<SmartSearchPage />} />
         <Route path="/pricing" element={<PricingPage />} />
         <Route path="/plugin" element={<PluginPage />} />
         <Route path="/changelog" element={<ChangelogPage />} />

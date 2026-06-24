@@ -6,6 +6,7 @@ import { CompareModal } from "@/components/CompareModal";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import AdvanceSearchModal from "@/components/AdvanceSearchModal";
 import { useAppDispatch, useTypedSelector } from "@/hooks/use-typed-selector";
 import { useToast } from "@/hooks/use-toast";
 import { useCompareActions } from "@/hooks/useCompareActions";
@@ -20,7 +21,7 @@ import { AppPublic } from "@/pages/Home/useController";
 import clsx from "clsx";
 import { useFavorites } from "@/hooks/useFavorites";
 import { useBookmarks } from "@/hooks/useBookmarks";
-import { Bookmark, GitCompare, Menu, Search, X } from "lucide-react";
+import { Bookmark, GitCompare, Menu, Search, Sparkles, X } from "lucide-react";
 import { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 
@@ -55,6 +56,7 @@ export const Header = ({
 }: HeaderProps) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [localScrolled, setLocalScrolled] = useState(false);
+  const [showAdvanceSearch, setShowAdvanceSearch] = useState(false);
   const { favorites } = useFavorites();
   const { bookmarks } = useBookmarks();
 
@@ -178,7 +180,7 @@ export const Header = ({
                       }}
                       className="w-full h-[40px] pl-10 pr-8 rounded-[20px] border border-input bg-background font-primary text-[13px] outline-none focus:ring-0"
                     />
-                    {searchTerm && (
+                    {searchTerm ? (
                       <button
                         type="button"
                         onClick={() => onSearchChange("")}
@@ -186,6 +188,16 @@ export const Header = ({
                         tabIndex={-1}
                       >
                         <X className="h-4 w-4" />
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setShowAdvanceSearch(true)}
+                        title="Advance Search (AI)"
+                        className="absolute right-2 top-1/2 -translate-y-1/2 rounded-sm p-0.5 text-purple-500 hover:text-purple-700"
+                        tabIndex={-1}
+                      >
+                        <Sparkles className="h-4 w-4" />
                       </button>
                     )}
                   </div>
@@ -390,14 +402,23 @@ export const Header = ({
                   )}
                 </div>
 
-                {/* Mobile Menu Button */}
-                <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
-                  <SheetTrigger asChild className="md:hidden">
-                    <Button variant="ghost" size="sm">
-                      <Menu className="h-6 w-6" />
-                    </Button>
-                  </SheetTrigger>
-                  <SheetContent side="right" className="w-[300px] sm:w-[350px]">
+                {/* Mobile-only: search trigger + menu button */}
+                <div className="flex items-center gap-1 md:hidden">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setShowAdvanceSearch(true)}
+                  >
+                    <Search className="h-5 w-5" />
+                  </Button>
+
+                  <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
+                    <SheetTrigger asChild>
+                      <Button variant="ghost" size="sm">
+                        <Menu className="h-6 w-6" />
+                      </Button>
+                    </SheetTrigger>
+                    <SheetContent side="right" className="w-[300px] sm:w-[350px]">
                     <div className="flex flex-col gap-4 mt-8">
                       {/* Navigation Links */}
                       <div className="flex flex-col gap-2 pb-4 border-b">
@@ -571,7 +592,8 @@ export const Header = ({
                       )}
                     </div>
                   </SheetContent>
-                </Sheet>
+                  </Sheet>
+                </div>
               </div>
             </div>
           </div>
@@ -594,6 +616,11 @@ export const Header = ({
         isOpen={showCompareMaxModal}
         onClose={() => dispatch(setShowCompareMaxModal(false))}
         maxCompare={maxCompare}
+      />
+
+      <AdvanceSearchModal
+        isOpen={showAdvanceSearch}
+        onClose={() => setShowAdvanceSearch(false)}
       />
     </>
   );

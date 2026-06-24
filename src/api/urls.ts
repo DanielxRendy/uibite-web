@@ -186,6 +186,11 @@ const URL_API = {
         CHECK: "/api/v1/user/bookmarks/check",
       },
     },
+    SEARCH: {
+      V1: {
+        SMART: "/api/v1/user/search/smart",
+      },
+    },
   },
 };
 
