@@ -46,6 +46,7 @@ export type TAppRes = {
   company: string;
   featured: boolean;
   trending: boolean;
+  order: number;
   createdAt: Date;
   deletedAt: Date | null;
   updatedAt: Date | null;

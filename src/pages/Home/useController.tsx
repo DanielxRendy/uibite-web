@@ -112,6 +112,10 @@ const MENU_FILTER_SORT_BY: TMenuFilter = {
   label: "Sort by",
   items: [
     {
+      label: "Featured",
+      value: "featured",
+    },
+    {
       label: "Newest",
       value: "newest",
     },
@@ -128,7 +132,7 @@ const MENU_FILTER_SORT_BY: TMenuFilter = {
       value: "z-a",
     },
   ],
-  value: "newest", // Default - single selection
+  value: "featured", // Default - single selection
   multiSelect: false,
 };
 const MENU_FILTER_CATEGORIES: TMenuFilter = {
@@ -810,7 +814,7 @@ const useController = () => {
   const callbackAuth = useCallback(() => {
     setFilterSortBy({
       ...filterSortBy,
-      value: "newest",
+      value: "featured",
     });
     setFilterCategories({
       ...filterCategories,

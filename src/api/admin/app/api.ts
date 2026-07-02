@@ -112,6 +112,14 @@ const compareApp = async (appId: string) => {
   return response.data;
 };
 
+const updateOrder = async (apps: { id: string; order: number }[]) => {
+  const response = await axiosInstanceWithAuth.put(
+    URL_API.ADMIN.APP.V1.UPDATE_ORDER,
+    { apps }
+  );
+  return response.data;
+};
+
 const AppAPI = {
   create,
   getAll,
@@ -119,6 +127,7 @@ const AppAPI = {
   update,
   remove,
   compareApp,
+  updateOrder,
 };
 
 export default AppAPI;

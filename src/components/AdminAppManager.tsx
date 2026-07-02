@@ -1,4 +1,5 @@
 import { AdminTop10Manager } from "@/components/AdminTop10Manager";
+import { AdminAppReorderList } from "@/components/AdminAppReorderList";
 import AppAPI from "@/api/admin/app/api";
 import { TAppRes } from "@/api/admin/app/type";
 import CategoryAPI from "@/api/admin/category/api";
@@ -43,6 +44,7 @@ import {
   Component,
   Edit3,
   ExternalLink,
+  GripVertical,
   Plus,
   Save,
   Star,
@@ -190,6 +192,8 @@ export const AdminAppManager: React.FC = () => {
   const [activeTab, setActiveTab] = useState<
     "Apps" | "Category" | "Subcategory" | "Top10"
   >("Apps");
+  const [isReorderMode, setIsReorderMode] = useState(false);
+  const [isSavingOrder, setIsSavingOrder] = useState(false);
   const [icon, setIcon] = useState<UploadImageType>({
     oldImage: "",
     currentImage: undefined,
@@ -483,6 +487,7 @@ export const AdminAppManager: React.FC = () => {
   );
 
   type SortField =
+    | "featured"
     | "name"
     | "category"
     | "platform"
@@ -490,7 +495,7 @@ export const AdminAppManager: React.FC = () => {
     | "downloads"
     | "updatedAt";
 
-  const [sortField, setSortField] = useState<SortField>("name");
+  const [sortField, setSortField] = useState<SortField>("featured");
   const [sortDir, setSortDir] = useState<"asc" | "desc">("asc");
 
   const handleSort = (field: SortField) => {
@@ -503,6 +508,10 @@ export const AdminAppManager: React.FC = () => {
   };
 
   const sortedApps = useMemo(() => {
+    if (sortField === "featured") {
+      // Already returned by the API in the admin-defined "Featured" order.
+      return filteredApps;
+    }
     return [...filteredApps].sort((a, b) => {
       let valA: any;
       let valB: any;
@@ -645,6 +654,26 @@ export const AdminAppManager: React.FC = () => {
       setisLoadingGetApp(false);
     } finally {
       setisLoadingGetApp(false);
+    }
+  };
+
+  const handleSaveOrder = async (orderedIds: string[]) => {
+    setIsSavingOrder(true);
+    try {
+      await AppAPI.updateOrder(
+        orderedIds.map((id, index) => ({ id, order: index }))
+      );
+      toast({ title: "Featured order saved" });
+      setIsReorderMode(false);
+      await getListData();
+    } catch (error: any) {
+      toast({
+        title: "Error",
+        description: error.message || error.response?.data?.message,
+        variant: "destructive",
+      });
+    } finally {
+      setIsSavingOrder(false);
     }
   };
 
@@ -861,13 +890,31 @@ export const AdminAppManager: React.FC = () => {
             <CardHeader>
               <div className="flex items-center justify-between">
                 <CardTitle>App Management</CardTitle>
-                <Button onClick={handleCreate}>
-                  <Plus className="h-4 w-4 mr-2" />
-                  Add New App
-                </Button>
+                <div className="flex items-center gap-2">
+                  <Button
+                    variant="outline"
+                    onClick={() => setIsReorderMode((v) => !v)}
+                  >
+                    <GripVertical className="h-4 w-4 mr-2" />
+                    {isReorderMode ? "Exit Reorder" : "Reorder"}
+                  </Button>
+                  <Button onClick={handleCreate}>
+                    <Plus className="h-4 w-4 mr-2" />
+                    Add New App
+                  </Button>
+                </div>
               </div>
             </CardHeader>
             <CardContent>
+              {isReorderMode ? (
+                <AdminAppReorderList
+                  apps={apps}
+                  isSaving={isSavingOrder}
+                  onSave={handleSaveOrder}
+                  onCancel={() => setIsReorderMode(false)}
+                />
+              ) : (
+                <>
               <div className="mb-4">
                 <Input
                   placeholder="Search apps..."
@@ -1063,6 +1110,8 @@ export const AdminAppManager: React.FC = () => {
                   </TableBody>
                 </Table>
               </div>
+                </>
+              )}
             </CardContent>
           </Card>
         </TabsContent>

@@ -23,6 +23,7 @@ const URL_API = {
         GET_LIST: "/api/v1/admin/app/get-list",
         DELETE: "/api/v1/admin/app/delete",
         AI_COMPARE: "/api/v1/admin/app/ai-compare",
+        UPDATE_ORDER: "/api/v1/admin/app/update-order",
       },
     },
     SCREEN: {
