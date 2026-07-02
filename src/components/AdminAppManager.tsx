@@ -1,3 +1,4 @@
+import { AdminTop10Manager } from "@/components/AdminTop10Manager";
 import AppAPI from "@/api/admin/app/api";
 import { TAppRes } from "@/api/admin/app/type";
 import CategoryAPI from "@/api/admin/category/api";
@@ -98,7 +99,11 @@ export interface App {
     competitiveWeaknesses: string[];
     opportunities: string[];
     threats: string[];
-    competitorInsights: Array<{ name: string; advantage: string; weakness: string }>;
+    competitorInsights: Array<{
+      name: string;
+      advantage: string;
+      weakness: string;
+    }>;
     generatedAt: string | null;
   } | null;
 }
@@ -151,7 +156,7 @@ export const AdminAppManager: React.FC = () => {
     "app" | "category" | "subcategory"
   >("app");
   const [editingCategory, setEditingCategory] = useState<TCategoryRes | null>(
-    null
+    null,
   );
   const [editingSubcategory, setEditingSubcategory] =
     useState<TSubcategoryRes | null>(null);
@@ -183,7 +188,7 @@ export const AdminAppManager: React.FC = () => {
       categoryId: "",
     });
   const [activeTab, setActiveTab] = useState<
-    "Apps" | "Category" | "Subcategory"
+    "Apps" | "Category" | "Subcategory" | "Top10"
   >("Apps");
   const [icon, setIcon] = useState<UploadImageType>({
     oldImage: "",
@@ -474,7 +479,7 @@ export const AdminAppManager: React.FC = () => {
     (app) =>
       app.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       app.category?.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      app.company.toLowerCase().includes(searchTerm.toLowerCase())
+      app.company.toLowerCase().includes(searchTerm.toLowerCase()),
   );
 
   type SortField =
@@ -555,7 +560,7 @@ export const AdminAppManager: React.FC = () => {
         ]);
       }
     },
-    [slideImages]
+    [slideImages],
   );
 
   const getImagesPreview = (index: number) => {
@@ -678,7 +683,9 @@ export const AdminAppManager: React.FC = () => {
     }
   };
 
-  const handleChangeTab = (tab: "Apps" | "Category" | "Subcategory") => {
+  const handleChangeTab = (
+    tab: "Apps" | "Category" | "Subcategory" | "Top10",
+  ) => {
     if (tab === "Apps") {
       getListData();
       getListDataCategory();
@@ -847,6 +854,7 @@ export const AdminAppManager: React.FC = () => {
           <TabsTrigger value="Apps">Apps</TabsTrigger>
           <TabsTrigger value="Category">App Category</TabsTrigger>
           <TabsTrigger value="Subcategory">Subcategory</TabsTrigger>
+          <TabsTrigger value="Top10">Top 10 App</TabsTrigger>
         </TabsList>
         <TabsContent value="Apps">
           <Card>
@@ -1238,6 +1246,9 @@ export const AdminAppManager: React.FC = () => {
             </CardContent>
           </Card>
         </TabsContent>
+        <TabsContent value="Top10">
+          <AdminTop10Manager />
+        </TabsContent>
       </Tabs>
 
       <Dialog open={isModalOpen} onOpenChange={handleCloseModalForm}>
@@ -1249,12 +1260,12 @@ export const AdminAppManager: React.FC = () => {
                   ? "Edit App"
                   : "Create New App"
                 : modalFormType === "category"
-                ? editingCategory
-                  ? "Edit App Category"
-                  : "Create New App Category"
-                : editingSubcategory
-                ? "Edit Subcategory"
-                : "Create New Subcategory"}
+                  ? editingCategory
+                    ? "Edit App Category"
+                    : "Create New App Category"
+                  : editingSubcategory
+                    ? "Edit Subcategory"
+                    : "Create New Subcategory"}
             </DialogTitle>
           </DialogHeader>
 
@@ -1314,10 +1325,19 @@ export const AdminAppManager: React.FC = () => {
                     <ReactSelect
                       isSearchable
                       placeholder="Select category..."
-                      options={categories.map((c) => ({ value: c._id, label: c.name }))}
+                      options={categories.map((c) => ({
+                        value: c._id,
+                        label: c.name,
+                      }))}
                       value={
                         formData.category
-                          ? { value: formData.category, label: categories.find((c) => c._id === formData.category)?.name ?? "" }
+                          ? {
+                              value: formData.category,
+                              label:
+                                categories.find(
+                                  (c) => c._id === formData.category,
+                                )?.name ?? "",
+                            }
                           : null
                       }
                       onChange={(opt) =>
@@ -1328,7 +1348,15 @@ export const AdminAppManager: React.FC = () => {
                         }))
                       }
                       classNamePrefix="r-select"
-                      styles={{ control: (base) => ({ ...base, minHeight: "40px", borderRadius: "6px", borderColor: "#e2e8f0", fontSize: "14px" }) }}
+                      styles={{
+                        control: (base) => ({
+                          ...base,
+                          minHeight: "40px",
+                          borderRadius: "6px",
+                          borderColor: "#e2e8f0",
+                          fontSize: "14px",
+                        }),
+                      }}
                     />
                   </div>
                   <div>
@@ -1338,18 +1366,38 @@ export const AdminAppManager: React.FC = () => {
                     <ReactSelect
                       isSearchable
                       placeholder="Select subcategory..."
-                      options={getFilteredSubcategory.map((s) => ({ value: s._id, label: s.name }))}
+                      options={getFilteredSubcategory.map((s) => ({
+                        value: s._id,
+                        label: s.name,
+                      }))}
                       value={
                         formData.subcategory
-                          ? { value: formData.subcategory, label: getFilteredSubcategory.find((s) => s._id === formData.subcategory)?.name ?? "" }
+                          ? {
+                              value: formData.subcategory,
+                              label:
+                                getFilteredSubcategory.find(
+                                  (s) => s._id === formData.subcategory,
+                                )?.name ?? "",
+                            }
                           : null
                       }
                       onChange={(opt) =>
-                        setFormData((prev) => ({ ...prev, subcategory: opt?.value ?? "" }))
+                        setFormData((prev) => ({
+                          ...prev,
+                          subcategory: opt?.value ?? "",
+                        }))
                       }
                       isDisabled={!formData.category}
                       classNamePrefix="r-select"
-                      styles={{ control: (base) => ({ ...base, minHeight: "40px", borderRadius: "6px", borderColor: "#e2e8f0", fontSize: "14px" }) }}
+                      styles={{
+                        control: (base) => ({
+                          ...base,
+                          minHeight: "40px",
+                          borderRadius: "6px",
+                          borderColor: "#e2e8f0",
+                          fontSize: "14px",
+                        }),
+                      }}
                     />
                   </div>
                 </div>
@@ -1619,7 +1667,7 @@ export const AdminAppManager: React.FC = () => {
                             className="w-[200px] min-w-[200px]"
                             onRemove={() => onRemoveImages(i)}
                           />
-                        )
+                        ),
                     )}
                   </div>
                 </div>
@@ -1674,10 +1722,19 @@ export const AdminAppManager: React.FC = () => {
                   <ReactSelect
                     isSearchable
                     placeholder="Select category..."
-                    options={categories.map((c) => ({ value: c._id, label: c.name }))}
+                    options={categories.map((c) => ({
+                      value: c._id,
+                      label: c.name,
+                    }))}
                     value={
                       formDataSubcategory.categoryId
-                        ? { value: formDataSubcategory.categoryId, label: categories.find((c) => c._id === formDataSubcategory.categoryId)?.name ?? "" }
+                        ? {
+                            value: formDataSubcategory.categoryId,
+                            label:
+                              categories.find(
+                                (c) => c._id === formDataSubcategory.categoryId,
+                              )?.name ?? "",
+                          }
                         : null
                     }
                     onChange={(opt) =>
@@ -1687,7 +1744,15 @@ export const AdminAppManager: React.FC = () => {
                       }))
                     }
                     classNamePrefix="r-select"
-                    styles={{ control: (base) => ({ ...base, minHeight: "40px", borderRadius: "6px", borderColor: "#e2e8f0", fontSize: "14px" }) }}
+                    styles={{
+                      control: (base) => ({
+                        ...base,
+                        minHeight: "40px",
+                        borderRadius: "6px",
+                        borderColor: "#e2e8f0",
+                        fontSize: "14px",
+                      }),
+                    }}
                   />
                 </div>
               </>
@@ -1708,12 +1773,12 @@ export const AdminAppManager: React.FC = () => {
                     ? "Update"
                     : "Create"
                   : modalFormType === "category"
-                  ? editingCategory
-                    ? "Update"
-                    : "Create"
-                  : editingSubcategory
-                  ? "Update"
-                  : "Create"}
+                    ? editingCategory
+                      ? "Update"
+                      : "Create"
+                    : editingSubcategory
+                      ? "Update"
+                      : "Create"}
               </Button>
             </div>
           </form>
@@ -1726,10 +1791,10 @@ export const AdminAppManager: React.FC = () => {
         isLoadingAction={isLoadingDelete}
         customerName={
           activeTab === "Apps"
-            ? editingApp?.name ?? ""
+            ? (editingApp?.name ?? "")
             : activeTab === "Category"
-            ? editingCategory?.name ?? ""
-            : editingSubcategory?.name ?? ""
+              ? (editingCategory?.name ?? "")
+              : (editingSubcategory?.name ?? "")
         }
       />
     </div>

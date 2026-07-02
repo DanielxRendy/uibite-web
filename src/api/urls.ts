@@ -100,6 +100,13 @@ const URL_API = {
         CHANGE_PASSWORD: "/api/v1/admin/users/change-password",
       },
     },
+    TOP10_CONFIG: {
+      V1: {
+        DETAIL: "/api/v1/admin/top10-config/detail",
+        UPDATE_MODE: "/api/v1/admin/top10-config/update-mode",
+        UPDATE_APPS: "/api/v1/admin/top10-config/update-apps",
+      },
+    },
   },
   USER: {
     APP: {
