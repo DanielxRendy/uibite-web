@@ -49,6 +49,15 @@ const getAll = async () => {
   return response.data;
 };
 
+// Lightweight variant for the App Management table — skips heavy AI fields
+// (aiInsights, aiComparison, competitors) that the table never renders.
+const getAllTable = async () => {
+  const response = await axiosInstanceWithAuth.get(
+    URL_API.ADMIN.APP.V1.GET_LIST_TABLE
+  );
+  return response.data;
+};
+
 const getDetail = async (id: string) => {
   const response = await axiosInstanceWithAuth.get(
     `${URL_API.ADMIN.APP.V1.DETAIL}/${id}`
@@ -123,6 +132,7 @@ const updateOrder = async (apps: { id: string; order: number }[]) => {
 const AppAPI = {
   create,
   getAll,
+  getAllTable,
   getDetail,
   update,
   remove,

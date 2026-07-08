@@ -21,6 +21,7 @@ const URL_API = {
         DETAIL: "/api/v1/admin/app/detail",
         UPDATE: "/api/v1/admin/app/update",
         GET_LIST: "/api/v1/admin/app/get-list",
+        GET_LIST_TABLE: "/api/v1/admin/app/get-list-table",
         DELETE: "/api/v1/admin/app/delete",
         AI_COMPARE: "/api/v1/admin/app/ai-compare",
         UPDATE_ORDER: "/api/v1/admin/app/update-order",

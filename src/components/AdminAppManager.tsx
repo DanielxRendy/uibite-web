@@ -640,7 +640,7 @@ export const AdminAppManager: React.FC = () => {
   const getListData = async () => {
     try {
       setisLoadingGetApp(true);
-      const dataRes = await AppAPI.getAll();
+      const dataRes = await AppAPI.getAllTable();
       const data: TAppRes[] = dataRes.data;
       const dataTemp: App[] = adapterListAppBEToFE(data);
       setApps(dataTemp);
