@@ -17,7 +17,13 @@ import {
   Sparkles,
   X,
 } from "lucide-react";
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import useController from "./useController";
 import { TModulApp, TModulAppScreen } from "@/api/user/modul/type";
 import { getImageUrl } from "@/utils";
@@ -38,10 +44,6 @@ const fadeUp = (delay = 0) => ({
 
 /* ── Types ── */
 type LightboxScreen = { name: string; image: string; id?: string };
-
-
-
-
 
 /* ── ScreenLightbox ── */
 function ScreenLightbox({
@@ -85,7 +87,11 @@ function ScreenLightbox({
 
   useEffect(() => {
     const el = thumbRef.current?.children[idx] as HTMLElement | undefined;
-    el?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+    el?.scrollIntoView({
+      behavior: "smooth",
+      block: "nearest",
+      inline: "center",
+    });
   }, [idx]);
 
   const screen = screens[idx];
@@ -98,7 +104,9 @@ function ScreenLightbox({
       exit={{ opacity: 0 }}
       transition={{ duration: 0.18 }}
       className="fixed inset-0 z-[9999] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4"
-      onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
     >
       {/* Nav arrows */}
       <button
@@ -141,7 +149,10 @@ function ScreenLightbox({
           <div className="flex items-center gap-2">
             <button
               onClick={() => {
-                if (!user) { onOpenAuthModal(); return; }
+                if (!user) {
+                  onOpenAuthModal();
+                  return;
+                }
                 setSaveOpen((v) => !v);
               }}
               className={clsx(
@@ -149,11 +160,16 @@ function ScreenLightbox({
                 isBookmarked(screen.id ?? "")
                   ? "bg-purple-600 border-purple-600 text-white"
                   : saveOpen
-                  ? "bg-white/15 border-white/20 text-white"
-                  : "border-white/15 text-white/50 hover:border-purple-400/50 hover:text-white/80"
+                    ? "bg-white/15 border-white/20 text-white"
+                    : "border-white/15 text-white/50 hover:border-purple-400/50 hover:text-white/80",
               )}
             >
-              <Bookmark className={clsx("w-3.5 h-3.5", isBookmarked(screen.id ?? "") && "fill-white")} />
+              <Bookmark
+                className={clsx(
+                  "w-3.5 h-3.5",
+                  isBookmarked(screen.id ?? "") && "fill-white",
+                )}
+              />
               Save
             </button>
             <button
@@ -173,9 +189,17 @@ function ScreenLightbox({
                 key={idx}
                 custom={slideDir.current}
                 variants={{
-                  enter: (d: number) => ({ x: d * 60, opacity: 0, scale: 0.97 }),
+                  enter: (d: number) => ({
+                    x: d * 60,
+                    opacity: 0,
+                    scale: 0.97,
+                  }),
                   center: { x: 0, opacity: 1, scale: 1 },
-                  exit: (d: number) => ({ x: d * -60, opacity: 0, scale: 0.97 }),
+                  exit: (d: number) => ({
+                    x: d * -60,
+                    opacity: 0,
+                    scale: 0.97,
+                  }),
                 }}
                 initial="enter"
                 animate="center"
@@ -215,7 +239,7 @@ function ScreenLightbox({
               ref={thumbRef}
               className={clsx(
                 "flex gap-1.5 overflow-x-auto [&::-webkit-scrollbar]:hidden [scrollbar-width:none]",
-                screens.length <= 8 ? "justify-center" : "justify-start"
+                screens.length <= 8 ? "justify-center" : "justify-start",
               )}
             >
               {screens.map((s, i) => (
@@ -226,7 +250,7 @@ function ScreenLightbox({
                     "shrink-0 w-[30px] rounded-[6px] overflow-hidden border-2 transition-all duration-200",
                     i === idx
                       ? "border-purple-400 opacity-100 scale-110"
-                      : "border-transparent opacity-30 hover:opacity-60"
+                      : "border-transparent opacity-30 hover:opacity-60",
                   )}
                 >
                   <img
@@ -263,7 +287,11 @@ const AppScreenSection: React.FC<AppScreenSectionProps> = ({
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: index * 0.05, duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+      transition={{
+        delay: index * 0.05,
+        duration: 0.45,
+        ease: [0.22, 1, 0.36, 1],
+      }}
       className="flex flex-col gap-5"
     >
       {/* App header */}
@@ -365,7 +393,7 @@ const ModuleDetailPage: React.FC = () => {
 
   const otherModuls = useMemo(
     () => allModuls.filter((m) => m._id !== currentModulId).slice(0, 6),
-    [allModuls, currentModulId]
+    [allModuls, currentModulId],
   );
 
   const [activeCategoryId, setActiveCategoryId] = useState<string | null>(null);
@@ -391,7 +419,7 @@ const ModuleDetailPage: React.FC = () => {
 
   const totalScreens = useMemo(
     () => apps.reduce((sum, app) => sum + app.screens.length, 0),
-    [apps]
+    [apps],
   );
 
   const categoryTabs = useMemo(() => {
@@ -424,10 +452,12 @@ const ModuleDetailPage: React.FC = () => {
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries[0].isIntersecting) {
-          setVisibleCount((prev) => Math.min(prev + PAGE_SIZE, displayedApps.length));
+          setVisibleCount((prev) =>
+            Math.min(prev + PAGE_SIZE, displayedApps.length),
+          );
         }
       },
-      { threshold: 0.1 }
+      { threshold: 0.1 },
     );
     observer.observe(sentinelRef.current);
     return () => observer.disconnect();
@@ -470,7 +500,10 @@ const ModuleDetailPage: React.FC = () => {
               </div>
               <div className="flex gap-3 overflow-hidden">
                 {[1, 2, 3, 4, 5].map((j) => (
-                  <Skeleton key={j} className="shrink-0 w-[150px] h-[290px] rounded-[16px]" />
+                  <Skeleton
+                    key={j}
+                    className="shrink-0 w-[150px] h-[290px] rounded-[16px]"
+                  />
                 ))}
               </div>
             </div>
@@ -576,7 +609,8 @@ const ModuleDetailPage: React.FC = () => {
                   </span>
                   {categoryTabs.length > 0 && (
                     <span className="text-[11px] font-secondary font-semibold px-3 py-0.5 rounded-full bg-white/10 border border-white/15 text-white/60">
-                      {categoryTabs.length} {categoryTabs.length !== 1 ? "Categories" : "Category"}
+                      {categoryTabs.length}{" "}
+                      {categoryTabs.length !== 1 ? "Categories" : "Category"}
                     </span>
                   )}
                 </motion.div>
@@ -598,7 +632,8 @@ const ModuleDetailPage: React.FC = () => {
               <div className="flex items-center gap-2">
                 <Layers className="w-4 h-4 text-white/40" />
                 <span className="font-secondary text-[13px] text-white/40 font-medium">
-                  <span className="text-white font-bold">{totalScreens}</span> Screens
+                  <span className="text-white font-bold">{totalScreens}</span>{" "}
+                  Screens
                 </span>
               </div>
               {modulDescription && (
@@ -622,7 +657,9 @@ const ModuleDetailPage: React.FC = () => {
                   <p
                     className={clsx(
                       "font-secondary text-[14px] text-white/50 leading-[1.75] transition-all",
-                      modulDescription.length > 200 && !showFullDesc && "line-clamp-2"
+                      modulDescription.length > 200 &&
+                        !showFullDesc &&
+                        "line-clamp-2",
                     )}
                   >
                     {modulDescription}
@@ -655,14 +692,18 @@ const ModuleDetailPage: React.FC = () => {
                       onClick={() => setActiveCategoryId(null)}
                       className={clsx(
                         "relative flex items-center gap-2 px-5 py-4 font-secondary text-[13px] font-semibold whitespace-nowrap transition-colors shrink-0",
-                        !activeCategoryId ? "text-[#0F0F0F]" : "text-[#939393] hover:text-[#555]"
+                        !activeCategoryId
+                          ? "text-[#0F0F0F]"
+                          : "text-[#939393] hover:text-[#555]",
                       )}
                     >
                       All
                       <span
                         className={clsx(
                           "text-[11px] px-1.5 py-0.5 rounded-full font-secondary font-bold",
-                          !activeCategoryId ? "bg-[#0F0F0F] text-white" : "bg-[#F0F0F0] text-[#939393]"
+                          !activeCategoryId
+                            ? "bg-[#0F0F0F] text-white"
+                            : "bg-[#F0F0F0] text-[#939393]",
                         )}
                       >
                         {apps.length}
@@ -676,7 +717,9 @@ const ModuleDetailPage: React.FC = () => {
                     </button>
 
                     {categoryTabs.map((cat) => {
-                      const count = apps.filter((a) => a.category?._id === cat.id).length;
+                      const count = apps.filter(
+                        (a) => a.category?._id === cat.id,
+                      ).length;
                       const isActive = activeCategoryId === cat.id;
                       return (
                         <button
@@ -684,14 +727,18 @@ const ModuleDetailPage: React.FC = () => {
                           onClick={() => setActiveCategoryId(cat.id)}
                           className={clsx(
                             "relative flex items-center gap-2 px-5 py-4 font-secondary text-[13px] font-semibold whitespace-nowrap transition-colors shrink-0",
-                            isActive ? "text-[#0F0F0F]" : "text-[#939393] hover:text-[#555]"
+                            isActive
+                              ? "text-[#0F0F0F]"
+                              : "text-[#939393] hover:text-[#555]",
                           )}
                         >
                           {cat.name}
                           <span
                             className={clsx(
                               "text-[11px] px-1.5 py-0.5 rounded-full font-secondary font-bold",
-                              isActive ? "bg-[#0F0F0F] text-white" : "bg-[#F0F0F0] text-[#939393]"
+                              isActive
+                                ? "bg-[#0F0F0F] text-white"
+                                : "bg-[#F0F0F0] text-[#939393]",
                             )}
                           >
                             {count}
@@ -744,15 +791,11 @@ const ModuleDetailPage: React.FC = () => {
             <div className="w-full max-w-[1200px] flex flex-col gap-10">
               {displayedApps.length === 0 && (
                 <div className="flex flex-col items-center justify-center py-24 text-center">
-                  <div className="w-16 h-16 rounded-full bg-slate-100 flex items-center justify-center mb-4">
-                    <Search className="w-7 h-7 text-slate-400" />
-                  </div>
                   <p className="font-secondary font-semibold text-[18px] text-slate-600">
                     No apps found
                   </p>
-                  <p className="font-secondary text-[14px] text-slate-400 mt-1">
-                    Try adjusting your filters
-                  </p>
+                  <p className="font-secondary text-[14px] text-slate-400 mt-1"></p>
+                  Try adjusting your keyword
                 </div>
               )}
 
@@ -767,7 +810,10 @@ const ModuleDetailPage: React.FC = () => {
               ))}
 
               {/* Sentinel — triggers next batch via IntersectionObserver */}
-              <div ref={sentinelRef} className="w-full h-1 pointer-events-none" />
+              <div
+                ref={sentinelRef}
+                className="w-full h-1 pointer-events-none"
+              />
 
               {/* Loading skeletons while more items incoming */}
               {hasMore && (
@@ -784,7 +830,10 @@ const ModuleDetailPage: React.FC = () => {
                       </div>
                       <div className="flex gap-3 overflow-hidden">
                         {[1, 2, 3, 4, 5].map((j) => (
-                          <Skeleton key={j} className="shrink-0 w-[150px] h-[290px] rounded-[16px]" />
+                          <Skeleton
+                            key={j}
+                            className="shrink-0 w-[150px] h-[290px] rounded-[16px]"
+                          />
                         ))}
                       </div>
                       <div className="w-full h-px bg-[#F0F0F0]" />
@@ -834,12 +883,16 @@ const ModuleDetailPage: React.FC = () => {
                   </h3>
 
                   <p className="font-secondary text-[15px] text-white/50 max-w-[440px] leading-[1.7]">
-                    Join UIBite to browse the full {modulName} pattern and 100+ curated apps — no credit card needed.
+                    Join UIBite to browse the full {modulName} pattern and 100+
+                    curated apps — no credit card needed.
                   </p>
 
                   <motion.button
                     onClick={handleOpenAuthModal}
-                    whileHover={{ scale: 1.04, boxShadow: "0px 12px 32px -4px rgba(99,102,241,0.55)" }}
+                    whileHover={{
+                      scale: 1.04,
+                      boxShadow: "0px 12px 32px -4px rgba(99,102,241,0.55)",
+                    }}
                     whileTap={{ scale: 0.97 }}
                     transition={{ type: "spring", stiffness: 340, damping: 22 }}
                     className="bg-gradient-to-r from-blue-500 to-purple-600 text-white font-secondary font-bold text-[16px] px-10 py-4 rounded-[20px] flex items-center gap-2.5"
@@ -892,8 +945,15 @@ const ModuleDetailPage: React.FC = () => {
                       initial={{ opacity: 0, y: 16 }}
                       whileInView={{ opacity: 1, y: 0 }}
                       viewport={{ once: true }}
-                      transition={{ delay: i * 0.05, duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-                      whileHover={{ y: -5, boxShadow: "0px 16px 40px -8px rgba(0,0,0,0.10)" }}
+                      transition={{
+                        delay: i * 0.05,
+                        duration: 0.4,
+                        ease: [0.22, 1, 0.36, 1],
+                      }}
+                      whileHover={{
+                        y: -5,
+                        boxShadow: "0px 16px 40px -8px rgba(0,0,0,0.10)",
+                      }}
                       onClick={() => navigate(`/module/${modul._id}`)}
                       className="group relative flex flex-col items-start gap-3 p-4 rounded-[18px] bg-white border border-[#EBEBEB] hover:border-transparent transition-all text-left overflow-hidden"
                     >

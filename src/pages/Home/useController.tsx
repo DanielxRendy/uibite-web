@@ -41,6 +41,16 @@ export interface ScreenPublic {
     _id: string;
   };
   order?: number;
+  aiAnalysis?: {
+    uxGoal: string | null;
+    funnelStage: string | null;
+    designPatterns: string[];
+    weaknesses: string[];
+    psychologyPrinciples: string[];
+    conversionRisk: string | null;
+    accessibilityIssues: string[];
+    generatedAt: string | null;
+  } | null;
 }
 
 export interface AppPublic {
@@ -704,7 +714,7 @@ const useController = () => {
   );
 
   const handleScrollTop = useCallback(() => {
-    appsContainerRef.current.scrollIntoView({
+    appsContainerRef.current?.scrollIntoView({
       behavior: "smooth",
       block: "start",
     });
@@ -717,8 +727,10 @@ const useController = () => {
 
   const handleChangeSearchHeader = useCallback((value: string) => {
     setSearchTermHeader(value);
-    // handleScrollTop();
-  }, []);
+    if (value.trim()) {
+      handleScrollTop();
+    }
+  }, [handleScrollTop]);
 
   const getOptionsCategoryItemFiltered: TItemMenuFilter[] = useMemo(() => {
     if (listApp.length === 0) return [];

@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 
 const NAV_LINKS = [
-  { label: "Plugin", to: "/plugin" },
+  { label: "Plugin (coming soon)", to: "/plugin/coming-soon" },
   { label: "What's New", to: "/changelog" },
   { label: "Request a Screenshot", to: "/request" },
   { label: "Pricing", to: "/pricing" },

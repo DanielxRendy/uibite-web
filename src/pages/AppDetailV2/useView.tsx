@@ -64,11 +64,22 @@ const fadeUp = (delay = 0) => ({
 });
 
 /* ─── Shared type ─── */
-type LightboxScreen = { name: string; image: string; id?: string };
+type LightboxScreen = {
+  name: string;
+  image: string;
+  id?: string;
+  aiAnalysis?: ScreenAiAnalysis | null;
+};
 
 type ScreenAiAnalysis = {
   uxGoal: string | null;
-  funnelStage: "awareness" | "activation" | "retention" | "referral" | "revenue" | null;
+  funnelStage:
+    | "awareness"
+    | "activation"
+    | "retention"
+    | "referral"
+    | "revenue"
+    | null;
   designPatterns: string[];
   weaknesses: string[];
   psychologyPrinciples: string[];
@@ -112,7 +123,9 @@ function AiInsightsPanel({ screenId }: { screenId: string }) {
     <div className="w-[300px] shrink-0 border-l border-white/[0.08] flex flex-col bg-[#0d0d0d] overflow-y-auto">
       <div className="px-4 py-3.5 border-b border-white/[0.07] shrink-0 flex items-center gap-2">
         <Sparkles className="w-3.5 h-3.5 text-purple-400" />
-        <span className="font-semibold text-[12px] text-white">AI Insights</span>
+        <span className="font-semibold text-[12px] text-white">
+          AI Insights
+        </span>
       </div>
 
       <div className="flex-1 px-4 py-4 flex flex-col gap-3 text-[12px]">
@@ -124,18 +137,24 @@ function AiInsightsPanel({ screenId }: { screenId: string }) {
         )}
 
         {error && !loading && (
-          <p className="text-white/30 text-center mt-6">No analysis available.</p>
+          <p className="text-white/30 text-center mt-6">
+            No analysis available.
+          </p>
         )}
 
         {!loading && !error && !analysis && (
-          <p className="text-white/30 text-center mt-6">No analysis available.</p>
+          <p className="text-white/30 text-center mt-6">
+            No analysis available.
+          </p>
         )}
 
         {!loading && analysis && (
           <div className="flex flex-col gap-4">
             {analysis.uxGoal && (
               <AiSection label="UX Goal">
-                <p className="text-white/65 leading-relaxed">{analysis.uxGoal}</p>
+                <p className="text-white/65 leading-relaxed">
+                  {analysis.uxGoal}
+                </p>
               </AiSection>
             )}
 
@@ -149,7 +168,9 @@ function AiInsightsPanel({ screenId }: { screenId: string }) {
 
             {analysis.conversionRisk && (
               <AiSection label="Conversion Risk">
-                <span className={`font-semibold capitalize ${RISK_COLOR[analysis.conversionRisk] ?? "text-white/70"}`}>
+                <span
+                  className={`font-semibold capitalize ${RISK_COLOR[analysis.conversionRisk] ?? "text-white/70"}`}
+                >
                   {analysis.conversionRisk}
                 </span>
               </AiSection>
@@ -159,7 +180,10 @@ function AiInsightsPanel({ screenId }: { screenId: string }) {
               <AiSection label="Design Patterns">
                 <div className="flex flex-wrap gap-1">
                   {analysis.designPatterns.map((t) => (
-                    <span key={t} className="px-2 py-0.5 rounded-full bg-blue-900/30 border border-blue-700/25 text-blue-300 text-[10px]">
+                    <span
+                      key={t}
+                      className="px-2 py-0.5 rounded-full bg-blue-900/30 border border-blue-700/25 text-blue-300 text-[10px]"
+                    >
                       {t}
                     </span>
                   ))}
@@ -171,7 +195,10 @@ function AiInsightsPanel({ screenId }: { screenId: string }) {
               <AiSection label="Psychology">
                 <div className="flex flex-wrap gap-1">
                   {analysis.psychologyPrinciples.map((t) => (
-                    <span key={t} className="px-2 py-0.5 rounded-full bg-teal-900/30 border border-teal-700/25 text-teal-300 text-[10px]">
+                    <span
+                      key={t}
+                      className="px-2 py-0.5 rounded-full bg-teal-900/30 border border-teal-700/25 text-teal-300 text-[10px]"
+                    >
                       {t}
                     </span>
                   ))}
@@ -183,7 +210,10 @@ function AiInsightsPanel({ screenId }: { screenId: string }) {
               <AiSection label="Weaknesses">
                 <ul className="flex flex-col gap-1">
                   {analysis.weaknesses.map((t) => (
-                    <li key={t} className="flex items-start gap-1.5 text-white/55">
+                    <li
+                      key={t}
+                      className="flex items-start gap-1.5 text-white/55"
+                    >
                       <span className="text-red-400 mt-[3px] shrink-0">•</span>
                       {t}
                     </li>
@@ -196,8 +226,13 @@ function AiInsightsPanel({ screenId }: { screenId: string }) {
               <AiSection label="Accessibility">
                 <ul className="flex flex-col gap-1">
                   {analysis.accessibilityIssues.map((t) => (
-                    <li key={t} className="flex items-start gap-1.5 text-white/55">
-                      <span className="text-yellow-400 mt-[3px] shrink-0">•</span>
+                    <li
+                      key={t}
+                      className="flex items-start gap-1.5 text-white/55"
+                    >
+                      <span className="text-yellow-400 mt-[3px] shrink-0">
+                        •
+                      </span>
                       {t}
                     </li>
                   ))}
@@ -211,10 +246,18 @@ function AiInsightsPanel({ screenId }: { screenId: string }) {
   );
 }
 
-function AiSection({ label, children }: { label: string; children: React.ReactNode }) {
+function AiSection({
+  label,
+  children,
+}: {
+  label: string;
+  children: React.ReactNode;
+}) {
   return (
     <div className="flex flex-col gap-1.5">
-      <p className="text-[9px] font-semibold tracking-widest uppercase text-white/25">{label}</p>
+      <p className="text-[9px] font-semibold tracking-widest uppercase text-white/25">
+        {label}
+      </p>
       {children}
     </div>
   );
@@ -244,7 +287,7 @@ function ScreenLightbox({
   const [saveOpen, setSaveOpen] = useState(false);
   const [aiOpen, setAiOpen] = useState(false);
   const [pickerScreen, setPickerScreen] = useState<ScreenToBookmark | null>(
-    null
+    null,
   );
   const { isBookmarked } = useBookmarks();
   const slideDir = useRef(0);
@@ -277,6 +320,8 @@ function ScreenLightbox({
 
   const screen = screens[idx];
   if (!screen) return null;
+
+  const hasAiAnalysis = Boolean(screen.aiAnalysis?.generatedAt);
 
   return (
     <motion.div
@@ -314,13 +359,16 @@ function ScreenLightbox({
         className="relative flex bg-[#0f0f0f] border border-white/[0.09] rounded-[28px] shadow-[0_30px_80px_rgba(0,0,0,0.8)] overflow-hidden"
         style={{
           maxHeight: "92vh",
-          width: saveOpen || aiOpen ? "820px" : "440px",
+          width: saveOpen || (aiOpen && hasAiAnalysis) ? "820px" : "440px",
           maxWidth: "calc(100vw - 120px)",
         }}
         onClick={(e) => e.stopPropagation()}
       >
         {/* ── Left column: top bar + image + thumbnails ── */}
-        <div className="flex flex-col" style={{ width: "440px", flexShrink: 0 }}>
+        <div
+          className="flex flex-col"
+          style={{ width: "440px", flexShrink: 0 }}
+        >
           {/* ── Top bar ── */}
           <div className="flex items-center justify-between px-5 py-3.5 shrink-0 border-b border-white/[0.07]">
             <span className="font-secondary text-[12px] text-white/30 tabular-nums">
@@ -330,24 +378,29 @@ function ScreenLightbox({
               {screen.name}
             </p>
             <div className="flex items-center gap-2">
+              {hasAiAnalysis && (
+                <button
+                  onClick={() => {
+                    setAiOpen((v) => !v);
+                    setSaveOpen(false);
+                  }}
+                  className={clsx(
+                    "flex items-center gap-1.5 h-7 px-2.5 rounded-full border font-secondary text-[12px] font-semibold transition-all",
+                    aiOpen
+                      ? "bg-purple-600/30 border-purple-500/50 text-purple-300"
+                      : "border-white/15 text-white/50 hover:border-purple-400/50 hover:text-white/80",
+                  )}
+                >
+                  <Sparkles className="w-3.5 h-3.5" />
+                  AI
+                </button>
+              )}
               <button
                 onClick={() => {
-                  setAiOpen((v) => !v);
-                  setSaveOpen(false);
-                }}
-                className={clsx(
-                  "flex items-center gap-1.5 h-7 px-2.5 rounded-full border font-secondary text-[12px] font-semibold transition-all",
-                  aiOpen
-                    ? "bg-purple-600/30 border-purple-500/50 text-purple-300"
-                    : "border-white/15 text-white/50 hover:border-purple-400/50 hover:text-white/80"
-                )}
-              >
-                <Sparkles className="w-3.5 h-3.5" />
-                AI
-              </button>
-              <button
-                onClick={() => {
-                  if (!user) { onOpenAuthModal(); return; }
+                  if (!user) {
+                    onOpenAuthModal();
+                    return;
+                  }
                   setSaveOpen((v) => !v);
                   setAiOpen(false);
                 }}
@@ -356,14 +409,14 @@ function ScreenLightbox({
                   isBookmarked(screen.id ?? "")
                     ? "bg-purple-600 border-purple-600 text-white"
                     : saveOpen
-                    ? "bg-white/15 border-white/20 text-white"
-                    : "border-white/15 text-white/50 hover:border-purple-400/50 hover:text-white/80"
+                      ? "bg-white/15 border-white/20 text-white"
+                      : "border-white/15 text-white/50 hover:border-purple-400/50 hover:text-white/80",
                 )}
               >
                 <Bookmark
                   className={clsx(
                     "w-3.5 h-3.5",
-                    isBookmarked(screen.id ?? "") && "fill-white"
+                    isBookmarked(screen.id ?? "") && "fill-white",
                   )}
                 />
                 Save
@@ -423,7 +476,7 @@ function ScreenLightbox({
                 ref={thumbRef}
                 className={clsx(
                   "flex gap-1.5 overflow-x-auto [&::-webkit-scrollbar]:hidden [scrollbar-width:none]",
-                  screens.length <= 8 ? "justify-center" : "justify-start"
+                  screens.length <= 8 ? "justify-center" : "justify-start",
                 )}
               >
                 {screens.map((s, i) => (
@@ -434,7 +487,7 @@ function ScreenLightbox({
                       "shrink-0 w-[30px] rounded-[6px] overflow-hidden border-2 transition-all duration-200",
                       i === idx
                         ? "border-purple-400 opacity-100 scale-110"
-                        : "border-transparent opacity-30 hover:opacity-60"
+                        : "border-transparent opacity-30 hover:opacity-60",
                     )}
                   >
                     <img
@@ -448,7 +501,8 @@ function ScreenLightbox({
               </div>
             </div>
           )}
-        </div>{/* ── end left column ── */}
+        </div>
+        {/* ── end left column ── */}
 
         {/* ── Save panel ── */}
         <AnimatePresence>
@@ -466,7 +520,7 @@ function ScreenLightbox({
 
         {/* ── AI Insights panel ── */}
         <AnimatePresence>
-          {aiOpen && screen.id && (
+          {aiOpen && hasAiAnalysis && screen.id && (
             <AiInsightsPanel key={screen.id} screenId={screen.id} />
           )}
         </AnimatePresence>
@@ -474,7 +528,6 @@ function ScreenLightbox({
     </motion.div>
   );
 }
-
 
 /* ─────────────────────────────────────────
    APP INSIGHTS SIDEBAR
@@ -511,16 +564,17 @@ function AppInsightsSidebar({ app }: { app: any }) {
                 </span>
               </div>
             )}
-            {app.aiInsights.keyMarkets && app.aiInsights.keyMarkets.length > 0 && (
-              <div className="flex items-start justify-between gap-2">
-                <span className="font-secondary text-[11px] text-[#ACACAC] shrink-0">
-                  Markets
-                </span>
-                <span className="font-secondary text-[11px] font-semibold text-[#333] text-right">
-                  {app.aiInsights.keyMarkets.join(", ")}
-                </span>
-              </div>
-            )}
+            {app.aiInsights.keyMarkets &&
+              app.aiInsights.keyMarkets.length > 0 && (
+                <div className="flex items-start justify-between gap-2">
+                  <span className="font-secondary text-[11px] text-[#ACACAC] shrink-0">
+                    Markets
+                  </span>
+                  <span className="font-secondary text-[11px] font-semibold text-[#333] text-right">
+                    {app.aiInsights.keyMarkets.join(", ")}
+                  </span>
+                </div>
+              )}
             {app.aiInsights.monetizationModel &&
               app.aiInsights.monetizationModel.length > 0 && (
                 <div className="flex items-start justify-between gap-2">
@@ -581,18 +635,16 @@ function AppInsightsSidebar({ app }: { app: any }) {
               Strategic Takeaways
             </p>
             <div className="flex flex-col gap-1.5">
-              {app.aiInsights.strategicTakeaways.map(
-                (t: string, i: number) => (
-                  <div key={i} className="flex items-start gap-2">
-                    <span className="font-secondary text-[11px] text-purple-400 shrink-0 mt-0.5">
-                      {i + 1}.
-                    </span>
-                    <span className="font-secondary text-[12px] text-[#555] leading-[1.55]">
-                      {t}
-                    </span>
-                  </div>
-                )
-              )}
+              {app.aiInsights.strategicTakeaways.map((t: string, i: number) => (
+                <div key={i} className="flex items-start gap-2">
+                  <span className="font-secondary text-[11px] text-purple-400 shrink-0 mt-0.5">
+                    {i + 1}.
+                  </span>
+                  <span className="font-secondary text-[12px] text-[#555] leading-[1.55]">
+                    {t}
+                  </span>
+                </div>
+              ))}
             </div>
           </div>
         )}
@@ -665,7 +717,7 @@ function FlowView({
           }}
           className={clsx(
             "flex items-start gap-6 py-5",
-            i < screens.length - 1 && "border-b border-[#F4F4F4]"
+            i < screens.length - 1 && "border-b border-[#F4F4F4]",
           )}
         >
           {/* Step connector column */}
@@ -760,6 +812,7 @@ const AppDetailV2: React.FC = () => {
     isOpenAuth,
     scrolled,
     user,
+    isPro,
     groupedScreensFilter,
     getListCategoryFiltered,
     setSelectedScreen,
@@ -814,7 +867,7 @@ const AppDetailV2: React.FC = () => {
 
   const tabs = useMemo(
     () => Object.keys(groupedScreensFilter ?? {}),
-    [groupedScreensFilter]
+    [groupedScreensFilter],
   );
 
   /* initialise compare columns when the overlay opens */
@@ -827,7 +880,7 @@ const AppDetailV2: React.FC = () => {
 
   const activeTabScreens = useMemo(() => {
     const key = activeTab ?? tabs[0];
-    return key ? groupedScreensFilter?.[key] ?? [] : [];
+    return key ? (groupedScreensFilter?.[key] ?? []) : [];
   }, [activeTab, tabs, groupedScreensFilter]);
 
   /* when searching, flatten ALL screens across all tabs so "Splash" is findable regardless of active tab */
@@ -852,7 +905,7 @@ const AppDetailV2: React.FC = () => {
       : activeTabScreens;
     if (selectedPattern) {
       base = base.filter((s: any) =>
-        (s.uiPatterns ?? []).includes(selectedPattern)
+        (s.uiPatterns ?? []).includes(selectedPattern),
       );
     }
     return base;
@@ -869,21 +922,25 @@ const AppDetailV2: React.FC = () => {
   const filmPages = Math.ceil(screenCount / FILM_PER_PAGE);
   const visibleFilm = allScreens.slice(
     filmPage * FILM_PER_PAGE,
-    filmPage * FILM_PER_PAGE + FILM_PER_PAGE
+    filmPage * FILM_PER_PAGE + FILM_PER_PAGE,
   );
 
   const similarApps = useMemo(() => {
+    console.log("listApp", listApp);
+    console.log("app", app);
     if (!app || !listApp.length) return [];
     const byCat = listApp.filter(
       (a) =>
         a.id !== app.id &&
         (a.category?._id === app.category?._id ||
-          a.category?.name === app.category?.name)
+          a.category?.name === app.category?.name),
     );
     return (
       byCat.length >= 4 ? byCat : listApp.filter((a) => a.id !== app.id)
     ).slice(0, 8);
   }, [app, listApp]);
+
+  console.log("similarApps", similarApps);
 
   const heroImage =
     app?.screens?.[0]?.image ?? app?.image ?? "https://placehold.co/1200x600";
@@ -999,7 +1056,7 @@ const AppDetailV2: React.FC = () => {
                   navigate("/");
                 }
               }}
-              className="flex items-center gap-1.5 text-[13px] font-secondary text-white/60 hover:text-white transition-colors"
+              className="flex items-center gap-1.5 text-[13px] font-secondary text-white/60 hover:text-white transition-colors sticky z-[100000] flex"
             >
               <ArrowLeft className="w-4 h-4" />
               Back
@@ -1079,13 +1136,13 @@ const AppDetailV2: React.FC = () => {
               {...fadeUp(0.28)}
               className="hidden md:flex items-center gap-2 mb-1 shrink-0"
             >
-              <button
+              {/* <button
                 onClick={toggleLike}
                 className={clsx(
                   "flex items-center gap-2 h-10 px-4 rounded-[20px] border font-secondary text-[13px] font-semibold transition-all",
                   app.isLiked
                     ? "bg-purple-600 border-purple-600 text-white"
-                    : "bg-white/10 border-white/20 text-white hover:bg-white/15"
+                    : "bg-white/10 border-white/20 text-white hover:bg-white/15",
                 )}
               >
                 {app.isLiked ? (
@@ -1094,7 +1151,7 @@ const AppDetailV2: React.FC = () => {
                   <Bookmark className="w-4 h-4" />
                 )}
                 {app.isLiked ? "Saved" : "Save"}
-              </button>
+              </button> */}
               {user && (
                 <button
                   onClick={handleAddCompare}
@@ -1188,7 +1245,7 @@ const AppDetailV2: React.FC = () => {
                     "font-secondary text-[14px] text-white/50 leading-[1.75] transition-all",
                     app.description.length > 200 &&
                       !showFullDesc &&
-                      "line-clamp-2"
+                      "line-clamp-2",
                   )}
                 >
                   {app.description}
@@ -1209,100 +1266,103 @@ const AppDetailV2: React.FC = () => {
 
       {/* ─── App Profile (AI Insights) ─── */}
       {app.aiInsights?.finalSummary && (
-          <div className="w-full bg-[#111] border-b border-white/[0.06]">
-            <div className="w-full flex justify-center px-4 md:px-0">
-              <div className="w-full max-w-[1200px] py-6 flex flex-col gap-4">
-                <span className="font-secondary text-[11px] font-semibold tracking-[0.14em] uppercase text-white/25">
-                  App Profile
-                </span>
+        <div className="w-full bg-[#111] border-b border-white/[0.06]">
+          <div className="w-full flex justify-center px-4 md:px-0">
+            <div className="w-full max-w-[1200px] py-6 flex flex-col gap-4">
+              <span className="font-secondary text-[11px] font-semibold tracking-[0.14em] uppercase text-white/25">
+                App Profile
+              </span>
 
-                {/* Summary */}
-                <p className="font-secondary text-[14px] text-white/55 leading-[1.7] max-w-[680px]">
-                  {app.aiInsights.finalSummary}
-                </p>
+              {/* Summary */}
+              <p className="font-secondary text-[14px] text-white/55 leading-[1.7] max-w-[680px]">
+                {app.aiInsights.finalSummary}
+              </p>
 
-                {/* Stats grid */}
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-3">
-                  {app.aiInsights.positioning && (
-                    <div className="flex flex-col gap-0.5">
-                      <span className="font-secondary text-[10px] text-white/30 uppercase tracking-[0.1em]">
-                        Positioning
-                      </span>
-                      <span className="font-secondary text-[13px] font-semibold text-white/75">
-                        {app.aiInsights.positioning}
-                      </span>
-                    </div>
-                  )}
-                  {app.aiInsights.keyMarkets &&
-                    app.aiInsights.keyMarkets.length > 0 && (
-                      <div className="flex flex-col gap-0.5">
-                        <span className="font-secondary text-[10px] text-white/30 uppercase tracking-[0.1em]">
-                          Primary Market
-                        </span>
-                        <span className="font-secondary text-[13px] font-semibold text-white/75">
-                          {app.aiInsights.keyMarkets[0]}
-                        </span>
-                      </div>
-                    )}
-                  {app.aiInsights.monetizationModel &&
-                    app.aiInsights.monetizationModel.length > 0 && (
-                      <div className="flex flex-col gap-0.5">
-                        <span className="font-secondary text-[10px] text-white/30 uppercase tracking-[0.1em]">
-                          Revenue Model
-                        </span>
-                        <span className="font-secondary text-[13px] font-semibold text-white/75">
-                          {app.aiInsights.monetizationModel[0]}
-                        </span>
-                      </div>
-                    )}
-                </div>
-
-                {/* Strategic Insight */}
-                {app.aiInsights.strategicInsight && (
+              {/* Stats grid */}
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-3">
+                {app.aiInsights.positioning && (
                   <div className="flex flex-col gap-0.5">
                     <span className="font-secondary text-[10px] text-white/30 uppercase tracking-[0.1em]">
-                      Strategic Insight
+                      Positioning
                     </span>
-                    <span className="font-secondary text-[13px] text-white/55 leading-[1.6] italic">
-                      {app.aiInsights.strategicInsight}
+                    <span className="font-secondary text-[13px] font-semibold text-white/75">
+                      {app.aiInsights.positioning}
                     </span>
                   </div>
                 )}
-
-                {/* UX Principles */}
-                {app.aiInsights.uxPrinciples &&
-                  app.aiInsights.uxPrinciples.length > 0 && (
-                    <div className="flex flex-col gap-1.5">
+                {app.aiInsights.keyMarkets &&
+                  app.aiInsights.keyMarkets.length > 0 && (
+                    <div className="flex flex-col gap-0.5">
                       <span className="font-secondary text-[10px] text-white/30 uppercase tracking-[0.1em]">
-                        UX Principles
+                        Primary Market
                       </span>
-                      <div className="flex flex-wrap gap-2">
-                        {app.aiInsights.uxPrinciples.map(
-                          (p: string, i: number) => (
-                            <span
-                              key={i}
-                              className="font-secondary text-[12px] text-white/60 bg-white/[0.06] border border-white/10 px-3 py-1 rounded-full"
-                            >
-                              {p}
-                            </span>
-                          )
-                        )}
-                      </div>
+                      <span className="font-secondary text-[13px] font-semibold text-white/75">
+                        {app.aiInsights.keyMarkets[0]}
+                      </span>
                     </div>
                   )}
-
-                <span className="font-secondary text-[10px] text-white/20">
-                  Generated by AI
-                </span>
+                {app.aiInsights.monetizationModel &&
+                  app.aiInsights.monetizationModel.length > 0 && (
+                    <div className="flex flex-col gap-0.5">
+                      <span className="font-secondary text-[10px] text-white/30 uppercase tracking-[0.1em]">
+                        Revenue Model
+                      </span>
+                      <span className="font-secondary text-[13px] font-semibold text-white/75">
+                        {app.aiInsights.monetizationModel[0]}
+                      </span>
+                    </div>
+                  )}
               </div>
+
+              {/* Strategic Insight */}
+              {app.aiInsights.strategicInsight && (
+                <div className="flex flex-col gap-0.5">
+                  <span className="font-secondary text-[10px] text-white/30 uppercase tracking-[0.1em]">
+                    Strategic Insight
+                  </span>
+                  <span className="font-secondary text-[13px] text-white/55 leading-[1.6] italic">
+                    {app.aiInsights.strategicInsight}
+                  </span>
+                </div>
+              )}
+
+              {/* UX Principles */}
+              {app.aiInsights.uxPrinciples &&
+                app.aiInsights.uxPrinciples.length > 0 && (
+                  <div className="flex flex-col gap-1.5">
+                    <span className="font-secondary text-[10px] text-white/30 uppercase tracking-[0.1em]">
+                      UX Principles
+                    </span>
+                    <div className="flex flex-wrap gap-2">
+                      {app.aiInsights.uxPrinciples.map(
+                        (p: string, i: number) => (
+                          <span
+                            key={i}
+                            className="font-secondary text-[12px] text-white/60 bg-white/[0.06] border border-white/10 px-3 py-1 rounded-full"
+                          >
+                            {p}
+                          </span>
+                        ),
+                      )}
+                    </div>
+                  </div>
+                )}
+
+              <span className="font-secondary text-[10px] text-white/20">
+                Generated by AI
+              </span>
             </div>
           </div>
-        )}
+        </div>
+      )}
 
       {/* ─────────────────────────────────────────
           VS COMPETITORS — AI Comparison
       ──────────────────────────────────────────── */}
-      {(comparisonData || (app?.competitors && app.competitors.length > 0 && user?.userType === "administrator")) && (
+      {(comparisonData ||
+        (app?.competitors &&
+          app.competitors.length > 0 &&
+          user?.userType === "administrator")) && (
         <div className="w-full bg-[#0d0d0d] border-b border-white/[0.06]">
           <div className="w-full flex justify-center px-4 md:px-0">
             <div className="w-full max-w-[1200px] py-6 flex flex-col gap-5">
@@ -1314,36 +1374,45 @@ const AppDetailV2: React.FC = () => {
                     vs Competitors
                   </span>
                 </div>
-                {user?.userType === "administrator" && app?.competitors && app.competitors.length > 0 && (
-                  <button
-                    onClick={async () => {
-                      setIsGeneratingComparison(true);
-                      try {
-                        const res = await AdminAppAPI.compareApp(app.id);
-                        if (res?.data) setComparisonData(res.data);
-                      } catch {
-                        toast({ title: "Failed to generate comparison", variant: "destructive" });
-                      } finally {
-                        setIsGeneratingComparison(false);
-                      }
-                    }}
-                    disabled={isGeneratingComparison}
-                    className="flex items-center gap-1.5 h-7 px-3 rounded-full border border-purple-500/30 text-purple-400 text-[11px] font-secondary font-semibold hover:bg-purple-900/20 transition-all disabled:opacity-50"
-                  >
-                    {isGeneratingComparison ? (
-                      <Loader2 className="w-3 h-3 animate-spin" />
-                    ) : (
-                      <Sparkles className="w-3 h-3" />
-                    )}
-                    {comparisonData ? "Re-generate" : "Generate"}
-                  </button>
-                )}
+                {user?.userType === "administrator" &&
+                  app?.competitors &&
+                  app.competitors.length > 0 && (
+                    <button
+                      onClick={async () => {
+                        setIsGeneratingComparison(true);
+                        try {
+                          const res = await AdminAppAPI.compareApp(app.id);
+                          if (res?.data) setComparisonData(res.data);
+                        } catch {
+                          toast({
+                            title: "Failed to generate comparison",
+                            variant: "destructive",
+                          });
+                        } finally {
+                          setIsGeneratingComparison(false);
+                        }
+                      }}
+                      disabled={isGeneratingComparison}
+                      className="flex items-center gap-1.5 h-7 px-3 rounded-full border border-purple-500/30 text-purple-400 text-[11px] font-secondary font-semibold hover:bg-purple-900/20 transition-all disabled:opacity-50"
+                    >
+                      {isGeneratingComparison ? (
+                        <Loader2 className="w-3 h-3 animate-spin" />
+                      ) : (
+                        <Sparkles className="w-3 h-3" />
+                      )}
+                      {comparisonData ? "Re-generate" : "Generate"}
+                    </button>
+                  )}
               </div>
 
               {isGeneratingComparison && !comparisonData && (
                 <div className="flex flex-col gap-2.5">
                   {[...Array(4)].map((_, i) => (
-                    <div key={i} className="h-3 rounded bg-white/[0.06] animate-pulse" style={{ width: `${50 + (i % 3) * 18}%` }} />
+                    <div
+                      key={i}
+                      className="h-3 rounded bg-white/[0.06] animate-pulse"
+                      style={{ width: `${50 + (i % 3) * 18}%` }}
+                    />
                   ))}
                 </div>
               )}
@@ -1360,8 +1429,12 @@ const AppDetailV2: React.FC = () => {
                   {/* Market position */}
                   {comparisonData.marketPosition && (
                     <div className="flex flex-col gap-1">
-                      <span className="font-secondary text-[10px] text-white/25 uppercase tracking-[0.12em]">Market Position</span>
-                      <span className="font-secondary text-[13px] font-semibold text-white/70">{comparisonData.marketPosition}</span>
+                      <span className="font-secondary text-[10px] text-white/25 uppercase tracking-[0.12em]">
+                        Market Position
+                      </span>
+                      <span className="font-secondary text-[13px] font-semibold text-white/70">
+                        {comparisonData.marketPosition}
+                      </span>
                     </div>
                   )}
 
@@ -1369,25 +1442,45 @@ const AppDetailV2: React.FC = () => {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {comparisonData.competitiveAdvantages?.length > 0 && (
                       <div className="flex flex-col gap-2">
-                        <span className="font-secondary text-[10px] font-semibold text-white/25 uppercase tracking-[0.1em]">Where We Win</span>
+                        <span className="font-secondary text-[10px] font-semibold text-white/25 uppercase tracking-[0.1em]">
+                          Where We Win
+                        </span>
                         <ul className="flex flex-col gap-1.5">
-                          {comparisonData.competitiveAdvantages.map((item: string, i: number) => (
-                            <li key={i} className="flex items-start gap-2 text-[12px] font-secondary text-white/55">
-                              <span className="text-green-400 mt-[3px] shrink-0">↑</span>{item}
-                            </li>
-                          ))}
+                          {comparisonData.competitiveAdvantages.map(
+                            (item: string, i: number) => (
+                              <li
+                                key={i}
+                                className="flex items-start gap-2 text-[12px] font-secondary text-white/55"
+                              >
+                                <span className="text-green-400 mt-[3px] shrink-0">
+                                  ↑
+                                </span>
+                                {item}
+                              </li>
+                            ),
+                          )}
                         </ul>
                       </div>
                     )}
                     {comparisonData.competitiveWeaknesses?.length > 0 && (
                       <div className="flex flex-col gap-2">
-                        <span className="font-secondary text-[10px] font-semibold text-white/25 uppercase tracking-[0.1em]">Where Competitors Win</span>
+                        <span className="font-secondary text-[10px] font-semibold text-white/25 uppercase tracking-[0.1em]">
+                          Where Competitors Win
+                        </span>
                         <ul className="flex flex-col gap-1.5">
-                          {comparisonData.competitiveWeaknesses.map((item: string, i: number) => (
-                            <li key={i} className="flex items-start gap-2 text-[12px] font-secondary text-white/55">
-                              <span className="text-red-400 mt-[3px] shrink-0">↓</span>{item}
-                            </li>
-                          ))}
+                          {comparisonData.competitiveWeaknesses.map(
+                            (item: string, i: number) => (
+                              <li
+                                key={i}
+                                className="flex items-start gap-2 text-[12px] font-secondary text-white/55"
+                              >
+                                <span className="text-red-400 mt-[3px] shrink-0">
+                                  ↓
+                                </span>
+                                {item}
+                              </li>
+                            ),
+                          )}
                         </ul>
                       </div>
                     )}
@@ -1396,13 +1489,20 @@ const AppDetailV2: React.FC = () => {
                   {/* Unique differentiators */}
                   {comparisonData.uniqueDifferentiators?.length > 0 && (
                     <div className="flex flex-col gap-2">
-                      <span className="font-secondary text-[10px] font-semibold text-white/25 uppercase tracking-[0.1em]">Unique Differentiators</span>
+                      <span className="font-secondary text-[10px] font-semibold text-white/25 uppercase tracking-[0.1em]">
+                        Unique Differentiators
+                      </span>
                       <div className="flex flex-wrap gap-2">
-                        {comparisonData.uniqueDifferentiators.map((item: string, i: number) => (
-                          <span key={i} className="px-3 py-1 rounded-full bg-purple-900/30 border border-purple-600/25 text-purple-300 text-[11px] font-secondary">
-                            {item}
-                          </span>
-                        ))}
+                        {comparisonData.uniqueDifferentiators.map(
+                          (item: string, i: number) => (
+                            <span
+                              key={i}
+                              className="px-3 py-1 rounded-full bg-purple-900/30 border border-purple-600/25 text-purple-300 text-[11px] font-secondary"
+                            >
+                              {item}
+                            </span>
+                          ),
+                        )}
                       </div>
                     </div>
                   )}
@@ -1411,25 +1511,45 @@ const AppDetailV2: React.FC = () => {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {comparisonData.opportunities?.length > 0 && (
                       <div className="flex flex-col gap-2">
-                        <span className="font-secondary text-[10px] font-semibold text-white/25 uppercase tracking-[0.1em]">Opportunities</span>
+                        <span className="font-secondary text-[10px] font-semibold text-white/25 uppercase tracking-[0.1em]">
+                          Opportunities
+                        </span>
                         <ul className="flex flex-col gap-1.5">
-                          {comparisonData.opportunities.map((item: string, i: number) => (
-                            <li key={i} className="flex items-start gap-2 text-[12px] font-secondary text-white/55">
-                              <span className="text-teal-400 mt-[3px] shrink-0">◆</span>{item}
-                            </li>
-                          ))}
+                          {comparisonData.opportunities.map(
+                            (item: string, i: number) => (
+                              <li
+                                key={i}
+                                className="flex items-start gap-2 text-[12px] font-secondary text-white/55"
+                              >
+                                <span className="text-teal-400 mt-[3px] shrink-0">
+                                  ◆
+                                </span>
+                                {item}
+                              </li>
+                            ),
+                          )}
                         </ul>
                       </div>
                     )}
                     {comparisonData.threats?.length > 0 && (
                       <div className="flex flex-col gap-2">
-                        <span className="font-secondary text-[10px] font-semibold text-white/25 uppercase tracking-[0.1em]">Threats</span>
+                        <span className="font-secondary text-[10px] font-semibold text-white/25 uppercase tracking-[0.1em]">
+                          Threats
+                        </span>
                         <ul className="flex flex-col gap-1.5">
-                          {comparisonData.threats.map((item: string, i: number) => (
-                            <li key={i} className="flex items-start gap-2 text-[12px] font-secondary text-white/55">
-                              <span className="text-orange-400 mt-[3px] shrink-0">⚠</span>{item}
-                            </li>
-                          ))}
+                          {comparisonData.threats.map(
+                            (item: string, i: number) => (
+                              <li
+                                key={i}
+                                className="flex items-start gap-2 text-[12px] font-secondary text-white/55"
+                              >
+                                <span className="text-orange-400 mt-[3px] shrink-0">
+                                  ⚠
+                                </span>
+                                {item}
+                              </li>
+                            ),
+                          )}
                         </ul>
                       </div>
                     )}
@@ -1438,30 +1558,44 @@ const AppDetailV2: React.FC = () => {
                   {/* Per-competitor breakdown */}
                   {comparisonData.competitorInsights?.length > 0 && (
                     <div className="flex flex-col gap-3">
-                      <span className="font-secondary text-[10px] font-semibold text-white/25 uppercase tracking-[0.1em]">Per-Competitor Breakdown</span>
+                      <span className="font-secondary text-[10px] font-semibold text-white/25 uppercase tracking-[0.1em]">
+                        Per-Competitor Breakdown
+                      </span>
                       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                        {comparisonData.competitorInsights.map((ci: any, i: number) => (
-                          <div key={i} className="rounded-[14px] border border-white/[0.08] bg-white/[0.03] p-4 flex flex-col gap-2.5">
-                            <p className="font-secondary font-semibold text-[13px] text-white/75 truncate">{ci.name}</p>
-                            <div className="flex flex-col gap-1.5">
-                              <div className="flex items-start gap-1.5 text-[11px] font-secondary text-white/45">
-                                <span className="text-red-400 shrink-0 mt-[2px]">↓</span>
-                                <span>{ci.advantage}</span>
-                              </div>
-                              <div className="flex items-start gap-1.5 text-[11px] font-secondary text-white/45">
-                                <span className="text-green-400 shrink-0 mt-[2px]">↑</span>
-                                <span>{ci.weakness}</span>
+                        {comparisonData.competitorInsights.map(
+                          (ci: any, i: number) => (
+                            <div
+                              key={i}
+                              className="rounded-[14px] border border-white/[0.08] bg-white/[0.03] p-4 flex flex-col gap-2.5"
+                            >
+                              <p className="font-secondary font-semibold text-[13px] text-white/75 truncate">
+                                {ci.name}
+                              </p>
+                              <div className="flex flex-col gap-1.5">
+                                <div className="flex items-start gap-1.5 text-[11px] font-secondary text-white/45">
+                                  <span className="text-red-400 shrink-0 mt-[2px]">
+                                    ↓
+                                  </span>
+                                  <span>{ci.advantage}</span>
+                                </div>
+                                <div className="flex items-start gap-1.5 text-[11px] font-secondary text-white/45">
+                                  <span className="text-green-400 shrink-0 mt-[2px]">
+                                    ↑
+                                  </span>
+                                  <span>{ci.weakness}</span>
+                                </div>
                               </div>
                             </div>
-                          </div>
-                        ))}
+                          ),
+                        )}
                       </div>
                     </div>
                   )}
 
                   {comparisonData.generatedAt && (
                     <p className="font-secondary text-[10px] text-white/20">
-                      Generated {new Date(comparisonData.generatedAt).toLocaleString()}
+                      Generated{" "}
+                      {new Date(comparisonData.generatedAt).toLocaleString()}
                     </p>
                   )}
                 </div>
@@ -1517,7 +1651,7 @@ const AppDetailV2: React.FC = () => {
                   style={{
                     gridTemplateColumns: `repeat(${Math.min(
                       visibleFilm.length,
-                      6
+                      6,
                     )}, 1fr)`,
                   }}
                 >
@@ -1527,7 +1661,7 @@ const AppDetailV2: React.FC = () => {
                       onClick={() =>
                         openLightbox(
                           allScreens as LightboxScreen[],
-                          filmPage * FILM_PER_PAGE + i
+                          filmPage * FILM_PER_PAGE + i,
                         )
                       }
                       className="relative group rounded-[12px] overflow-hidden border border-white/10 hover:border-purple-400/50 transition-all"
@@ -1558,37 +1692,36 @@ const AppDetailV2: React.FC = () => {
       ──────────────────────────────────────────── */}
       <div className="bg-white min-h-[60vh]">
         {/* ─── Competitors ─── */}
-        {app.competitors &&
-          app.competitors.length > 0 && (
-            <div className="w-full border-b border-[#F0F0F0]">
-              <div className="w-full flex justify-center px-4 md:px-0">
-                <div className="w-full max-w-[1200px] py-3 flex items-center gap-3 overflow-x-auto [&::-webkit-scrollbar]:hidden [scrollbar-width:none]">
-                  <span className="font-secondary text-[11px] font-semibold text-[#BDBDBD] uppercase tracking-[0.12em] shrink-0">
-                    Competitors
-                  </span>
-                  <div className="w-px h-4 bg-[#EBEBEB] shrink-0" />
-                  {app.competitors.map((c: any) => (
-                    <Link
-                      key={c.id}
-                      to={`/app-v2/${c.id}`}
-                      className="flex items-center gap-2 shrink-0 h-8 px-3 rounded-full border border-[#EBEBEB] bg-[#F8F8F8] hover:border-purple-300 hover:bg-white transition-all group"
-                    >
-                      <ImageWithFallback
-                        src={c.image}
-                        fallbackSrc="https://placehold.co/400"
-                        alt={c.name}
-                        containerClassName="w-5 h-5 shrink-0"
-                        className="w-5 h-5 rounded-[4px] object-contain"
-                      />
-                      <span className="font-secondary text-[12px] font-semibold text-[#444] group-hover:text-purple-600 transition-colors whitespace-nowrap">
-                        {c.name}
-                      </span>
-                    </Link>
-                  ))}
-                </div>
+        {app.competitors && app.competitors.length > 0 && (
+          <div className="w-full border-b border-[#F0F0F0]">
+            <div className="w-full flex justify-center px-4 md:px-0">
+              <div className="w-full max-w-[1200px] py-3 flex items-center gap-3 overflow-x-auto [&::-webkit-scrollbar]:hidden [scrollbar-width:none]">
+                <span className="font-secondary text-[11px] font-semibold text-[#BDBDBD] uppercase tracking-[0.12em] shrink-0">
+                  Competitors
+                </span>
+                <div className="w-px h-4 bg-[#EBEBEB] shrink-0" />
+                {app.competitors.map((c: any) => (
+                  <Link
+                    key={c.id}
+                    to={`/app-v2/${c.id}`}
+                    className="flex items-center gap-2 shrink-0 h-8 px-3 rounded-full border border-[#EBEBEB] bg-[#F8F8F8] hover:border-purple-300 hover:bg-white transition-all group"
+                  >
+                    <ImageWithFallback
+                      src={c.image}
+                      fallbackSrc="https://placehold.co/400"
+                      alt={c.name}
+                      containerClassName="w-5 h-5 shrink-0"
+                      className="w-5 h-5 rounded-[4px] object-contain"
+                    />
+                    <span className="font-secondary text-[12px] font-semibold text-[#444] group-hover:text-purple-600 transition-colors whitespace-nowrap">
+                      {c.name}
+                    </span>
+                  </Link>
+                ))}
               </div>
             </div>
-          )}
+          </div>
+        )}
 
         {/* Sticky tab bar */}
         {tabs.length > 0 && (
@@ -1611,7 +1744,7 @@ const AppDetailV2: React.FC = () => {
                           "relative flex items-center gap-2 px-5 py-4 font-secondary text-[13px] font-semibold whitespace-nowrap transition-colors shrink-0",
                           isActive
                             ? "text-[#0F0F0F]"
-                            : "text-[#939393] hover:text-[#555]"
+                            : "text-[#939393] hover:text-[#555]",
                         )}
                       >
                         {tab}
@@ -1620,7 +1753,7 @@ const AppDetailV2: React.FC = () => {
                             "text-[11px] px-1.5 py-0.5 rounded-full font-secondary font-bold",
                             isActive
                               ? "bg-[#0F0F0F] text-white"
-                              : "bg-[#F0F0F0] text-[#939393]"
+                              : "bg-[#F0F0F0] text-[#939393]",
                           )}
                         >
                           {count}
@@ -1645,7 +1778,7 @@ const AppDetailV2: React.FC = () => {
                         "flex items-center gap-1.5 h-full px-3 font-secondary text-[12px] font-semibold transition-all whitespace-nowrap",
                         browseMode === "grid"
                           ? "bg-[#0F0F0F] text-white"
-                          : "text-[#939393] hover:text-[#555]"
+                          : "text-[#939393] hover:text-[#555]",
                       )}
                     >
                       <LayoutGrid className="w-3.5 h-3.5" />
@@ -1655,14 +1788,14 @@ const AppDetailV2: React.FC = () => {
                       onClick={() => {
                         toast({
                           title: "Coming Soon",
-                          description: "Fitur Flow akan segera hadir!",
+                          description: "Flow feature is coming soon!",
                         });
                       }}
                       className={clsx(
                         "flex items-center gap-1.5 h-full px-3 font-secondary text-[12px] font-semibold transition-all whitespace-nowrap",
                         browseMode === "flow"
                           ? "bg-[#0F0F0F] text-white"
-                          : "text-[#939393] hover:text-[#555]"
+                          : "text-[#939393] hover:text-[#555]",
                       )}
                     >
                       <GitMerge className="w-3.5 h-3.5" />
@@ -1715,7 +1848,7 @@ const AppDetailV2: React.FC = () => {
                     "shrink-0 h-7 px-3 rounded-full border font-secondary text-[11px] font-semibold transition-all",
                     !selectedPattern
                       ? "bg-[#0F0F0F] border-[#0F0F0F] text-white"
-                      : "border-[#E8E8E8] text-[#939393] hover:border-purple-300 hover:text-purple-600"
+                      : "border-[#E8E8E8] text-[#939393] hover:border-purple-300 hover:text-purple-600",
                   )}
                 >
                   All
@@ -1730,7 +1863,7 @@ const AppDetailV2: React.FC = () => {
                       "shrink-0 h-7 px-3 rounded-full border font-secondary text-[11px] font-semibold transition-all whitespace-nowrap",
                       selectedPattern === p
                         ? "bg-purple-600 border-purple-600 text-white"
-                        : "border-[#E8E8E8] text-[#939393] hover:border-purple-300 hover:text-purple-600"
+                        : "border-[#E8E8E8] text-[#939393] hover:border-purple-300 hover:text-purple-600",
                     )}
                   >
                     {p}
@@ -2032,49 +2165,77 @@ const AppDetailV2: React.FC = () => {
           </motion.section>
         )}
 
-        {/* ── CTA Subscribe ── */}
-        <div className="w-full bg-gradient-to-br from-[#0F0F0F] via-[#1a0a2e] to-[#0d0d1a] py-20 px-4 md:px-0">
-          <div className="w-full flex justify-center">
-            <div className="w-full max-w-[680px] flex flex-col items-center text-center gap-6">
-              <div className="inline-flex items-center gap-2 bg-purple-500/15 border border-purple-400/25 rounded-full px-4 py-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-purple-400 animate-pulse" />
-                <span className="font-secondary text-[11px] font-semibold tracking-[0.14em] uppercase text-purple-300">
-                  Unlock Everything
-                </span>
+        {/* ── CTA Subscribe — hidden entirely for Pro users, nothing left to upsell ── */}
+        {!isPro && (
+          <div className="w-full bg-gradient-to-br from-[#0F0F0F] via-[#1a0a2e] to-[#0d0d1a] py-20 px-4 md:px-0">
+            <div className="w-full flex justify-center">
+              <div className="w-full max-w-[680px] flex flex-col items-center text-center gap-6">
+                <div className="inline-flex items-center gap-2 bg-purple-500/15 border border-purple-400/25 rounded-full px-4 py-1.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-purple-400 animate-pulse" />
+                  <span className="font-secondary text-[11px] font-semibold tracking-[0.14em] uppercase text-purple-300">
+                    {user ? "Limited-Time Offer" : "Unlock Everything"}
+                  </span>
+                </div>
+                <h2 className="font-secondary font-extrabold text-[34px] md:text-[48px] text-white leading-[1.1]">
+                  {user ? (
+                    <>
+                      Check our
+                      <br />
+                      <span className="bg-gradient-to-r from-purple-400 to-blue-400 bg-clip-text text-transparent">
+                        promo.
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      Design smarter,
+                      <br />
+                      <span className="bg-gradient-to-r from-purple-400 to-blue-400 bg-clip-text text-transparent">
+                        ship faster.
+                      </span>
+                    </>
+                  )}
+                </h2>
+                <p className="font-secondary text-[15px] text-white/50 leading-[1.75] max-w-[500px]">
+                  {user
+                    ? "You're one step away from unlimited access — check current pricing and limited-time offers made for you."
+                    : "Get unlimited access to every screen, every app, and every category — plus download in bulk, compare flows, and stay ahead of design trends."}
+                </p>
+                <div className="flex flex-col sm:flex-row items-center gap-3 mt-2">
+                  {user ? (
+                    <Link
+                      to="/pricing"
+                      className="flex items-center gap-2 h-12 px-8 rounded-full bg-gradient-to-r from-purple-600 to-blue-600 text-white font-secondary font-bold text-[14px] shadow-lg shadow-purple-900/40 hover:shadow-purple-700/50 hover:scale-[1.03] transition-all duration-200"
+                    >
+                      See plans
+                      <ChevronRight className="w-4 h-4" />
+                    </Link>
+                  ) : (
+                    <>
+                      <button
+                        onClick={handleOpenAuthModal}
+                        className="flex items-center gap-2 h-12 px-8 rounded-full bg-gradient-to-r from-purple-600 to-blue-600 text-white font-secondary font-bold text-[14px] shadow-lg shadow-purple-900/40 hover:shadow-purple-700/50 hover:scale-[1.03] transition-all duration-200"
+                      >
+                        Start for free
+                      </button>
+                      <Link
+                        to="/pricing"
+                        className="flex items-center gap-1.5 h-12 px-6 rounded-full border border-white/15 text-white/60 font-secondary text-[14px] hover:border-white/30 hover:text-white transition-all"
+                      >
+                        See plans
+                        <ChevronRight className="w-4 h-4" />
+                      </Link>
+                    </>
+                  )}
+                </div>
+                <p className="font-secondary text-[12px] text-white/25">
+                  {user
+                    ? "Cancel anytime"
+                    : "No credit card required · Cancel anytime"}
+                </p>
               </div>
-              <h2 className="font-secondary font-extrabold text-[34px] md:text-[48px] text-white leading-[1.1]">
-                Design smarter,
-                <br />
-                <span className="bg-gradient-to-r from-purple-400 to-blue-400 bg-clip-text text-transparent">
-                  ship faster.
-                </span>
-              </h2>
-              <p className="font-secondary text-[15px] text-white/50 leading-[1.75] max-w-[500px]">
-                Get unlimited access to every screen, every app, and every
-                category — plus download in bulk, compare flows, and stay ahead
-                of design trends.
-              </p>
-              <div className="flex flex-col sm:flex-row items-center gap-3 mt-2">
-                <button
-                  onClick={handleOpenAuthModal}
-                  className="flex items-center gap-2 h-12 px-8 rounded-full bg-gradient-to-r from-purple-600 to-blue-600 text-white font-secondary font-bold text-[14px] shadow-lg shadow-purple-900/40 hover:shadow-purple-700/50 hover:scale-[1.03] transition-all duration-200"
-                >
-                  Start for free
-                </button>
-                <Link
-                  to="/pricing"
-                  className="flex items-center gap-1.5 h-12 px-6 rounded-full border border-white/15 text-white/60 font-secondary text-[14px] hover:border-white/30 hover:text-white transition-all"
-                >
-                  See plans
-                  <ChevronRight className="w-4 h-4" />
-                </Link>
-              </div>
-              <p className="font-secondary text-[12px] text-white/25">
-                No credit card required &middot; Cancel anytime
-              </p>
             </div>
           </div>
-        </div>
+        )}
       </div>
 
       {/* ── Compare overlay: 2-column scrollable large images ── */}
@@ -2145,7 +2306,7 @@ const AppDetailV2: React.FC = () => {
                             "px-3 py-1 rounded-full text-[11px] font-secondary font-semibold whitespace-nowrap transition-colors",
                             activeCol === t
                               ? "bg-purple-600 text-white"
-                              : "bg-white/[0.06] text-white/40 hover:text-white/70 hover:bg-white/[0.10]"
+                              : "bg-white/[0.06] text-white/40 hover:text-white/70 hover:bg-white/[0.10]",
                           )}
                         >
                           {t}

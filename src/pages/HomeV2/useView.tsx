@@ -377,7 +377,7 @@ const HomeV2 = () => {
                         "flex items-center gap-2 h-[40px] px-4 rounded-[20px] border font-secondary text-[13px] font-medium transition-all",
                         activeFiltersCount > 0
                           ? "border-purple-400 bg-purple-50 text-purple-700"
-                          : "border-[#EBEBEB] bg-[#FAFAFA] text-[#323638] hover:border-slate-300"
+                          : "border-[#EBEBEB] bg-[#FAFAFA] text-[#323638] hover:border-slate-300",
                       )}
                     >
                       <SlidersHorizontal className="w-3.5 h-3.5" />
@@ -438,14 +438,11 @@ const HomeV2 = () => {
                     </div>
                   ) : filteredApps.length === 0 ? (
                     <div className="flex flex-col items-center justify-center py-24 text-center">
-                      <div className="w-16 h-16 rounded-full bg-slate-100 flex items-center justify-center mb-4">
-                        <Search className="w-7 h-7 text-slate-400" />
-                      </div>
                       <p className="font-secondary font-semibold text-[18px] text-slate-600">
                         No apps found
                       </p>
                       <p className="font-secondary text-[14px] text-slate-400 mt-1">
-                        Try adjusting your filters
+                        Try adjusting your keyword
                       </p>
                     </div>
                   ) : (

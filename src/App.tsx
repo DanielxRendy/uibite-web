@@ -24,6 +24,7 @@ import BookmarksPage from "@/pages/Bookmarks";
 import SmartSearchPage from "@/pages/Search";
 import PricingPage from "@/pages/Pricing";
 import PluginPage from "@/pages/Plugin";
+import PluginComingSoonPage from "@/pages/PluginComingSoon";
 import ChangelogPage from "@/pages/Changelog";
 import NotFound from "@/pages/NotFound";
 import Profile from "@/pages/Profile";
@@ -152,6 +153,7 @@ const App = () => {
         <Route path="/search" element={<SmartSearchPage />} />
         <Route path="/pricing" element={<PricingPage />} />
         <Route path="/plugin" element={<PluginPage />} />
+        <Route path="/plugin/coming-soon" element={<PluginComingSoonPage />} />
         <Route path="/changelog" element={<ChangelogPage />} />
         {/* <Route path="/component" element={<Component />} /> */}
         {/* <Route path="/component/:id" element={<ComponentDetail />} /> */}

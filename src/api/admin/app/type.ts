@@ -93,6 +93,16 @@ export type TScreenResPublic = {
   originalName?: string;
   __v: number;
   order?: number;
+  aiAnalysis?: {
+    uxGoal: string | null;
+    funnelStage: string | null;
+    designPatterns: string[];
+    weaknesses: string[];
+    psychologyPrinciples: string[];
+    conversionRisk: string | null;
+    accessibilityIssues: string[];
+    generatedAt: string | null;
+  } | null;
 };
 
 export type TAppResPublic = {

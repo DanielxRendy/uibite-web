@@ -154,6 +154,7 @@ export const adapterSingleAppBEToFEPublic = (
         modul: t?.modul?.name ?? "",
         order: t.order,
         modulDetail: t?.modul,
+        aiAnalysis: t.aiAnalysis ?? null,
       };
     })
     .sort((a, b) => (a.order || 0) - (b.order || 0));

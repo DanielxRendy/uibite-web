@@ -120,7 +120,7 @@ export const AppCard: React.FC<AppCardProps> = ({
                 onClick={handleCompareClick}
                 className={clsx(
                   "h-4 w-4 p-0 bg-transparent",
-                  isInCompare && "opacity-100"
+                  isInCompare && "opacity-100",
                 )}
               >
                 <svg
@@ -160,7 +160,7 @@ export const AppCard: React.FC<AppCardProps> = ({
                   />
                 </svg>
               </button>
-              <button
+              {/* <button
                 onClick={(e) => {
                   e.stopPropagation();
                   onLike();
@@ -172,7 +172,7 @@ export const AppCard: React.FC<AppCardProps> = ({
                     app.isLiked ? "fill-red-500 text-red-500" : "text-slate-600"
                   }`}
                 />
-              </button>
+              </button> */}
             </div>
             <div className="flex items-center w-full gap-3 flex-col md:flex-row">
               <div className="flex items-center gap-1">
@@ -361,7 +361,7 @@ export const AppCard: React.FC<AppCardProps> = ({
               </svg>
             </button>
             {/* Like */}
-            <button
+            {/* <button
               onClick={(e) => {
                 e.stopPropagation();
                 onLike();
@@ -373,7 +373,7 @@ export const AppCard: React.FC<AppCardProps> = ({
                   app.isLiked ? "fill-red-500 text-red-500" : "text-slate-600"
                 }`}
               />
-            </button>
+            </button> */}
           </div>
         </div>
       </div>
@@ -387,7 +387,9 @@ export const AppCard: React.FC<AppCardProps> = ({
           <div
             key={screen.id}
             className="group/screen relative w-[161px] aspect-[9/20] flex-shrink-0 overflow-hidden rounded-[10px] cursor-pointer"
-            onClick={() => i + 1 !== 3 ? setSelectedScreen(screen) : onDetail()}
+            onClick={() =>
+              i + 1 !== 3 ? setSelectedScreen(screen) : onDetail()
+            }
           >
             <ImageWithFallback
               src={screen.image}
@@ -408,10 +410,23 @@ export const AppCard: React.FC<AppCardProps> = ({
               <div className="absolute bottom-2 left-1/2 -translate-x-1/2 opacity-0 group-hover/screen:opacity-100 transition-opacity duration-200 pointer-events-none">
                 <div className="flex items-center gap-1 bg-black/60 backdrop-blur-sm px-2 py-0.5 rounded-full">
                   <svg width="10" height="10" viewBox="0 0 16 16" fill="none">
-                    <path d="M1 8C1 8 3.5 3 8 3s7 5 7 5-2.5 5-7 5-7-5-7-5Z" stroke="white" strokeWidth="1.5" strokeLinejoin="round"/>
-                    <circle cx="8" cy="8" r="2" stroke="white" strokeWidth="1.5"/>
+                    <path
+                      d="M1 8C1 8 3.5 3 8 3s7 5 7 5-2.5 5-7 5-7-5-7-5Z"
+                      stroke="white"
+                      strokeWidth="1.5"
+                      strokeLinejoin="round"
+                    />
+                    <circle
+                      cx="8"
+                      cy="8"
+                      r="2"
+                      stroke="white"
+                      strokeWidth="1.5"
+                    />
                   </svg>
-                  <span className="text-white text-[10px] font-medium leading-none">View</span>
+                  <span className="text-white text-[10px] font-medium leading-none">
+                    View
+                  </span>
                 </div>
               </div>
             )}

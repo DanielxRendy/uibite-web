@@ -44,7 +44,7 @@ const useController = () => {
     "grid" | "list" | "horizontal"
   >("list");
   const [selectedScreen, setSelectedScreen] = useState<ScreenPublic | null>(
-    null
+    null,
   );
   const [app, setApp] = useState<AppPublic | null>(null);
   const [isLoadingDetail, setIsLoadingDetail] = useState(true);
@@ -68,7 +68,7 @@ const useController = () => {
   const isPro = useIsPro();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [filterCategories, setFilterCategories] = useState<TMenuFilter>(
-    MENU_FILTER_CATEGORIES
+    MENU_FILTER_CATEGORIES,
   );
   const containerMainRef = useRef<HTMLDivElement>(null);
   const [scrolledFilterMenu, setScrolledFilterMenu] = useState(false);
@@ -95,16 +95,19 @@ const useController = () => {
     selectedScreenCategory === "All"
       ? app?.screens
       : app?.screens.filter(
-          (screen) => screen?.category?.name === selectedScreenCategory
+          (screen) => screen?.category?.name === selectedScreenCategory,
         );
 
-  const groupedScreens = app?.screens.reduce((acc, screen) => {
-    if (!acc[screen?.category?.name]) {
-      acc[screen?.category?.name] = [];
-    }
-    acc[screen?.category?.name].push(screen);
-    return acc;
-  }, {} as Record<string, ScreenPublic[]>);
+  const groupedScreens = app?.screens.reduce(
+    (acc, screen) => {
+      if (!acc[screen?.category?.name]) {
+        acc[screen?.category?.name] = [];
+      }
+      acc[screen?.category?.name].push(screen);
+      return acc;
+    },
+    {} as Record<string, ScreenPublic[]>,
+  );
 
   const toggleLike = async () => {
     try {
@@ -122,7 +125,7 @@ const useController = () => {
                 ...user,
                 appLikes: user.appLikes.filter((d) => d !== app.id),
               },
-            })
+            }),
           );
         } else {
           await AppLikeAPI.like({ appId: app.id });
@@ -137,7 +140,7 @@ const useController = () => {
                 ...user,
                 appLikes: [...user.appLikes, app.id],
               },
-            })
+            }),
           );
         }
         toast({
@@ -261,18 +264,21 @@ const useController = () => {
         ? app?.screens
         : app?.screens?.filter((s) => categoryValues.includes(s.category?._id));
 
-    return screensFiltered?.reduce((acc, screen) => {
-      const categoryName = screen.category?.name || "Uncategorized";
-      if (!acc[categoryName]) acc[categoryName] = [];
-      acc[categoryName].push(screen);
-      return acc;
-    }, {} as Record<string, any[]>);
+    return screensFiltered?.reduce(
+      (acc, screen) => {
+        const categoryName = screen.category?.name || "Uncategorized";
+        if (!acc[categoryName]) acc[categoryName] = [];
+        acc[categoryName].push(screen);
+        return acc;
+      },
+      {} as Record<string, any[]>,
+    );
   }, [app?.screens, filterCategories.value]);
 
   const getListApp = async () => {
     try {
       const res = await UserAppAPI.getAll();
-      const dataAdpt = adapterListAppBEToFEPublic(res.data);
+      const dataAdpt = adapterListAppBEToFEPublic(res.data.apps);
       setListApp(dataAdpt);
     } catch (err: any) {
       toast({
@@ -335,7 +341,7 @@ const useController = () => {
       await ScreenAPI.download(filter);
 
       const categoryName = app?.screens.find(
-        (s) => s.category?._id === categoryId
+        (s) => s.category?._id === categoryId,
       )?.category?.name;
 
       toast({
@@ -379,7 +385,7 @@ const useController = () => {
       };
       setFilterCategories(newFilterCategories);
     },
-    [filterCategories]
+    [filterCategories],
   );
 
   const links = [app?.linkPlayStore, app?.linkAppStore, app?.linkWebsite];
@@ -407,7 +413,7 @@ const useController = () => {
 
       setScrolled(isMobile ? window.scrollY > 20 : window.scrollY > 20);
       setScrolledCategories(
-        isMobile ? window.scrollY > 400 : window.scrollY > 300
+        isMobile ? window.scrollY > 400 : window.scrollY > 300,
       );
     };
     window.addEventListener("scroll", handleScroll);
@@ -433,6 +439,7 @@ const useController = () => {
     setDownloadBlocked,
     mobileMenuOpen,
     user,
+    isPro: false,
     screenCategories,
     filteredScreens,
     groupedScreens,
