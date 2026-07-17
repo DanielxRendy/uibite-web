@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import SEO from "@/components/SEO";
 import { Header, Footer } from "@/components/molecules";
 import { AuthModal } from "@/components/AuthModal";
+import { PaymentComingSoonModal } from "@/components/PaymentComingSoonModal";
 import { useTypedSelector } from "@/hooks/use-typed-selector";
 import { RootState } from "@/provider/store";
 import {
@@ -186,13 +187,14 @@ function FAQItem({ q, a }: { q: string; a: string }) {
 // ─── Page ────────────────────────────────────────────────────────────────────
 const PricingPage: React.FC = () => {
   const [isOpenAuth, setIsOpenAuth] = useState(false);
+  const [isComingSoonOpen, setIsComingSoonOpen] = useState(false);
   const user = useTypedSelector((state: RootState) => state.auth.user);
 
   const handleCTA = () => {
     if (!user) {
       setIsOpenAuth(true);
     } else {
-      window.location.href = "/subscription";
+      setIsComingSoonOpen(true);
     }
   };
 
@@ -724,6 +726,10 @@ const PricingPage: React.FC = () => {
         initialMode="login"
         isOpen={isOpenAuth}
         onClose={() => setIsOpenAuth(false)}
+      />
+      <PaymentComingSoonModal
+        isOpen={isComingSoonOpen}
+        onClose={() => setIsComingSoonOpen(false)}
       />
     </>
   );

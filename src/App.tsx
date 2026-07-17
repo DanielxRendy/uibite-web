@@ -45,7 +45,7 @@ import { LoginAdmin } from "./pages/LoginAdmin";
 import { ResetPasswordPage } from "./pages/ResetPassword";
 import ModulePage from "./pages/Module/useView";
 import ModuleDetailPage from "./pages/ModuleDetail/useView";
-import Subscription from "./pages/Subscription";
+import PaymentComingSoonPage from "./pages/PaymentComingSoon";
 import SubscriptionSuccess from "./pages/SubscriptionSuccess";
 import { setCredentials } from "./provider/slices/authSlice";
 
@@ -143,7 +143,10 @@ const App = () => {
         <Route path="/app-v2/:id" element={<RedirectAppV2 />} />
         <Route path="/favorites" element={<FavoritesPage />} />
         <Route path="/profile" element={<Profile />} />
-        <Route path="/subscription" element={<Subscription />} />
+        {/* Payment gateway migration in progress: checkout disabled on frontend,
+            Stripe backend untouched. Swap back to pages/Subscription once the
+            new gateway is live. */}
+        <Route path="/subscription" element={<PaymentComingSoonPage />} />
         <Route path="/subscription/success" element={<SubscriptionSuccess />} />
         <Route path="/request" element={<RequestPage />} />
         <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
