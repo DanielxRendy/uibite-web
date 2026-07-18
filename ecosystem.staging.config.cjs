@@ -3,8 +3,8 @@ module.exports = {
     {
       name: "screenboard-frontend-staging",
       cwd: "/home/rendy/screenboard/screenboard-v2-web-staging",
-      script: "npm",
-      args: "run preview:staging",
+      script: "node_modules/.bin/vite",
+      args: "preview --port 8091 --host 0.0.0.0",
       env: {
         NODE_ENV: "staging",
         PORT: 8091,
