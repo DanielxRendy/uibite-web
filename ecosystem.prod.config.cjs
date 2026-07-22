@@ -7,6 +7,7 @@ module.exports = {
       args: "run preview",
       env: {
         NODE_ENV: "production",
+        PORT: 8081,
       },
       instances: 1,
       exec_mode: "fork",
