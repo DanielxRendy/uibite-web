@@ -31,11 +31,14 @@ const MODE_OPTIONS: { value: TSearchMode; label: string }[] = [
 
 const ADVANCE_MAX_LENGTH = 150;
 
-const AdvanceSearchModal: React.FC<AdvanceSearchModalProps> = ({ isOpen, onClose }) => {
+const AdvanceSearchModal: React.FC<AdvanceSearchModalProps> = ({
+  isOpen,
+  onClose,
+}) => {
   const navigate = useNavigate();
   const isMobile = useIsMobile();
   const [value, setValue] = useState("");
-  const [isAdvance, setIsAdvance] = useState(false);
+  const [isAdvance, setIsAdvance] = useState(true);
   const [mode, setMode] = useState<TSearchMode>("apps");
 
   const handleClose = () => {
@@ -74,7 +77,9 @@ const AdvanceSearchModal: React.FC<AdvanceSearchModalProps> = ({ isOpen, onClose
             autoFocus
             rows={3}
             value={value}
-            onChange={(e) => setValue(e.target.value.slice(0, ADVANCE_MAX_LENGTH))}
+            onChange={(e) =>
+              setValue(e.target.value.slice(0, ADVANCE_MAX_LENGTH))
+            }
             maxLength={ADVANCE_MAX_LENGTH}
             placeholder={`Describe what you're looking for in ${mode}…`}
             className="w-full pl-3.5 pr-4 pt-3 pb-5 rounded-xl border border-[#E5E5E5] bg-white text-[14px] outline-none focus:border-purple-400 transition-colors resize-none"
@@ -96,15 +101,20 @@ const AdvanceSearchModal: React.FC<AdvanceSearchModalProps> = ({ isOpen, onClose
         </div>
       )}
 
-      <div className="flex items-center justify-between">
+      {/* <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <Sparkles className={clsx("w-4 h-4", isAdvance ? "text-purple-600" : "text-slate-400")} />
+          <Sparkles
+            className={clsx(
+              "w-4 h-4",
+              isAdvance ? "text-purple-600" : "text-slate-400",
+            )}
+          />
           <span className="font-secondary text-[13px] font-medium text-[#333]">
             Advance Search (AI)
           </span>
         </div>
         <Switch checked={isAdvance} onCheckedChange={handleToggleAdvance} />
-      </div>
+      </div> */}
 
       {isAdvance && (
         <div className="flex flex-col gap-2">
@@ -121,7 +131,7 @@ const AdvanceSearchModal: React.FC<AdvanceSearchModalProps> = ({ isOpen, onClose
                   "flex-1 h-9 rounded-full text-[13px] font-secondary font-medium transition-colors border",
                   mode === opt.value
                     ? "bg-purple-600 border-purple-600 text-white"
-                    : "bg-white border-[#E5E5E5] text-[#555] hover:border-purple-300"
+                    : "bg-white border-[#E5E5E5] text-[#555] hover:border-purple-300",
                 )}
               >
                 {opt.label}
@@ -129,7 +139,8 @@ const AdvanceSearchModal: React.FC<AdvanceSearchModalProps> = ({ isOpen, onClose
             ))}
           </div>
           <p className="font-secondary text-[11px] text-[#999] mt-0.5">
-            AI will interpret your description and match it against real {mode} in the library.
+            AI will interpret your description and match it against real {mode}{" "}
+            in the library.
           </p>
         </div>
       )}
@@ -139,7 +150,7 @@ const AdvanceSearchModal: React.FC<AdvanceSearchModalProps> = ({ isOpen, onClose
         disabled={!value.trim()}
         className="h-11 rounded-xl bg-purple-600 text-white font-secondary font-semibold text-[14px] hover:bg-purple-700 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
       >
-        {isAdvance ? "Search with AI" : "Search"}
+        Search
       </button>
     </form>
   );
@@ -149,7 +160,7 @@ const AdvanceSearchModal: React.FC<AdvanceSearchModalProps> = ({ isOpen, onClose
       <Sheet open={isOpen} onOpenChange={(open) => !open && handleClose()}>
         <SheetContent side="bottom" className="rounded-t-2xl">
           <SheetHeader className="mb-4">
-            <SheetTitle>Search UIBite</SheetTitle>
+            <SheetTitle>Smart Search (Beta)</SheetTitle>
           </SheetHeader>
           {content}
         </SheetContent>
@@ -161,7 +172,7 @@ const AdvanceSearchModal: React.FC<AdvanceSearchModalProps> = ({ isOpen, onClose
     <Dialog open={isOpen} onOpenChange={(open) => !open && handleClose()}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Search UIBite</DialogTitle>
+          <DialogTitle>Smart Search (Beta)</DialogTitle>
         </DialogHeader>
         {content}
       </DialogContent>

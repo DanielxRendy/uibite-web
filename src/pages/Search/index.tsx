@@ -13,7 +13,11 @@ import {
 import ImageWithFallback from "@/components/ui/ImageWithFallback";
 import { getImageUrl } from "@/utils";
 import SmartSearchAPI from "@/api/user/search/api";
-import { TSearchMode, TSearchModuleResult, TSearchScreenResult } from "@/api/user/search/type";
+import {
+  TSearchMode,
+  TSearchModuleResult,
+  TSearchScreenResult,
+} from "@/api/user/search/type";
 import { adapterListAppBEToFEPublic } from "@/utils/adapterBEToFE";
 import { AppPublic } from "@/pages/Home/useController";
 import { Loader2, Search as SearchIcon, Sparkles } from "lucide-react";
@@ -73,7 +77,7 @@ const SmartSearchPage: React.FC = () => {
         if (!cancelled) {
           setError(
             err?.response?.data?.message ||
-              "Couldn't complete that search right now. Please try again."
+              "Couldn't complete that search right now. Please try again.",
           );
         }
       } finally {
@@ -116,11 +120,15 @@ const SmartSearchPage: React.FC = () => {
   return (
     <>
       <SEO
-        title="Smart Search – UIBite"
-        description="Search UIBite's app, screen, and flow library using natural language."
+        title="Smart Search (Beta)"
+        description="Smart Search (Beta) app, screen, and flow library using natural language."
       />
 
-      <Header scrolled={false} transparentBg={false} onOpenAuthModal={() => setIsOpenAuth(true)} />
+      <Header
+        scrolled={false}
+        transparentBg={false}
+        onOpenAuthModal={() => setIsOpenAuth(true)}
+      />
 
       <div className="min-h-screen bg-[#F8F8FB] pt-24 pb-16">
         <div className="w-full flex justify-center px-4 md:px-0">
@@ -133,7 +141,10 @@ const SmartSearchPage: React.FC = () => {
             </div>
 
             <form onSubmit={handleSubmit} className="flex items-center gap-2">
-              <Select value={mode} onValueChange={(v: TSearchMode) => handleModeChange(v)}>
+              <Select
+                value={mode}
+                onValueChange={(v: TSearchMode) => handleModeChange(v)}
+              >
                 <SelectTrigger className="w-[130px] h-11 rounded-xl shrink-0">
                   <SelectValue />
                 </SelectTrigger>
@@ -179,7 +190,9 @@ const SmartSearchPage: React.FC = () => {
               <div className="flex flex-wrap items-center gap-2 text-[12px] font-secondary text-purple-700 bg-purple-50 border border-purple-100 rounded-xl px-4 py-2.5">
                 <Sparkles className="w-3.5 h-3.5 shrink-0" />
                 <span className="font-semibold">AI understood:</span>
-                <span className="text-purple-600">{interpreted.join(" · ")}</span>
+                <span className="text-purple-600">
+                  {interpreted.join(" · ")}
+                </span>
               </div>
             )}
 
@@ -189,77 +202,105 @@ const SmartSearchPage: React.FC = () => {
                   No matches for that query
                 </p>
                 <p className="font-secondary text-[13px] text-[#999] max-w-[360px]">
-                  Try describing it differently, or switch modes — not every query maps to
-                  something in our library yet.
+                  Try describing it differently, or switch modes — not every
+                  query maps to something in our library yet.
                 </p>
               </div>
             )}
 
-            {!isLoading && !error && mode === "apps" && appResults.length > 0 && (
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                {appResults.map((app) => (
-                  <button
-                    key={app.id}
-                    onClick={() => navigate(`/app/${app.id}`)}
-                    className="flex flex-col gap-2 text-left bg-white rounded-2xl border border-[#EBEBEB] p-4 hover:border-purple-300 hover:shadow-sm transition-all"
-                  >
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl overflow-hidden bg-[#F5F5F5] shrink-0">
-                        <ImageWithFallback src={app.image} fallbackSrc={app.image} alt={app.name} className="w-full h-full object-cover" />
+            {!isLoading &&
+              !error &&
+              mode === "apps" &&
+              appResults.length > 0 && (
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                  {appResults.map((app) => (
+                    <button
+                      key={app.id}
+                      onClick={() => navigate(`/app/${app.id}`)}
+                      className="flex flex-col gap-2 text-left bg-white rounded-2xl border border-[#EBEBEB] p-4 hover:border-purple-300 hover:shadow-sm transition-all"
+                    >
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-xl overflow-hidden bg-[#F5F5F5] shrink-0">
+                          <ImageWithFallback
+                            src={app.image}
+                            fallbackSrc={app.image}
+                            alt={app.name}
+                            className="w-full h-full object-cover"
+                          />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="font-secondary font-semibold text-[13px] text-[#0F0F0F] truncate">
+                            {app.name}
+                          </p>
+                          <p className="font-secondary text-[11px] text-[#999] truncate">
+                            {app.category?.name}
+                          </p>
+                        </div>
                       </div>
-                      <div className="min-w-0">
-                        <p className="font-secondary font-semibold text-[13px] text-[#0F0F0F] truncate">{app.name}</p>
-                        <p className="font-secondary text-[11px] text-[#999] truncate">{app.category?.name}</p>
+                    </button>
+                  ))}
+                </div>
+              )}
+
+            {!isLoading &&
+              !error &&
+              mode === "screens" &&
+              screenResults.length > 0 && (
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                  {screenResults.map((screen) => (
+                    <button
+                      key={screen._id}
+                      onClick={() =>
+                        screen.app?._id && navigate(`/app/${screen.app._id}`)
+                      }
+                      className="flex flex-col gap-2 text-left group"
+                    >
+                      <div className="rounded-xl overflow-hidden border border-[#EBEBEB] bg-[#F5F5F5] aspect-[9/16]">
+                        <ImageWithFallback
+                          src={getImageUrl(screen.image)}
+                          fallbackSrc={getImageUrl(screen.image)}
+                          alt={screen.name}
+                          className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform"
+                        />
                       </div>
-                    </div>
-                  </button>
-                ))}
-              </div>
-            )}
+                      <p className="font-secondary text-[12px] font-medium text-[#0F0F0F] truncate">
+                        {screen.name || "Screen"}
+                      </p>
+                      <p className="font-secondary text-[11px] text-[#999] truncate">
+                        {screen.app?.name}
+                      </p>
+                    </button>
+                  ))}
+                </div>
+              )}
 
-            {!isLoading && !error && mode === "screens" && screenResults.length > 0 && (
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                {screenResults.map((screen) => (
-                  <button
-                    key={screen._id}
-                    onClick={() => screen.app?._id && navigate(`/app/${screen.app._id}`)}
-                    className="flex flex-col gap-2 text-left group"
-                  >
-                    <div className="rounded-xl overflow-hidden border border-[#EBEBEB] bg-[#F5F5F5] aspect-[9/16]">
-                      <ImageWithFallback
-                        src={getImageUrl(screen.image)}
-                        fallbackSrc={getImageUrl(screen.image)}
-                        alt={screen.name}
-                        className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform"
-                      />
+            {!isLoading &&
+              !error &&
+              mode === "modules" &&
+              moduleResults.length > 0 && (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {moduleResults.map((modul) => (
+                    <div
+                      key={modul._id}
+                      className="flex flex-col gap-1.5 bg-white rounded-2xl border border-[#EBEBEB] p-5"
+                    >
+                      <p className="font-secondary font-semibold text-[14px] text-[#0F0F0F]">
+                        {modul.name}
+                      </p>
+                      {modul.flowType && (
+                        <span className="inline-flex w-fit px-2 py-0.5 rounded-full bg-purple-50 text-purple-600 text-[11px] font-secondary font-medium">
+                          {modul.flowType}
+                        </span>
+                      )}
+                      {modul.description && (
+                        <p className="font-secondary text-[12px] text-[#777] mt-1 line-clamp-2">
+                          {modul.description}
+                        </p>
+                      )}
                     </div>
-                    <p className="font-secondary text-[12px] font-medium text-[#0F0F0F] truncate">{screen.name || "Screen"}</p>
-                    <p className="font-secondary text-[11px] text-[#999] truncate">{screen.app?.name}</p>
-                  </button>
-                ))}
-              </div>
-            )}
-
-            {!isLoading && !error && mode === "modules" && moduleResults.length > 0 && (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {moduleResults.map((modul) => (
-                  <div
-                    key={modul._id}
-                    className="flex flex-col gap-1.5 bg-white rounded-2xl border border-[#EBEBEB] p-5"
-                  >
-                    <p className="font-secondary font-semibold text-[14px] text-[#0F0F0F]">{modul.name}</p>
-                    {modul.flowType && (
-                      <span className="inline-flex w-fit px-2 py-0.5 rounded-full bg-purple-50 text-purple-600 text-[11px] font-secondary font-medium">
-                        {modul.flowType}
-                      </span>
-                    )}
-                    {modul.description && (
-                      <p className="font-secondary text-[12px] text-[#777] mt-1 line-clamp-2">{modul.description}</p>
-                    )}
-                  </div>
-                ))}
-              </div>
-            )}
+                  ))}
+                </div>
+              )}
           </div>
         </div>
       </div>
