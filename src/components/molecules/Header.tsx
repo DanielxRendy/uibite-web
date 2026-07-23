@@ -62,10 +62,10 @@ export const Header = ({
 
   const user = useTypedSelector((state: RootState) => state.auth.user);
   const showCompare = useTypedSelector(
-    (state: RootState) => state.compare.showCompare
+    (state: RootState) => state.compare.showCompare,
   );
   const showCompareMaxModal = useTypedSelector(
-    (state: RootState) => state.compare.showCompareMaxModal
+    (state: RootState) => state.compare.showCompareMaxModal,
   );
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
@@ -140,8 +140,8 @@ export const Header = ({
           isScrolled
             ? "bg-white/90 backdrop-blur-md shadow-sm"
             : transparentBg
-            ? "bg-transparent"
-            : "bg-white shadow-sm"
+              ? "bg-transparent"
+              : "bg-white shadow-sm",
         )}
       >
         <div className="px-0">
@@ -165,7 +165,7 @@ export const Header = ({
                     "hidden md:block w-[369px] transition-all duration-300 ease-in-out overflow-hidden h-[40px]",
                     scrolledSearch
                       ? "max-h-[100px] opacity-100 translate-y-0"
-                      : "max-h-0 opacity-0 -translate-y-4 pointer-events-none"
+                      : "max-h-0 opacity-0 -translate-y-4 pointer-events-none",
                   )}
                 >
                   <div className="relative">
@@ -190,15 +190,16 @@ export const Header = ({
                         <X className="h-4 w-4" />
                       </button>
                     ) : (
-                      <button
-                        type="button"
-                        onClick={() => setShowAdvanceSearch(true)}
-                        title="Advance Search (AI)"
-                        className="absolute right-2 top-1/2 -translate-y-1/2 rounded-sm p-0.5 text-purple-500 hover:text-purple-700"
-                        tabIndex={-1}
-                      >
-                        <Sparkles className="h-4 w-4" />
-                      </button>
+                      <></>
+                      // <button
+                      //   type="button"
+                      //   onClick={() => setShowAdvanceSearch(true)}
+                      //   title="Advance Search (AI)"
+                      //   className="absolute right-2 top-1/2 -translate-y-1/2 rounded-sm p-0.5 text-purple-500 hover:text-purple-700"
+                      //   tabIndex={-1}
+                      // >
+                      //   <Sparkles className="h-4 w-4" />
+                      // </button>
                     )}
                   </div>
                 </div>
@@ -216,7 +217,7 @@ export const Header = ({
                       location.pathname === "/" ||
                         location.pathname.includes("app")
                         ? "font-bold"
-                        : "font-normal"
+                        : "font-normal",
                     )}
                   >
                     Applications
@@ -231,7 +232,7 @@ export const Header = ({
                           : "text-[#323638] hover:text-black",
                         location.pathname.includes("module")
                           ? "font-bold"
-                          : "font-normal"
+                          : "font-normal",
                       )}
                     >
                       Module
@@ -243,7 +244,7 @@ export const Header = ({
                       "h-9 flex items-center px-3 rounded-md font-secondary font-normal text-[14px] transition-colors",
                       isDark
                         ? "text-white/85 hover:text-white"
-                        : "text-[#323638] hover:text-black"
+                        : "text-[#323638] hover:text-black",
                     )}
                   >
                     Request
@@ -253,7 +254,7 @@ export const Header = ({
                   <div
                     className={clsx(
                       "w-px h-5 mx-2",
-                      isDark ? "bg-white/15" : "bg-black/10"
+                      isDark ? "bg-white/15" : "bg-black/10",
                     )}
                   />
 
@@ -268,7 +269,7 @@ export const Header = ({
                           "relative w-9 h-9 rounded-lg flex items-center justify-center transition-colors",
                           isDark
                             ? "text-white/60 hover:text-white hover:bg-white/10"
-                            : "text-[#323638]/60 hover:text-[#323638] hover:bg-black/5"
+                            : "text-[#323638]/60 hover:text-[#323638] hover:bg-black/5",
                         )}
                       >
                         <Bookmark size={16} />
@@ -287,7 +288,7 @@ export const Header = ({
                           "relative w-9 h-9 rounded-lg flex items-center justify-center transition-colors",
                           isDark
                             ? "text-white/60 hover:text-white hover:bg-white/10"
-                            : "text-[#323638]/60 hover:text-[#323638] hover:bg-black/5"
+                            : "text-[#323638]/60 hover:text-[#323638] hover:bg-black/5",
                         )}
                       >
                         <svg
@@ -337,7 +338,7 @@ export const Header = ({
                       <div
                         className={clsx(
                           "w-px h-5 mx-2",
-                          isDark ? "bg-white/15" : "bg-black/10"
+                          isDark ? "bg-white/15" : "bg-black/10",
                         )}
                       />
 
@@ -418,120 +419,60 @@ export const Header = ({
                         <Menu className="h-6 w-6" />
                       </Button>
                     </SheetTrigger>
-                    <SheetContent side="right" className="w-[300px] sm:w-[350px]">
-                    <div className="flex flex-col gap-4 mt-8">
-                      {/* Navigation Links */}
-                      <div className="flex flex-col gap-2 pb-4 border-b">
-                        <Link to="/" onClick={() => setMobileMenuOpen(false)}>
-                          <Button
-                            variant="ghost"
-                            className={clsx(
-                              "w-full justify-start gap-2",
-                              (location.pathname === "/" ||
-                                location.pathname.includes("app")) &&
-                                "bg-slate-100 font-bold"
-                            )}
-                          >
-                            Applications
-                          </Button>
-                        </Link>
-                        {user?.userType === "administrator" && (
-                          <Link
-                            to="/module"
-                            onClick={() => setMobileMenuOpen(false)}
-                          >
+                    <SheetContent
+                      side="right"
+                      className="w-[300px] sm:w-[350px]"
+                    >
+                      <div className="flex flex-col gap-4 mt-8">
+                        {/* Navigation Links */}
+                        <div className="flex flex-col gap-2 pb-4 border-b">
+                          <Link to="/" onClick={() => setMobileMenuOpen(false)}>
                             <Button
                               variant="ghost"
                               className={clsx(
                                 "w-full justify-start gap-2",
-                                location.pathname.includes("module") &&
-                                  "bg-slate-100 font-bold"
+                                (location.pathname === "/" ||
+                                  location.pathname.includes("app")) &&
+                                  "bg-slate-100 font-bold",
                               )}
                             >
-                              Module
+                              Applications
                             </Button>
                           </Link>
-                        )}
-                        <Link
-                          to="/request"
-                          onClick={() => setMobileMenuOpen(false)}
-                          className="w-full"
-                        >
-                          <Button
-                            variant="ghost"
-                            className="w-full justify-start gap-2"
-                          >
-                            Request
-                          </Button>
-                        </Link>
-                      </div>
-
-                      {user ? (
-                        <>
-                          <div className="flex items-center gap-2 pb-4 border-b">
-                            <svg
-                              width="20"
-                              height="20"
-                              viewBox="0 0 16 16"
-                              fill="none"
-                              xmlns="http://www.w3.org/2000/svg"
+                          {user?.userType === "administrator" && (
+                            <Link
+                              to="/module"
+                              onClick={() => setMobileMenuOpen(false)}
                             >
-                              <path
-                                d="M4 14V12.6667C4 11.9594 4.28095 11.2811 4.78105 10.781C5.28115 10.281 5.95942 10 6.66667 10H9.33333C10.0406 10 10.7189 10.281 11.219 10.781C11.719 11.2811 12 11.9594 12 12.6667V14M5.33333 4.66667C5.33333 5.37391 5.61428 6.05219 6.11438 6.55229C6.61448 7.05238 7.29276 7.33333 8 7.33333C8.70724 7.33333 9.38552 7.05238 9.88562 6.55229C10.3857 6.05219 10.6667 5.37391 10.6667 4.66667C10.6667 3.95942 10.3857 3.28115 9.88562 2.78105C9.38552 2.28095 8.70724 2 8 2C7.29276 2 6.61448 2.28095 6.11438 2.78105C5.61428 3.28115 5.33333 3.95942 5.33333 4.66667Z"
-                                stroke="black"
-                                strokeWidth="1.33333"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                              />
-                            </svg>
-                            <p className="font-[Inter] font-semibold text-[16px]">
-                              {user.username}
-                            </p>
-                          </div>
-
+                              <Button
+                                variant="ghost"
+                                className={clsx(
+                                  "w-full justify-start gap-2",
+                                  location.pathname.includes("module") &&
+                                    "bg-slate-100 font-bold",
+                                )}
+                              >
+                                Module
+                              </Button>
+                            </Link>
+                          )}
                           <Link
-                            to="/bookmarks"
+                            to="/request"
                             onClick={() => setMobileMenuOpen(false)}
-                          >
-                            <Button
-                              variant="ghost"
-                              className="w-full justify-start gap-2 relative"
-                            >
-                              <Bookmark className="h-5 w-5" />
-                              Bookmarks
-                              {bookmarks.length > 0 && (
-                                <Badge className="absolute right-4 h-5 w-5 p-0 flex items-center justify-center text-xs">
-                                  {bookmarks.length}
-                                </Badge>
-                              )}
-                            </Button>
-                          </Link>
-
-                          <Button
-                            variant="ghost"
-                            onClick={() => {
-                              setMobileMenuOpen(false);
-                              dispatch(setShowCompare(true));
-                            }}
-                            className="w-full justify-start gap-2 relative"
-                          >
-                            <GitCompare className="h-5 w-5" />
-                            Compare
-                            {compareApps.length > 0 && (
-                              <Badge className="absolute right-4 h-5 w-5 p-0 flex items-center justify-center text-xs">
-                                {compareApps.length}
-                              </Badge>
-                            )}
-                          </Button>
-
-                          <Link
-                            to="/profile"
-                            onClick={() => setMobileMenuOpen(false)}
+                            className="w-full"
                           >
                             <Button
                               variant="ghost"
                               className="w-full justify-start gap-2"
                             >
+                              Request
+                            </Button>
+                          </Link>
+                        </div>
+
+                        {user ? (
+                          <>
+                            <div className="flex items-center gap-2 pb-4 border-b">
                               <svg
                                 width="20"
                                 height="20"
@@ -541,57 +482,120 @@ export const Header = ({
                               >
                                 <path
                                   d="M4 14V12.6667C4 11.9594 4.28095 11.2811 4.78105 10.781C5.28115 10.281 5.95942 10 6.66667 10H9.33333C10.0406 10 10.7189 10.281 11.219 10.781C11.719 11.2811 12 11.9594 12 12.6667V14M5.33333 4.66667C5.33333 5.37391 5.61428 6.05219 6.11438 6.55229C6.61448 7.05238 7.29276 7.33333 8 7.33333C8.70724 7.33333 9.38552 7.05238 9.88562 6.55229C10.3857 6.05219 10.6667 5.37391 10.6667 4.66667C10.6667 3.95942 10.3857 3.28115 9.88562 2.78105C9.38552 2.28095 8.70724 2 8 2C7.29276 2 6.61448 2.28095 6.11438 2.78105C5.61428 3.28115 5.33333 3.95942 5.33333 4.66667Z"
-                                  stroke="currentColor"
+                                  stroke="black"
                                   strokeWidth="1.33333"
                                   strokeLinecap="round"
                                   strokeLinejoin="round"
                                 />
                               </svg>
-                              Profile
-                            </Button>
-                          </Link>
+                              <p className="font-[Inter] font-semibold text-[16px]">
+                                {user.username}
+                              </p>
+                            </div>
 
-                          <div className="border-t pt-4">
+                            <Link
+                              to="/bookmarks"
+                              onClick={() => setMobileMenuOpen(false)}
+                            >
+                              <Button
+                                variant="ghost"
+                                className="w-full justify-start gap-2 relative"
+                              >
+                                <Bookmark className="h-5 w-5" />
+                                Bookmarks
+                                {bookmarks.length > 0 && (
+                                  <Badge className="absolute right-4 h-5 w-5 p-0 flex items-center justify-center text-xs">
+                                    {bookmarks.length}
+                                  </Badge>
+                                )}
+                              </Button>
+                            </Link>
+
                             <Button
                               variant="ghost"
                               onClick={() => {
                                 setMobileMenuOpen(false);
-                                handleLogout();
+                                dispatch(setShowCompare(true));
                               }}
-                              className="w-full justify-start gap-2 text-red-600 hover:text-red-700 hover:bg-red-50"
+                              className="w-full justify-start gap-2 relative"
                             >
-                              Logout
+                              <GitCompare className="h-5 w-5" />
+                              Compare
+                              {compareApps.length > 0 && (
+                                <Badge className="absolute right-4 h-5 w-5 p-0 flex items-center justify-center text-xs">
+                                  {compareApps.length}
+                                </Badge>
+                              )}
                             </Button>
-                          </div>
 
-                          {user.userType === "administrator" && (
                             <Link
-                              to="/admin"
+                              to="/profile"
                               onClick={() => setMobileMenuOpen(false)}
                             >
                               <Button
                                 variant="ghost"
                                 className="w-full justify-start gap-2"
                               >
-                                Admin Panel
+                                <svg
+                                  width="20"
+                                  height="20"
+                                  viewBox="0 0 16 16"
+                                  fill="none"
+                                  xmlns="http://www.w3.org/2000/svg"
+                                >
+                                  <path
+                                    d="M4 14V12.6667C4 11.9594 4.28095 11.2811 4.78105 10.781C5.28115 10.281 5.95942 10 6.66667 10H9.33333C10.0406 10 10.7189 10.281 11.219 10.781C11.719 11.2811 12 11.9594 12 12.6667V14M5.33333 4.66667C5.33333 5.37391 5.61428 6.05219 6.11438 6.55229C6.61448 7.05238 7.29276 7.33333 8 7.33333C8.70724 7.33333 9.38552 7.05238 9.88562 6.55229C10.3857 6.05219 10.6667 5.37391 10.6667 4.66667C10.6667 3.95942 10.3857 3.28115 9.88562 2.78105C9.38552 2.28095 8.70724 2 8 2C7.29276 2 6.61448 2.28095 6.11438 2.78105C5.61428 3.28115 5.33333 3.95942 5.33333 4.66667Z"
+                                    stroke="currentColor"
+                                    strokeWidth="1.33333"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                  />
+                                </svg>
+                                Profile
                               </Button>
                             </Link>
-                          )}
-                        </>
-                      ) : (
-                        <Button
-                          variant="ghost"
-                          onClick={() => {
-                            setMobileMenuOpen(false);
-                            handleOpenAuth();
-                          }}
-                          className="w-full justify-start gap-2"
-                        >
-                          Join Us
-                        </Button>
-                      )}
-                    </div>
-                  </SheetContent>
+
+                            <div className="border-t pt-4">
+                              <Button
+                                variant="ghost"
+                                onClick={() => {
+                                  setMobileMenuOpen(false);
+                                  handleLogout();
+                                }}
+                                className="w-full justify-start gap-2 text-red-600 hover:text-red-700 hover:bg-red-50"
+                              >
+                                Logout
+                              </Button>
+                            </div>
+
+                            {user.userType === "administrator" && (
+                              <Link
+                                to="/admin"
+                                onClick={() => setMobileMenuOpen(false)}
+                              >
+                                <Button
+                                  variant="ghost"
+                                  className="w-full justify-start gap-2"
+                                >
+                                  Admin Panel
+                                </Button>
+                              </Link>
+                            )}
+                          </>
+                        ) : (
+                          <Button
+                            variant="ghost"
+                            onClick={() => {
+                              setMobileMenuOpen(false);
+                              handleOpenAuth();
+                            }}
+                            className="w-full justify-start gap-2"
+                          >
+                            Join Us
+                          </Button>
+                        )}
+                      </div>
+                    </SheetContent>
                   </Sheet>
                 </div>
               </div>
