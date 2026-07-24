@@ -22,8 +22,8 @@ const PaymentComingSoonPage: React.FC = () => {
   return (
     <>
       <SEO
-        title="Upgrading Payments — Coming Soon – UIBite"
-        description="UIBite is upgrading its payment system to a new provider. New subscriptions and purchases are temporarily paused — existing Pro members are unaffected."
+        title="Coming Soon – UIBite"
+        description="We're upgrading our plans to bring you an even better experience. New subscriptions will be available very soon — existing Pro members are unaffected."
       />
 
       <Header
@@ -61,10 +61,10 @@ const PaymentComingSoonPage: React.FC = () => {
                 {...fadeUp(0.12)}
                 className="font-secondary font-extrabold text-[36px] md:text-[56px] text-white leading-[1.1]"
               >
-                We're upgrading
+                Something better
                 <br />
                 <span className="bg-gradient-to-r from-purple-400 to-blue-400 bg-clip-text text-transparent">
-                  how you pay.
+                  is coming soon.
                 </span>
               </motion.h1>
 
@@ -72,9 +72,9 @@ const PaymentComingSoonPage: React.FC = () => {
                 {...fadeUp(0.18)}
                 className="font-secondary text-[15px] md:text-[16px] text-white/50 leading-[1.75] max-w-[480px]"
               >
-                We're moving to a new, more reliable payment provider. New
-                subscriptions and one-time purchases are paused for a short
-                while — thanks for your patience.
+                We're upgrading our plans to bring you an even better
+                experience. New subscriptions will be available very soon —
+                thanks for bearing with us.
               </motion.p>
 
               <motion.div

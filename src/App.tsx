@@ -154,7 +154,8 @@ const App = () => {
         <Route path="/contact" element={<ContactUsPage />} />
         <Route path="/bookmarks" element={<BookmarksPage />} />
         {/* <Route path="/search" element={<SmartSearchPage />} /> */}
-        <Route path="/pricing" element={<PricingPage />} />
+        {/* Pricing temporarily disabled — upgrade coming soon */}
+        <Route path="/pricing" element={<PaymentComingSoonPage />} />
         <Route path="/plugin" element={<PluginPage />} />
         <Route path="/plugin/coming-soon" element={<PluginComingSoonPage />} />
         <Route path="/changelog" element={<ChangelogPage />} />
