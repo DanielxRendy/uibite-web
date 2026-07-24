@@ -308,7 +308,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   autoFocus={false}
                   id="forgotEmail"
                   type="email"
-                  placeholder="hi@thebeaverops.com"
+                  placeholder="johndoe@gmail.com"
                   required={false}
                   label="Email"
                   onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
@@ -473,7 +473,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       autoFocus={false}
                       id="email"
                       type="email"
-                      placeholder="hi@thebeaverops.com"
+                      placeholder="johndoe@gmail.com"
                       required={false}
                       label="Email"
                       onChange={formik.handleChange}
