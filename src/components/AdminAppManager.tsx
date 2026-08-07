@@ -1,4 +1,5 @@
 import { AdminTop10Manager } from "@/components/AdminTop10Manager";
+import { AdminHitManager } from "@/components/AdminHitManager";
 import { AdminAppReorderList } from "@/components/AdminAppReorderList";
 import AppAPI from "@/api/admin/app/api";
 import { TAppRes } from "@/api/admin/app/type";
@@ -190,7 +191,7 @@ export const AdminAppManager: React.FC = () => {
       categoryId: "",
     });
   const [activeTab, setActiveTab] = useState<
-    "Apps" | "Category" | "Subcategory" | "Top10"
+    "Apps" | "Category" | "Subcategory" | "Top10" | "Hits"
   >("Apps");
   const [isReorderMode, setIsReorderMode] = useState(false);
   const [isSavingOrder, setIsSavingOrder] = useState(false);
@@ -884,6 +885,7 @@ export const AdminAppManager: React.FC = () => {
           <TabsTrigger value="Category">App Category</TabsTrigger>
           <TabsTrigger value="Subcategory">Subcategory</TabsTrigger>
           <TabsTrigger value="Top10">Top 10 App</TabsTrigger>
+          <TabsTrigger value="Hits">Hits</TabsTrigger>
         </TabsList>
         <TabsContent value="Apps">
           <Card>
@@ -1297,6 +1299,9 @@ export const AdminAppManager: React.FC = () => {
         </TabsContent>
         <TabsContent value="Top10">
           <AdminTop10Manager />
+        </TabsContent>
+        <TabsContent value="Hits">
+          <AdminHitManager />
         </TabsContent>
       </Tabs>
 

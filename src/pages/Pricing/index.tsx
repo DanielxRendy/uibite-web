@@ -9,125 +9,69 @@ import { useTypedSelector } from "@/hooks/use-typed-selector";
 import { RootState } from "@/provider/store";
 import {
   Check,
-  Zap,
-  Infinity,
-  Clock,
-  Mail,
   Figma,
   MonitorSmartphone,
+  Layers,
   ArrowRight,
   Star,
-  TrendingDown,
-  Search,
-  BookOpen,
-  Timer,
 } from "lucide-react";
 import clsx from "clsx";
 
 // ─── Pricing data ────────────────────────────────────────────────────────────
-const PLANS = [
-  {
-    id: "yearly",
-    name: "Yearly",
-    tagline: "Best for active designers",
-    badge: "🔥 June Deal",
-    badgeColor: "bg-orange-100 text-orange-600",
-    price: 8,
-    originalPrice: 17,
-    unit: "/ month",
-    billed: "Billed annually — $96 / year",
-    savings: "Save 53%",
-    cta: "Start Yearly Plan",
-    ctaStyle: "border-2 border-purple-600 text-purple-600 hover:bg-purple-600 hover:text-white",
-    highlight: false,
-    limitedTime: true,
-  },
-  {
-    id: "lifetime",
-    name: "Lifetime",
-    tagline: "Pay once, own it forever",
-    badge: "⚡ Best Value",
-    badgeColor: "bg-purple-100 text-purple-700",
-    price: 55,
-    originalPrice: null,
-    unit: "one-time",
-    billed: "Never pay again. All future updates included.",
-    savings: null,
-    cta: "Get Lifetime Access",
-    ctaStyle: "bg-purple-600 text-white hover:bg-purple-700",
-    highlight: true,
-    limitedTime: false,
-  },
+const INCLUDED = [
+  "Full access to the UIBite screen library",
+  "Figma plugin — grab any screen and paste it straight into Figma",
+  "Free app requests, fulfilled fast",
+  "Full flow screenshots, not just single screens",
+  "Unlimited bookmarks",
+  "Compare up to 5 apps side by side",
+  "Early access to new features in beta",
+  "Download entire app screenshot sets",
+  "Unlimited advanced search",
+  "Flexible plans that scale with how you work",
 ];
 
 const FEATURES = [
   {
+    icon: Figma,
+    title: "Figma Plugin",
+    description:
+      "Grab any screen straight from UIBite and paste it directly into Figma — no downloading, no exporting, just design.",
+  },
+  {
     icon: MonitorSmartphone,
-    title: "Request 2 App Screens with Full Flow",
+    title: "Free App Requests",
     description:
-      "Can't find a specific screen? Request up to 2 app flows per month — complete with navigation context. Free apps are processed right away; paid apps go through a quick internal review first.",
+      "Can't find the app you need? Request it for free and we'll add it to the library — most free apps are fulfilled right away.",
   },
   {
-    icon: Figma,
-    title: "Access to Paid Figma Plugins",
+    icon: Layers,
+    title: "Full Flow Screenshots",
     description:
-      "Unlock curated premium Figma plugins we've vetted for UI research workflows — no extra plugin subscriptions needed.",
-  },
-  {
-    icon: Mail,
-    title: "Weekly Best App Digest",
-    description:
-      "Every Monday, the most design-worthy apps land in your inbox — selected by our team so you never miss a standout UI.",
-  },
-];
-
-const COMPARISONS = [
-  {
-    icon: Search,
-    label: "Find apps manually",
-    cost: "Hours each week",
-    highlight: false,
-  },
-  {
-    icon: BookOpen,
-    label: "Buy design courses",
-    cost: "$200–$800/yr",
-    highlight: false,
-  },
-  {
-    icon: Figma,
-    label: "Individual Figma plugins",
-    cost: "$100–$300/yr",
-    highlight: false,
-  },
-  {
-    icon: Timer,
-    label: "UIBite Yearly",
-    cost: "$8/mo (until end of June)",
-    highlight: true,
+      "Get the complete user flow, not just a single screen — every step captured in context so you understand the whole journey.",
   },
 ];
 
 const FAQS = [
   {
+    q: "How does UIBite's pricing work?",
+    a: "We keep pricing flexible based on how you and your team actually use UIBite, instead of forcing everyone into the same rigid tiers. Tell us a bit about your needs and we'll recommend the best fit.",
+  },
+  {
     q: "What counts as a 'free' app for screen requests?",
     a: "Any app that's freely downloadable on the App Store or Google Play without a paywall or subscription requirement. Paid or premium apps go through a brief internal review before we fulfill the request.",
   },
   {
-    q: "Can I switch from Yearly to Lifetime later?",
-    a: "Yes — just get in touch with us and we'll sort it out. If you're currently on a yearly plan, any unused months are taken into account.",
+    q: "What does the Figma plugin do?",
+    a: "It lets you browse UIBite without leaving Figma and paste any screen straight onto your canvas with a single click — ready to reference or annotate.",
   },
   {
-    q: "What Figma plugins are included?",
-    a: "We add plugins to the library regularly. Current selections focus on UI inspiration, asset management, and component analysis. You'll be notified whenever new plugins are added.",
-  },
-  {
-    q: "Is the $8/month pricing permanent?",
-    a: "No — this is a limited June special valid until the end of June. After that, the yearly plan returns to the standard $17/month price. Lock it in now to keep the discounted rate for the entire year.",
+    q: "Can I get a custom plan for my team?",
+    a: "Yes — reach out through Contact Sales and tell us your team size and needs. We'll put together a plan that fits.",
   },
   {
     q: "Do I need to enter a credit card to try?",
-    a: "Browsing UIBite is always free. You only need to pay when you choose to upgrade to a plan.",
+    a: "Browsing UIBite is always free. You only need to talk to us when you're ready to upgrade.",
   },
 ];
 
@@ -202,8 +146,8 @@ const PricingPage: React.FC = () => {
     <>
       <SEO
         title="Pricing – UIBite"
-        description="Unlock full access to UIBite. One low price for the world's best mobile UI reference library, Figma plugin access, and weekly design inspiration."
-        keywords="UIBite pricing, UI design subscription, Figma plugins, app screen reference"
+        description="Flexible pricing for every designer. Get full access to UIBite's mobile UI library, the Figma plugin, free app requests, and full flow screenshots."
+        keywords="UIBite pricing, UI design subscription, Figma plugin, app screen reference"
       />
 
       <Header scrolled={false} transparentBg={true} onOpenAuthModal={() => setIsOpenAuth(true)} />
@@ -230,8 +174,7 @@ const PricingPage: React.FC = () => {
               transition={{ duration: 0.5 }}
               className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-white/10 bg-white/5 text-white/50 font-secondary text-[12px] font-medium tracking-wide"
             >
-              <Clock className="w-3.5 h-3.5 text-orange-400" />
-              June Launch Special — Ends June 30
+              Flexible plans for every designer
             </motion.div>
 
             <motion.h1
@@ -280,178 +223,79 @@ const PricingPage: React.FC = () => {
         </div>
       </section>
 
-      {/* ── Pricing Cards ────────────────────────────────────────────────── */}
+      {/* ── Flexible Pricing ─────────────────────────────────────────────── */}
       <section className="w-full bg-[#F7F7F7] py-20">
         <div className="w-full flex justify-center px-4 md:px-0">
-          <div className="w-full max-w-[860px] flex flex-col items-center gap-10">
+          <div className="w-full max-w-[780px] flex flex-col items-center gap-10">
             <div className="text-center">
               <p className="font-secondary text-[11px] font-semibold tracking-[0.14em] uppercase text-[#AEAEB2] mb-3">
                 Plans
               </p>
               <h2 className="font-secondary font-extrabold text-[32px] md:text-[40px] text-[#0F0F0F] leading-[1.1]">
-                Simple, transparent pricing
+                Flexible Pricing for Every Designer
               </h2>
+              <p className="font-secondary text-[15px] text-[#777] mt-4 max-w-[560px] mx-auto leading-[1.7]">
+                Every designer works differently — solo, in-house, or across a growing team.
+                We keep pricing flexible so it fits how you actually use UIBite, instead of
+                forcing you into rigid tiers.
+              </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full">
-              {PLANS.map((plan, i) => (
-                <motion.div
-                  key={plan.id}
-                  custom={i}
-                  variants={fadeUp}
-                  initial="hidden"
-                  whileInView="show"
-                  viewport={{ once: true }}
-                  className={clsx(
-                    "relative flex flex-col rounded-[24px] border overflow-hidden",
-                    plan.highlight
-                      ? "bg-[#0C0C0C] border-purple-600 shadow-[0_0_0_1px_rgba(147,51,234,0.4),0_24px_60px_rgba(147,51,234,0.15)]"
-                      : "bg-white border-[#E8E8E8] shadow-sm"
-                  )}
-                >
-                  {/* Recommended ribbon */}
-                  {plan.highlight && (
-                    <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-purple-500 to-fuchsia-500" />
-                  )}
-
-                  <div className="p-8 flex flex-col gap-6 flex-1">
-                    {/* Header */}
-                    <div className="flex items-start justify-between gap-3">
-                      <div>
-                        <span
-                          className={clsx(
-                            "inline-block px-2.5 py-0.5 rounded-full font-secondary text-[11px] font-bold tracking-wide mb-3",
-                            plan.highlight
-                              ? "bg-purple-900/60 text-purple-300"
-                              : plan.badgeColor
-                          )}
-                        >
-                          {plan.badge}
+            <motion.div
+              variants={fadeUp}
+              initial="hidden"
+              whileInView="show"
+              viewport={{ once: true }}
+              className="relative w-full rounded-[24px] bg-[#0C0C0C] border border-purple-600/40 shadow-[0_0_0_1px_rgba(147,51,234,0.4),0_24px_60px_rgba(147,51,234,0.15)] overflow-hidden"
+            >
+              <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-purple-500 to-fuchsia-500" />
+              <div className="p-8 md:p-10 flex flex-col gap-8">
+                <div>
+                  <h3 className="font-secondary font-bold text-[18px] text-white mb-4">
+                    What's Included
+                  </h3>
+                  <ul className="flex flex-col gap-3">
+                    {INCLUDED.map((f) => (
+                      <li key={f} className="flex items-start gap-2.5">
+                        <Check className="w-4 h-4 shrink-0 mt-0.5 text-purple-400" />
+                        <span className="font-secondary text-[14px] leading-[1.6] text-white/70">
+                          {f}
                         </span>
-                        <h3
-                          className={clsx(
-                            "font-secondary font-extrabold text-[26px] leading-none",
-                            plan.highlight ? "text-white" : "text-[#0F0F0F]"
-                          )}
-                        >
-                          {plan.name}
-                        </h3>
-                        <p
-                          className={clsx(
-                            "font-secondary text-[13px] mt-1.5",
-                            plan.highlight ? "text-white/40" : "text-[#AEAEB2]"
-                          )}
-                        >
-                          {plan.tagline}
-                        </p>
-                      </div>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
 
-                      {plan.highlight ? (
-                        <Infinity className="w-8 h-8 text-purple-400 shrink-0 mt-1" />
-                      ) : (
-                        <Zap className="w-8 h-8 text-orange-400 shrink-0 mt-1" />
-                      )}
-                    </div>
+                <div className="h-px bg-white/10" />
 
-                    {/* Price */}
-                    <div className="flex flex-col gap-1">
-                      <div className="flex items-end gap-2">
-                        {plan.originalPrice && (
-                          <span
-                            className={clsx(
-                              "font-secondary text-[18px] line-through",
-                              plan.highlight ? "text-white/25" : "text-[#CCC]"
-                            )}
-                          >
-                            ${plan.originalPrice}
-                          </span>
-                        )}
-                        <span
-                          className={clsx(
-                            "font-secondary font-extrabold text-[48px] leading-none tracking-tight",
-                            plan.highlight ? "text-white" : "text-[#0F0F0F]"
-                          )}
-                        >
-                          ${plan.price}
-                        </span>
-                        <span
-                          className={clsx(
-                            "font-secondary text-[15px] mb-1",
-                            plan.highlight ? "text-white/40" : "text-[#AEAEB2]"
-                          )}
-                        >
-                          {plan.unit}
-                        </span>
-                        {plan.savings && (
-                          <span className="ml-1 mb-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-secondary font-bold text-[11px]">
-                            <TrendingDown className="w-3 h-3" />
-                            {plan.savings}
-                          </span>
-                        )}
-                      </div>
-                      <p
-                        className={clsx(
-                          "font-secondary text-[12px]",
-                          plan.highlight ? "text-white/30" : "text-[#AEAEB2]"
-                        )}
-                      >
-                        {plan.billed}
-                      </p>
-                      {plan.limitedTime && (
-                        <p className="font-secondary text-[11px] font-semibold text-orange-500 mt-0.5">
-                          ⏰ This price is only available until the end of June
-                        </p>
-                      )}
-                    </div>
-
-                    {/* Features */}
-                    <ul className="flex flex-col gap-3">
-                      {[
-                        "2 app screen requests / month with full flow",
-                        "Free app requests processed immediately",
-                        "Access to paid Figma plugin library",
-                        "Weekly best app digest to your inbox",
-                        "All future updates & new features",
-                      ].map((f) => (
-                        <li key={f} className="flex items-start gap-2.5">
-                          <Check
-                            className={clsx(
-                              "w-4 h-4 shrink-0 mt-0.5",
-                              plan.highlight ? "text-purple-400" : "text-purple-600"
-                            )}
-                          />
-                          <span
-                            className={clsx(
-                              "font-secondary text-[13px] leading-[1.55]",
-                              plan.highlight ? "text-white/70" : "text-[#444]"
-                            )}
-                          >
-                            {f}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-
-                    {/* CTA */}
-                    <div className="mt-auto pt-2">
-                      <button
-                        onClick={handleCTA}
-                        className={clsx(
-                          "w-full py-3.5 rounded-full font-secondary font-bold text-[14px] transition-colors",
-                          plan.ctaStyle
-                        )}
-                      >
-                        {plan.cta}
-                      </button>
-                    </div>
+                <div className="flex flex-col gap-4">
+                  <div>
+                    <h3 className="font-secondary font-bold text-[18px] text-white mb-1.5">
+                      Need Pricing?
+                    </h3>
+                    <p className="font-secondary text-[14px] text-white/50 leading-[1.6]">
+                      Tell us a little about your needs and we'll help you find the right fit —
+                      no fixed tiers, just a plan that works for you.
+                    </p>
                   </div>
-                </motion.div>
-              ))}
-            </div>
-
-            <p className="font-secondary text-[13px] text-[#AEAEB2] text-center">
-              All plans include full access to UIBite's app library. No hidden fees.
-            </p>
+                  <div className="flex flex-col sm:flex-row gap-3">
+                    <Link
+                      to="/contact"
+                      className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-purple-600 hover:bg-purple-500 text-white font-secondary font-semibold text-[14px] transition-colors"
+                    >
+                      Request a Demo
+                      <ArrowRight className="w-4 h-4" />
+                    </Link>
+                    <Link
+                      to="/contact"
+                      className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full border border-white/15 hover:border-white/30 text-white/70 hover:text-white font-secondary font-semibold text-[14px] transition-colors"
+                    >
+                      Contact Sales
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
           </div>
         </div>
       </section>
@@ -501,87 +345,6 @@ const PricingPage: React.FC = () => {
         </div>
       </section>
 
-      {/* ── Cost comparison ──────────────────────────────────────────────── */}
-      <section className="w-full bg-[#0C0C0C] py-20">
-        <div className="w-full flex justify-center px-4 md:px-0">
-          <div className="w-full max-w-[780px] flex flex-col gap-12">
-            <div className="text-center">
-              <p className="font-secondary text-[11px] font-semibold tracking-[0.14em] uppercase text-white/25 mb-3">
-                The math is clear
-              </p>
-              <h2 className="font-secondary font-extrabold text-[32px] md:text-[40px] text-white leading-[1.1]">
-                Why pay more to do it the hard way?
-              </h2>
-              <p className="font-secondary text-[15px] text-white/40 mt-4 max-w-[520px] mx-auto leading-[1.65]">
-                Most designers spend hours each week hunting for the right reference,
-                buying plugins one by one, and subscribing to newsletters that barely deliver.
-                UIBite cuts through all of that.
-              </p>
-            </div>
-
-            <div className="flex flex-col gap-3">
-              {COMPARISONS.map((item, i) => {
-                const Icon = item.icon;
-                return (
-                  <motion.div
-                    key={item.label}
-                    custom={i}
-                    variants={fadeUp}
-                    initial="hidden"
-                    whileInView="show"
-                    viewport={{ once: true }}
-                    className={clsx(
-                      "flex items-center justify-between gap-4 px-5 py-4 rounded-[14px] border",
-                      item.highlight
-                        ? "bg-purple-600/10 border-purple-500/40"
-                        : "bg-white/[0.04] border-white/[0.07]"
-                    )}
-                  >
-                    <div className="flex items-center gap-3">
-                      <div
-                        className={clsx(
-                          "w-8 h-8 rounded-lg flex items-center justify-center shrink-0",
-                          item.highlight ? "bg-purple-500/20" : "bg-white/[0.06]"
-                        )}
-                      >
-                        <Icon
-                          className={clsx(
-                            "w-4 h-4",
-                            item.highlight ? "text-purple-300" : "text-white/30"
-                          )}
-                        />
-                      </div>
-                      <span
-                        className={clsx(
-                          "font-secondary text-[14px] font-medium",
-                          item.highlight ? "text-purple-200" : "text-white/50"
-                        )}
-                      >
-                        {item.label}
-                      </span>
-                    </div>
-                    <span
-                      className={clsx(
-                        "font-secondary text-[14px] font-bold shrink-0",
-                        item.highlight ? "text-purple-300" : "text-white/35"
-                      )}
-                    >
-                      {item.cost}
-                    </span>
-                  </motion.div>
-                );
-              })}
-            </div>
-
-            <div className="flex flex-col items-center gap-2 text-center pt-2">
-              <p className="font-secondary text-[13px] text-white/30">
-                At $8/month you're getting all three — for less than a single Figma plugin subscription.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
       {/* ── Social proof ─────────────────────────────────────────────────── */}
       <section className="w-full bg-white py-20">
         <div className="w-full flex justify-center px-4 md:px-0">
@@ -605,13 +368,13 @@ const PricingPage: React.FC = () => {
                 },
                 {
                   quote:
-                    "The Figma plugin access alone is worth it. I was paying $40/month for tools that are now included.",
+                    "The Figma plugin alone is worth it — being able to paste any screen straight into my file saves me so much time.",
                   name: "Bram K.",
                   role: "UI Designer, Startup",
                 },
                 {
                   quote:
-                    "The weekly digest is my Monday morning ritual. Consistently the best-curated design content I get.",
+                    "Getting the full flow instead of a single screen changed how I do research. I finally see the whole journey, not just fragments.",
                   name: "Tira M.",
                   role: "Senior UX Designer",
                 },
@@ -690,7 +453,7 @@ const PricingPage: React.FC = () => {
               transition={{ duration: 0.5, delay: 0.08 }}
               className="font-secondary text-[15px] text-white/40 leading-[1.7]"
             >
-              Lock in the June price before it's gone. Upgrade, downgrade, or cancel anytime.
+              Flexible pricing that fits your workflow. Tell us what you need and we'll take it from there.
             </motion.p>
             <motion.div
               initial={{ opacity: 0, y: 12 }}
@@ -699,23 +462,20 @@ const PricingPage: React.FC = () => {
               transition={{ duration: 0.5, delay: 0.14 }}
               className="flex flex-col sm:flex-row items-center gap-3 mt-2"
             >
-              <button
-                onClick={handleCTA}
+              <Link
+                to="/contact"
                 className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-purple-600 hover:bg-purple-500 text-white font-secondary font-bold text-[15px] transition-colors"
               >
-                Get Started — $8 / month
+                Request a Demo
                 <ArrowRight className="w-4 h-4" />
-              </button>
-              <button
-                onClick={handleCTA}
+              </Link>
+              <Link
+                to="/contact"
                 className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full border border-white/15 hover:border-white/30 text-white/60 hover:text-white font-secondary font-semibold text-[15px] transition-colors"
               >
-                Lifetime — $55
-              </button>
+                Contact Sales
+              </Link>
             </motion.div>
-            <p className="font-secondary text-[12px] text-white/25">
-              Promo $8/month valid for new subscribers until end of June 2026.
-            </p>
           </div>
         </div>
       </section>
