@@ -1691,38 +1691,6 @@ const AppDetailV2: React.FC = () => {
           WHITE CONTENT AREA — tabs + grid
       ──────────────────────────────────────────── */}
       <div className="bg-white min-h-[60vh]">
-        {/* ─── Competitors ─── */}
-        {app.competitors && app.competitors.length > 0 && (
-          <div className="w-full border-b border-[#F0F0F0]">
-            <div className="w-full flex justify-center px-4 md:px-0">
-              <div className="w-full max-w-[1200px] py-3 flex items-center gap-3 overflow-x-auto [&::-webkit-scrollbar]:hidden [scrollbar-width:none]">
-                <span className="font-secondary text-[11px] font-semibold text-[#BDBDBD] uppercase tracking-[0.12em] shrink-0">
-                  Competitors
-                </span>
-                <div className="w-px h-4 bg-[#EBEBEB] shrink-0" />
-                {app.competitors.map((c: any) => (
-                  <Link
-                    key={c.id}
-                    to={`/app-v2/${c.id}`}
-                    className="flex items-center gap-2 shrink-0 h-8 px-3 rounded-full border border-[#EBEBEB] bg-[#F8F8F8] hover:border-purple-300 hover:bg-white transition-all group"
-                  >
-                    <ImageWithFallback
-                      src={c.image}
-                      fallbackSrc="https://placehold.co/400"
-                      alt={c.name}
-                      containerClassName="w-5 h-5 shrink-0"
-                      className="w-5 h-5 rounded-[4px] object-contain"
-                    />
-                    <span className="font-secondary text-[12px] font-semibold text-[#444] group-hover:text-purple-600 transition-colors whitespace-nowrap">
-                      {c.name}
-                    </span>
-                  </Link>
-                ))}
-              </div>
-            </div>
-          </div>
-        )}
-
         {/* Sticky tab bar */}
         {tabs.length > 0 && (
           <div className="sticky top-[80px] z-30 bg-white border-b border-[#F0F0F0] shadow-sm">
@@ -1988,6 +1956,38 @@ const AppDetailV2: React.FC = () => {
           </div>
         </div>
 
+        {/* ─── Similar apps, same business ─── */}
+        {app.competitors && app.competitors.length > 0 && (
+          <div className="w-full border-t border-[#F0F0F0]">
+            <div className="w-full flex justify-center px-4 md:px-0">
+              <div className="w-full max-w-[1200px] py-3 flex items-center gap-3 overflow-x-auto [&::-webkit-scrollbar]:hidden [scrollbar-width:none]">
+                <span className="font-secondary text-[11px] font-semibold text-[#BDBDBD] uppercase tracking-[0.12em] shrink-0">
+                  Similar apps, same business
+                </span>
+                <div className="w-px h-4 bg-[#EBEBEB] shrink-0" />
+                {app.competitors.map((c: any) => (
+                  <Link
+                    key={c.id}
+                    to={`/app-v2/${c.id}`}
+                    className="flex items-center gap-2 shrink-0 h-8 px-3 rounded-full border border-[#EBEBEB] bg-[#F8F8F8] hover:border-purple-300 hover:bg-white transition-all group"
+                  >
+                    <ImageWithFallback
+                      src={c.image}
+                      fallbackSrc="https://placehold.co/400"
+                      alt={c.name}
+                      containerClassName="w-5 h-5 shrink-0"
+                      className="w-5 h-5 rounded-[4px] object-contain"
+                    />
+                    <span className="font-secondary text-[12px] font-semibold text-[#444] group-hover:text-purple-600 transition-colors whitespace-nowrap">
+                      {c.name}
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* ── Similar Apps ── */}
         {similarApps.length > 0 && (
           <motion.section
@@ -2173,16 +2173,16 @@ const AppDetailV2: React.FC = () => {
                 <div className="inline-flex items-center gap-2 bg-purple-500/15 border border-purple-400/25 rounded-full px-4 py-1.5">
                   <span className="w-1.5 h-1.5 rounded-full bg-purple-400 animate-pulse" />
                   <span className="font-secondary text-[11px] font-semibold tracking-[0.14em] uppercase text-purple-300">
-                    {user ? "Limited-Time Offer" : "Unlock Everything"}
+                    {user ? "Flexible Plans" : "Unlock Everything"}
                   </span>
                 </div>
                 <h2 className="font-secondary font-extrabold text-[34px] md:text-[48px] text-white leading-[1.1]">
                   {user ? (
                     <>
-                      Check our
+                      Unlock the
                       <br />
                       <span className="bg-gradient-to-r from-purple-400 to-blue-400 bg-clip-text text-transparent">
-                        promo.
+                        full toolkit.
                       </span>
                     </>
                   ) : (
@@ -2197,7 +2197,7 @@ const AppDetailV2: React.FC = () => {
                 </h2>
                 <p className="font-secondary text-[15px] text-white/50 leading-[1.75] max-w-[500px]">
                   {user
-                    ? "You're one step away from unlimited access — check current pricing and limited-time offers made for you."
+                    ? "Figma plugin, full flow screenshots, unlimited bookmarks, and more — find the plan that fits how you work."
                     : "Get unlimited access to every screen, every app, and every category — plus download in bulk, compare flows, and stay ahead of design trends."}
                 </p>
                 <div className="flex flex-col sm:flex-row items-center gap-3 mt-2">
