@@ -155,9 +155,9 @@ export const Header = ({
                     alt="logo"
                     className="w-[38px] h-[40px] object-contain object-center"
                   />
-                  <p className="font-belanosima text-[#9333EA] font-normal text-[24px] leading-[20px] tracking-[0%] text-center align-middle">
+                  {/* <p className="font-belanosima text-[#9333EA] font-normal text-[24px] leading-[20px] tracking-[0%] text-center align-middle">
                     UIBite
-                  </p>
+                  </p> */}
                 </Link>
 
                 <div
