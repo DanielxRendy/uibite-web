@@ -117,6 +117,11 @@ const URL_API = {
         DELETE: "/api/v1/admin/hit/delete",
       },
     },
+    AI_USAGE: {
+      V1: {
+        GET_STATS: "/api/v1/admin/ai-usage",
+      },
+    },
   },
   USER: {
     APP: {

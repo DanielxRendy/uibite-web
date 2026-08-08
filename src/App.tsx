@@ -5,6 +5,7 @@ import AdminApps from "@/pages/AdminApps";
 import AdminComponentDetails from "@/pages/AdminComponentDetails";
 import AdminDashboard from "@/pages/AdminDashboard";
 import AdminFlowDiagram from "@/pages/AdminFlowDiagram";
+import AdminAiUsagePage from "@/pages/AdminAiUsage";
 import AdminGlobalComponentDetails from "@/pages/AdminGlobalComponentDetails";
 import AdminGlobalComponents from "@/pages/AdminGlobalComponents";
 import AdminModules from "@/pages/AdminModules";
@@ -174,6 +175,7 @@ const App = () => {
         />
         <Route path="/admin/users" element={<AdminOnlyRoute><AdminUsers /></AdminOnlyRoute>} />
         <Route path="/admin/flow-diagram" element={<AdminOnlyRoute><AdminFlowDiagram /></AdminOnlyRoute>} />
+        <Route path="/admin/ai-usage" element={<AdminOnlyRoute><AdminAiUsagePage /></AdminOnlyRoute>} />
         <Route path="/admin/app/:id" element={<AdminOnlyRoute><AdminAppDetails /></AdminOnlyRoute>} />
         <Route
           path="/admin/component/:appId"
