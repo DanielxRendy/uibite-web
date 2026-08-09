@@ -201,6 +201,10 @@ const useController = () => {
         screens_count: data.screens.length,
       });
     } catch (error: any) {
+      if (error.response?.data?.message === "NOT_IN_PREVIEW") {
+        navigate("/", { replace: true });
+        return;
+      }
       if (error.response?.data?.message === "APP_LIMIT_REACHED") {
         setApp(null);
         setAppLimitBlocked(error.response.data.data?.app ?? {});
