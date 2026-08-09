@@ -20,11 +20,8 @@ export const Footer = () => {
                 <img
                   src="/assets/images/logo.png"
                   alt="UIBite logo"
-                  className="w-8 h-8 object-contain"
+                  className="w-[72px] h-[72px] object-contain"
                 />
-                <span className="font-belanosima text-[22px] text-purple-400 leading-none">
-                  UIBite
-                </span>
               </div>
               <p className="font-secondary text-[13px] text-white/50 leading-[1.65]">
                 Discover inspiring mobile app designs. Browse hundreds of real
@@ -39,16 +36,15 @@ export const Footer = () => {
               </p>
               <ul className="flex flex-col gap-2.5">
                 {NAV_LINKS.map((link) => (
-                    <li key={link.label}>
-                      <Link
-                        to={link.to}
-                        className="font-secondary text-[14px] text-white/60 hover:text-white transition-colors"
-                      >
-                        {link.label}
-                      </Link>
-                    </li>
-                  )
-                )}
+                  <li key={link.label}>
+                    <Link
+                      to={link.to}
+                      className="font-secondary text-[14px] text-white/60 hover:text-white transition-colors"
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
               </ul>
             </div>
 
@@ -94,7 +90,6 @@ export const Footer = () => {
             <p className="font-secondary text-[12px] text-white/30">
               © {new Date().getFullYear()} UIBite. All rights reserved.
             </p>
-
           </div>
         </div>
       </div>
