@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Dialog,
@@ -21,6 +21,7 @@ import clsx from "clsx";
 interface AdvanceSearchModalProps {
   isOpen: boolean;
   onClose: () => void;
+  initialAdvanced?: boolean;
 }
 
 const MODE_OPTIONS: { value: TSearchMode; label: string }[] = [
@@ -34,12 +35,21 @@ const ADVANCE_MAX_LENGTH = 150;
 const AdvanceSearchModal: React.FC<AdvanceSearchModalProps> = ({
   isOpen,
   onClose,
+  initialAdvanced = true,
 }) => {
   const navigate = useNavigate();
   const isMobile = useIsMobile();
   const [value, setValue] = useState("");
-  const [isAdvance, setIsAdvance] = useState(true);
+  const [isAdvance, setIsAdvance] = useState(initialAdvanced);
   const [mode, setMode] = useState<TSearchMode>("apps");
+
+  useEffect(() => {
+    if (isOpen) {
+      setValue("");
+      setIsAdvance(initialAdvanced);
+      setMode("apps");
+    }
+  }, [isOpen, initialAdvanced]);
 
   const handleClose = () => {
     onClose();
@@ -155,12 +165,14 @@ const AdvanceSearchModal: React.FC<AdvanceSearchModalProps> = ({
     </form>
   );
 
+  const title = isAdvance ? "Smart Search (Beta)" : "Search";
+
   if (isMobile) {
     return (
       <Sheet open={isOpen} onOpenChange={(open) => !open && handleClose()}>
         <SheetContent side="bottom" className="rounded-t-2xl">
           <SheetHeader className="mb-4">
-            <SheetTitle>Smart Search (Beta)</SheetTitle>
+            <SheetTitle>{title}</SheetTitle>
           </SheetHeader>
           {content}
         </SheetContent>
@@ -172,7 +184,7 @@ const AdvanceSearchModal: React.FC<AdvanceSearchModalProps> = ({
     <Dialog open={isOpen} onOpenChange={(open) => !open && handleClose()}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Smart Search (Beta)</DialogTitle>
+          <DialogTitle>{title}</DialogTitle>
         </DialogHeader>
         {content}
       </DialogContent>

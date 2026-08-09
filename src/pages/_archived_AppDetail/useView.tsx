@@ -114,11 +114,8 @@ const useView: React.FC = () => {
                     <img
                       src="/assets/images/logo.png"
                       alt="logo"
-                      className="w-[38px] h-[40px] object-cover object-center"
+                      className="w-[72px] h-[72px] object-cover object-center"
                     />
-                    <p className="font-belanosima text-[#9333EA] font-normal text-[24px] leading-[20px] tracking-[0%] text-center align-middle">
-                      UIBite
-                    </p>
                   </Link>
                 </div>
               </div>
@@ -771,7 +768,7 @@ const useView: React.FC = () => {
             (a) =>
               a.id !== app.id &&
               (a.category?._id === app.category?._id ||
-                a.category?.name === app.category?.name)
+                a.category?.name === app.category?.name),
           )
           .slice(0, 8);
         const fallback =
@@ -825,7 +822,10 @@ const useView: React.FC = () => {
                         duration: 0.45,
                         ease: [0.22, 1, 0.36, 1],
                       }}
-                      whileHover={{ y: -4, boxShadow: "0px 12px 28px -6px rgba(0,0,0,0.14)" }}
+                      whileHover={{
+                        y: -4,
+                        boxShadow: "0px 12px 28px -6px rgba(0,0,0,0.14)",
+                      }}
                     >
                       <Link
                         to={`/app/${similarApp.id}`}
