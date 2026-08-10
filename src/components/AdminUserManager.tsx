@@ -26,8 +26,14 @@ import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from "./ui/skeleton";
 
 const PLAN_BADGE: Record<string, { label: string; className: string }> = {
-  pro: { label: "Pro", className: "bg-purple-100 text-purple-700 border-purple-200" },
-  business: { label: "Business", className: "bg-blue-100 text-blue-700 border-blue-200" },
+  pro: {
+    label: "Pro",
+    className: "bg-purple-100 text-purple-700 border-purple-200",
+  },
+  business: {
+    label: "Business",
+    className: "bg-blue-100 text-blue-700 border-blue-200",
+  },
 };
 
 const STATUS_BADGE: Record<string, string> = {
@@ -42,20 +48,26 @@ const STATUS_BADGE: Record<string, string> = {
 function PlanBadge({ user }: { user: TAdminUser }) {
   if (!user.isPremium || !user.subscription) {
     return (
-      <Badge variant="outline" className="bg-gray-50 text-gray-500 border-gray-200 text-xs">
+      <Badge
+        variant="outline"
+        className="bg-gray-50 text-gray-500 border-gray-200 text-xs w-fit"
+      >
         Free
       </Badge>
     );
   }
-  const plan = PLAN_BADGE[user.subscription.planSlug] ?? { label: user.subscription.planSlug, className: "" };
+  const plan = PLAN_BADGE[user.subscription.planSlug] ?? {
+    label: user.subscription.planSlug,
+    className: "",
+  };
   const statusClass = STATUS_BADGE[user.subscription.status] ?? "";
   return (
     <div className="flex flex-col gap-1">
-      <Badge variant="outline" className={`text-xs ${plan.className}`}>
+      <Badge variant="outline" className={`text-xs ${plan.className} w-fit`}>
         <Crown className="w-3 h-3 mr-1" />
         {plan.label} · {user.subscription.interval}
       </Badge>
-      <Badge variant="outline" className={`text-xs ${statusClass}`}>
+      <Badge variant="outline" className={`text-xs ${statusClass} w-fit`}>
         {user.subscription.status}
       </Badge>
     </div>
@@ -83,7 +95,11 @@ export const AdminUserManager = () => {
   const fetchUsers = useCallback(async () => {
     setIsLoadingFetch(true);
     try {
-      const res = await AdminUsersAPI.getList({ page, limit: LIMIT, search: search || undefined });
+      const res = await AdminUsersAPI.getList({
+        page,
+        limit: LIMIT,
+        search: search || undefined,
+      });
       setUsers(res.data);
       setTotal(res.total);
     } catch (error: any) {
@@ -117,22 +133,34 @@ export const AdminUserManager = () => {
   const handleChangePassword = async () => {
     if (!selectedUser) return;
     if (newPassword.length < 8) {
-      toast({ title: "Error", description: "Password must be at least 8 characters", variant: "destructive" });
+      toast({
+        title: "Error",
+        description: "Password must be at least 8 characters",
+        variant: "destructive",
+      });
       return;
     }
     if (newPassword !== confirmPassword) {
-      toast({ title: "Error", description: "Passwords do not match", variant: "destructive" });
+      toast({
+        title: "Error",
+        description: "Passwords do not match",
+        variant: "destructive",
+      });
       return;
     }
     try {
       setIsChangingPassword(true);
       await AdminUsersAPI.changePassword(selectedUser._id, { newPassword });
-      toast({ title: "Success", description: `Password updated for ${selectedUser.username}` });
+      toast({
+        title: "Success",
+        description: `Password updated for ${selectedUser.username}`,
+      });
       setIsPasswordModalOpen(false);
     } catch (error: any) {
       toast({
         title: "Error",
-        description: error?.response?.data?.message || "Failed to change password",
+        description:
+          error?.response?.data?.message || "Failed to change password",
         variant: "destructive",
       });
     } finally {
@@ -210,23 +238,32 @@ export const AdminUserManager = () => {
                 <TableHead>Type</TableHead>
                 <TableHead>Plan</TableHead>
                 <TableHead>Joined</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {isLoadingFetch ? (
                 Array.from({ length: 8 }).map((_, i) => (
                   <TableRow key={i}>
-                    <TableCell><Skeleton className="h-4 w-40" /></TableCell>
-                    <TableCell><Skeleton className="h-4 w-20" /></TableCell>
-                    <TableCell><Skeleton className="h-4 w-24" /></TableCell>
-                    <TableCell><Skeleton className="h-4 w-24" /></TableCell>
-                    <TableCell><Skeleton className="h-4 w-16 ml-auto" /></TableCell>
+                    <TableCell>
+                      <Skeleton className="h-4 w-40" />
+                    </TableCell>
+                    <TableCell>
+                      <Skeleton className="h-4 w-20" />
+                    </TableCell>
+                    <TableCell>
+                      <Skeleton className="h-4 w-24" />
+                    </TableCell>
+                    <TableCell>
+                      <Skeleton className="h-4 w-24" />
+                    </TableCell>
                   </TableRow>
                 ))
               ) : users.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={5} className="text-center text-gray-400 py-12">
+                  <TableCell
+                    colSpan={4}
+                    className="text-center text-gray-400 py-12"
+                  >
                     No users found
                   </TableCell>
                 </TableRow>
@@ -248,7 +285,9 @@ export const AdminUserManager = () => {
                             : "bg-gray-50 text-gray-600 border-gray-200 text-xs"
                         }
                       >
-                        {user.userType === "administrator" ? "Admin" : "Customer"}
+                        {user.userType === "administrator"
+                          ? "Admin"
+                          : "Customer"}
                       </Badge>
                     </TableCell>
                     <TableCell>
@@ -260,17 +299,6 @@ export const AdminUserManager = () => {
                         month: "short",
                         year: "numeric",
                       })}
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        className="h-8 text-xs gap-1"
-                        onClick={() => openPasswordModal(user)}
-                      >
-                        <KeyRound className="w-3 h-3" />
-                        Change Password
-                      </Button>
                     </TableCell>
                   </TableRow>
                 ))
@@ -354,7 +382,10 @@ export const AdminUserManager = () => {
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setIsPasswordModalOpen(false)}>
+            <Button
+              variant="outline"
+              onClick={() => setIsPasswordModalOpen(false)}
+            >
               Cancel
             </Button>
             <Button
