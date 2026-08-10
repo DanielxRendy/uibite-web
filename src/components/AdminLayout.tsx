@@ -16,6 +16,7 @@ import {
   ArrowLeft,
   GitBranch,
   Zap,
+  LogOut,
 } from "lucide-react";
 import { useDispatch } from "react-redux";
 import { useNavigate, useLocation, Link } from "react-router-dom";
@@ -143,24 +144,50 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <div className="bg-white border-b shadow-sm">
+      {/* Header */}
+      <div className="bg-[#1a1a2e] border-b border-white/10 shadow-lg">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
-            <div className="flex items-center space-x-3">
-              <Shield className="h-8 w-8 text-blue-600" />
-              <h1 className="text-2xl font-bold text-gray-900">Admin Panel</h1>
-            </div>
-            <div className="flex items-center space-x-2">
-              <span className="text-sm text-gray-600">
-                Welcome, {user.username}
+            {/* Logo + Badge */}
+            <div className="flex items-center gap-3">
+              <img
+                src="/assets/images/logo.png"
+                alt="UIBite"
+                className="h-8 w-auto object-contain"
+              />
+              <div className="h-5 w-px bg-white/20" />
+              <span className="text-xs font-semibold tracking-widest uppercase text-purple-300 bg-purple-500/20 border border-purple-500/30 px-2.5 py-1 rounded-full">
+                Admin Panel
               </span>
+            </div>
+
+            {/* Right side */}
+            <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2 text-sm text-gray-400">
+                <div className="h-7 w-7 rounded-full bg-purple-500/30 border border-purple-500/40 flex items-center justify-center text-purple-300 font-semibold text-xs uppercase">
+                  {user.username?.[0]}
+                </div>
+                <span>
+                  Welcome, <span className="text-white font-medium">{user.username}</span>
+                </span>
+              </div>
+              <div className="h-5 w-px bg-white/10" />
               <Link to="/">
-                <Button variant="outline" size="sm">
-                  <ArrowLeft className="h-4 w-4 mr-1" />
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="text-gray-300 hover:text-white hover:bg-white/10 border border-white/10 gap-1.5"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" />
                   Back to Home
                 </Button>
               </Link>
-              <Button variant="outline" onClick={handleLogout}>
+              <Button
+                size="sm"
+                onClick={handleLogout}
+                className="bg-red-500/20 hover:bg-red-500/30 text-red-300 border border-red-500/30 gap-1.5"
+              >
+                <LogOut className="h-3.5 w-3.5" />
                 Logout
               </Button>
             </div>
@@ -170,7 +197,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="mb-6">
-          <nav className="flex space-x-2 overflow-x-auto pb-2">
+          <nav className="flex space-x-1.5 overflow-x-auto pb-2">
             {menuItems.map((item) => {
               const Icon = item.icon;
               const isActive = isActivePath(item.path);
@@ -178,14 +205,14 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
                 <Link
                   key={item.path}
                   to={item.path}
-                  className={`flex items-center space-x-2 px-4 py-2 rounded-lg whitespace-nowrap transition-colors ${
+                  className={`flex items-center space-x-2 px-4 py-2 rounded-lg whitespace-nowrap transition-all text-sm font-medium ${
                     isActive
-                      ? "bg-blue-600 text-white"
-                      : "bg-white text-gray-700 hover:bg-gray-100"
+                      ? "bg-purple-600 text-white shadow-md shadow-purple-500/20"
+                      : "bg-white text-gray-600 hover:bg-gray-100 hover:text-gray-900 border border-gray-200"
                   }`}
                 >
                   <Icon className="h-4 w-4" />
-                  <span className="text-sm font-medium">{item.label}</span>
+                  <span>{item.label}</span>
                 </Link>
               );
             })}

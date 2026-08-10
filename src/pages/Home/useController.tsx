@@ -223,6 +223,7 @@ const useController = () => {
   const containerMainRef = useRef<HTMLDivElement>(null);
   const [scrolledFilterMenu, setScrolledFilterMenu] = useState(false);
   const appsContainerRef = useRef<HTMLDivElement>(null);
+  const fetchRequestIdRef = useRef(0);
   // Debounce search term untuk performa lebih baik
   const debouncedSearchTerm = useDebounce(searchTerm, 500);
   const debouncedSearchTermHeader = useDebounce(searchTermHeader, 500);
@@ -230,6 +231,7 @@ const useController = () => {
   // Server-side fetch with search + pagination
   const fetchData = useCallback(
     async (pageNum: number, append: boolean) => {
+      const requestId = ++fetchRequestIdRef.current;
       try {
         setIsLoadingGetApp(true);
         const q = (debouncedSearchTerm || debouncedSearchTermHeader).trim();
@@ -251,6 +253,8 @@ const useController = () => {
           sort: sort || undefined,
         });
 
+        if (requestId !== fetchRequestIdRef.current) return;
+
         const apps = adapterListAppBEToFEPublic(res.data.apps);
         if (append) {
           setListApp((prev) => [...prev, ...apps]);
@@ -259,9 +263,12 @@ const useController = () => {
         }
         setHasMore(res.data.pagination.hasMore);
       } catch (err: any) {
+        if (requestId !== fetchRequestIdRef.current) return;
         toast({ title: "Error", description: err.message ?? err.response?.data?.message, variant: "destructive" });
       } finally {
-        setIsLoadingGetApp(false);
+        if (requestId === fetchRequestIdRef.current) {
+          setIsLoadingGetApp(false);
+        }
       }
     },
     [
@@ -286,6 +293,14 @@ const useController = () => {
     const q = searchParams.get("q") ?? "";
     setSearchTermHeader(q);
     setSearchTerm(q);
+    if (q) {
+      setTimeout(() => {
+        appsContainerRef.current?.scrollIntoView({
+          behavior: "smooth",
+          block: "start",
+        });
+      }, 300);
+    }
   }, [searchParams]);
 
   // Server-side paginated results = listApp (accumulated)
