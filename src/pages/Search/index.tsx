@@ -21,6 +21,8 @@ import {
 import { adapterListAppBEToFEPublic } from "@/utils/adapterBEToFE";
 import { AppPublic } from "@/pages/Home/useController";
 import { Loader2, Search as SearchIcon, Sparkles } from "lucide-react";
+import { useTypedSelector } from "@/hooks/use-typed-selector";
+import { RootState } from "@/provider/store";
 
 const MODE_LABEL: Record<TSearchMode, string> = {
   apps: "Apps",
@@ -31,6 +33,7 @@ const MODE_LABEL: Record<TSearchMode, string> = {
 const SmartSearchPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
+  const user = useTypedSelector((state: RootState) => state.auth.user);
 
   const mode = (searchParams.get("mode") as TSearchMode) || "apps";
   const initialQuery = searchParams.get("q") ?? "";
@@ -46,6 +49,10 @@ const SmartSearchPage: React.FC = () => {
   const [hasSearched, setHasSearched] = useState(false);
 
   const query = searchParams.get("q") ?? "";
+
+  useEffect(() => {
+    if (!user) navigate("/", { replace: true });
+  }, [user, navigate]);
 
   useEffect(() => {
     setInputValue(query);

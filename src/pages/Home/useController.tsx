@@ -282,6 +282,12 @@ const useController = () => {
     fetchData(1, false);
   }, [fetchData]);
 
+  useEffect(() => {
+    const q = searchParams.get("q") ?? "";
+    setSearchTermHeader(q);
+    setSearchTerm(q);
+  }, [searchParams]);
+
   // Server-side paginated results = listApp (accumulated)
   const filteredApps = listApp;
   const allFilteredApps = listApp;

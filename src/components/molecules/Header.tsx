@@ -57,6 +57,7 @@ export const Header = ({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [localScrolled, setLocalScrolled] = useState(false);
   const [showAdvanceSearch, setShowAdvanceSearch] = useState(false);
+  const [searchInitialAdvanced, setSearchInitialAdvanced] = useState(true);
   const { favorites } = useFavorites();
   const { bookmarks } = useBookmarks();
 
@@ -147,25 +148,25 @@ export const Header = ({
         <div className="px-0">
           <div className="w-full flex justify-center items-center">
             <div className="w-full md:max-w-[700px] lg:max-w-[1200px]">
-              <div className="flex w-full items-center justify-between h-16 lg:h-20 px-4 md:px-6 lg:px-0">
+              <div className="relative flex w-full items-center justify-between h-16 lg:h-20 px-4 md:px-6 lg:px-0">
                 {/* Logo */}
                 <Link to="/" className="flex items-center gap-2">
                   <img
                     src="/assets/images/logo.png"
                     alt="logo"
-                    className="w-[38px] h-[40px] object-contain object-center"
+                    className="w-[72px] h-[72px] object-contain object-center"
                   />
-                  <p className="font-belanosima text-[#9333EA] font-normal text-[24px] leading-[20px] tracking-[0%] text-center align-middle">
+                  {/* <p className="font-belanosima text-[#9333EA] font-normal text-[24px] leading-[20px] tracking-[0%] text-center align-middle">
                     UIBite
-                  </p>
+                  </p> */}
                 </Link>
 
                 <div
                   className={clsx(
-                    "hidden md:block w-[369px] transition-all duration-300 ease-in-out overflow-hidden h-[40px]",
+                    "hidden md:block absolute left-1/2 -translate-x-1/2 top-1/2 w-[369px] transition-all duration-300 ease-in-out overflow-hidden h-[40px]",
                     scrolledSearch
-                      ? "max-h-[100px] opacity-100 translate-y-0"
-                      : "max-h-0 opacity-0 -translate-y-4 pointer-events-none",
+                      ? "max-h-[100px] opacity-100 -translate-y-1/2"
+                      : "max-h-0 opacity-0 -translate-y-full pointer-events-none",
                   )}
                 >
                   <div className="relative">
@@ -408,10 +409,25 @@ export const Header = ({
                   <Button
                     variant="ghost"
                     size="sm"
-                    onClick={() => setShowAdvanceSearch(true)}
+                    onClick={() => {
+                      setSearchInitialAdvanced(false);
+                      setShowAdvanceSearch(true);
+                    }}
                   >
                     <Search className="h-5 w-5" />
                   </Button>
+                  {user && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => {
+                        setSearchInitialAdvanced(true);
+                        setShowAdvanceSearch(true);
+                      }}
+                    >
+                      <Sparkles className="h-4 w-4 text-purple-500" />
+                    </Button>
+                  )}
 
                   <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
                     <SheetTrigger asChild>
@@ -625,6 +641,7 @@ export const Header = ({
       <AdvanceSearchModal
         isOpen={showAdvanceSearch}
         onClose={() => setShowAdvanceSearch(false)}
+        initialAdvanced={searchInitialAdvanced}
       />
     </>
   );

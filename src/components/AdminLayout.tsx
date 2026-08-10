@@ -15,6 +15,7 @@ import {
   Layers,
   ArrowLeft,
   GitBranch,
+  Zap,
 } from "lucide-react";
 import { useDispatch } from "react-redux";
 import { useNavigate, useLocation, Link } from "react-router-dom";
@@ -128,6 +129,11 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
       path: "/admin/flow-diagram",
       label: "Flow Diagram",
       icon: GitBranch,
+    },
+    {
+      path: "/admin/ai-usage",
+      label: "AI Usage",
+      icon: Zap,
     },
   ];
 

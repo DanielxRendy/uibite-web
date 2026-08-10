@@ -109,6 +109,19 @@ const URL_API = {
         UPDATE_APPS: "/api/v1/admin/top10-config/update-apps",
       },
     },
+    HIT: {
+      V1: {
+        CREATE: "/api/v1/admin/hit/create",
+        UPDATE: "/api/v1/admin/hit/update",
+        GET_LIST: "/api/v1/admin/hit/get-list",
+        DELETE: "/api/v1/admin/hit/delete",
+      },
+    },
+    AI_USAGE: {
+      V1: {
+        GET_STATS: "/api/v1/admin/ai-usage",
+      },
+    },
   },
   USER: {
     APP: {
