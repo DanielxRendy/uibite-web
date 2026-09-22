@@ -33,6 +33,7 @@ const create = async (payload: TAppPost) => {
   formData.append("linkPlayStore", payload.linkPlayStore);
   formData.append("linkAppStore", payload.linkAppStore);
   formData.append("linkWebsite", payload.linkWebsite);
+  formData.append("packageName", payload.packageName ?? "");
 
   const response = await axiosInstanceWithAuth.post(
     URL_API.ADMIN.APP.V1.CREATE,
@@ -98,6 +99,7 @@ const update = async (payload: TAppPut) => {
   formData.append("linkPlayStore", payload.linkPlayStore);
   formData.append("linkAppStore", payload.linkAppStore);
   formData.append("linkWebsite", payload.linkWebsite);
+  formData.append("packageName", payload.packageName ?? "");
 
   const response = await axiosInstanceWithAuth.put(
     URL_API.ADMIN.APP.V1.UPDATE,

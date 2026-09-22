@@ -16,6 +16,7 @@ export type TAppPost = {
   linkPlayStore?: string;
   linkAppStore?: string;
   linkWebsite?: string;
+  packageName?: string;
 };
 export type TAppPut = {
   oldScreenshot: string[];
@@ -58,6 +59,7 @@ export type TAppRes = {
   linkPlayStore?: string;
   linkAppStore?: string;
   linkWebsite?: string;
+  packageName?: string | null;
   competitors?: string[];
   aiComparison?: {
     verdict: string | null;
