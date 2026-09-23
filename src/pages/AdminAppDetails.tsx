@@ -292,6 +292,20 @@ const AdminAppDetails: React.FC = () => {
                   </div>
                 </div>
 
+                {app.packageName && (
+                  <>
+                    <Separator />
+                    <div>
+                      <h4 className="font-semibold text-gray-900 mb-2">
+                        Android Package Name
+                      </h4>
+                      <p className="text-gray-700 font-mono text-sm">
+                        {app.packageName}
+                      </p>
+                    </div>
+                  </>
+                )}
+
                 {(app.linkPlayStore || app.linkAppStore || app.linkWebsite) && (
                   <>
                     <Separator />
