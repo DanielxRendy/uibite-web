@@ -1,6 +1,7 @@
 export function getImageUrl(link: string) {
   if (!link) return "/assets/image/user-placeholder.png";
-  return `https://be.uibite.xyz${link}`;
+  if (/^https?:\/\//.test(link)) return link;
+  return `${import.meta.env.VITE_API_BASE_URL}${link}`;
 }
 
 export function isValidImageSrc(src: string): boolean {
