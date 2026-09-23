@@ -93,6 +93,7 @@ export interface App {
   linkPlayStore?: string;
   linkAppStore?: string;
   linkWebsite?: string;
+  packageName?: string;
   competitors?: string[];
   aiComparison?: {
     verdict: string | null;
@@ -127,6 +128,7 @@ interface FormData {
   linkPlayStore: string;
   linkAppStore: string;
   linkWebsite: string;
+  packageName: string;
 }
 
 interface FormDataCategory {
@@ -181,6 +183,7 @@ export const AdminAppManager: React.FC = () => {
     linkPlayStore: "",
     linkAppStore: "",
     linkWebsite: "",
+    packageName: "",
   });
   const [formDataCategory, setFormDataCategory] = useState<FormDataCategory>({
     name: "",
@@ -219,6 +222,7 @@ export const AdminAppManager: React.FC = () => {
       linkPlayStore: "",
       linkAppStore: "",
       linkWebsite: "",
+      packageName: "",
     });
     setSlideImages([]);
     setEditingApp(null);
@@ -290,6 +294,7 @@ export const AdminAppManager: React.FC = () => {
       linkPlayStore: app?.linkPlayStore ?? "",
       linkAppStore: app?.linkAppStore ?? "",
       linkWebsite: app?.linkWebsite ?? "",
+      packageName: app?.packageName ?? "",
     });
     let tempImages: UploadImageType[] = [];
     app.screenshots.forEach((img) => {
@@ -355,6 +360,7 @@ export const AdminAppManager: React.FC = () => {
             linkPlayStore: formData.linkPlayStore,
             linkAppStore: formData.linkAppStore,
             linkWebsite: formData.linkWebsite,
+            packageName: formData.packageName,
           });
 
           toast({
@@ -387,6 +393,7 @@ export const AdminAppManager: React.FC = () => {
             linkPlayStore: formData.linkPlayStore,
             linkAppStore: formData.linkAppStore,
             linkWebsite: formData.linkWebsite,
+            packageName: formData.packageName,
           });
 
           toast({
@@ -1696,6 +1703,32 @@ export const AdminAppManager: React.FC = () => {
                       // placeholder="https://example.com"
                     />
                   </div>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium mb-2">
+                    Android Package Name (Optional)
+                  </label>
+                  <Input
+                    value={formData.packageName}
+                    onChange={(e) =>
+                      setFormData((prev) => ({
+                        ...prev,
+                        packageName: e.target.value,
+                      }))
+                    }
+                    onClear={() =>
+                      setFormData((prev) => ({
+                        ...prev,
+                        packageName: "",
+                      }))
+                    }
+                    placeholder="com.example.app"
+                  />
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Must match the Appium export's packageName for import to
+                    find this app.
+                  </p>
                 </div>
 
                 <div>

@@ -31,6 +31,7 @@ export const adapterListAppBEToFE = (data: TAppRes[]): App[] => {
       linkPlayStore: d.linkPlayStore,
       linkAppStore: d.linkAppStore,
       linkWebsite: d.linkWebsite,
+      packageName: d.packageName,
     });
   });
   return result;
@@ -60,6 +61,7 @@ export const adapterSingleAppBEToFE = (data: TAppRes): App => {
     linkPlayStore: data.linkPlayStore,
     linkAppStore: data.linkAppStore,
     linkWebsite: data.linkWebsite,
+    packageName: data.packageName,
     competitors: data.competitors ?? [],
     aiComparison: data.aiComparison ?? null,
   };
